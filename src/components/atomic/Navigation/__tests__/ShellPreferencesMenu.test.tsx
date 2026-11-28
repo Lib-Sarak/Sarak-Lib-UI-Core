@@ -2,9 +2,10 @@ import React from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
-import { describe, it, expect, vi } from 'vitest';
+import { afterEach, describe, it, expect, vi } from 'vitest';
 import SarakUIProvider from '../../../../core/Provider/SarakUIProvider';
 import { ShellPreferencesMenu } from '../ShellPreferencesMenu';
+import { resetOverlayLayersForTests, useOverlayLayer } from '../../Modals/hooks/useOverlayLayer';
 
 vi.mock('../shellPreferenceRow', () => ({
     renderShellPreferenceRow: (id: string) => <button key={id}>{`item-${id}`}</button>,
@@ -36,5 +37,55 @@ describe('ShellPreferencesMenu', () => {
 
         expect(screen.queryByRole('menu')).toBeNull();
         expect(trigger).toHaveFocus();
+    });
+
+    describe('dispensa', () => {
+        afterEach(() => resetOverlayLayersForTests());
+
+        const LayerAbove = (): React.ReactElement => {
+            useOverlayLayer(true);
+            return <button type="button">confirmar</button>;
+        };
+        const menu = <ShellPreferencesMenu menuIds={['colorMode']} isNavHidden={false} onToggleNavCollapsed={vi.fn()} />;
+
+        it('o clique fora fecha o menu', async () => {
+            const user = userEvent.setup();
+            renderMenu(<>{menu}<p>conteúdo</p></>);
+            await user.click(screen.getByRole('button', { name: 'Preferências' }));
+            expect(screen.getByRole('menu')).toBeInTheDocument();
+
+            await user.click(screen.getByText('conteúdo'));
+
+            expect(screen.queryByRole('menu')).toBeNull();
+        });
+
+        it('o clique no gatilho com o menu aberto fecha, e não fecha e reabre', async () => {
+            const user = userEvent.setup();
+            renderMenu(menu);
+            await user.click(screen.getByRole('button', { name: 'Preferências' }));
+            await user.click(screen.getByRole('button', { expanded: true }));
+
+            expect(screen.queryByRole('menu')).toBeNull();
+        });
+
+        it('o clique dentro do painel não fecha', async () => {
+            const user = userEvent.setup();
+            renderMenu(menu);
+            await user.click(screen.getByRole('button', { name: 'Preferências' }));
+            await user.click(screen.getByText('item-colorMode'));
+
+            expect(screen.getByRole('menu')).toBeInTheDocument();
+        });
+
+        it('com uma confirmação aberta por cima, o clique nela não fecha o menu de baixo', async () => {
+            const user = userEvent.setup();
+            const view = renderMenu(menu);
+            await user.click(screen.getByRole('button', { name: 'Preferências' }));
+            view.rerender(<SarakUIProvider>{menu}<LayerAbove /></SarakUIProvider>);
+
+            await user.click(screen.getByRole('button', { name: 'confirmar' }));
+
+            expect(screen.getByRole('menu')).toBeInTheDocument();
+        });
     });
 });

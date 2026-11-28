@@ -1,5 +1,5 @@
 import { SarakIcon } from "../Icon/SarakIcon";
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -13,6 +13,7 @@ import type { SarakI18nLanguage } from '../../../core/i18n/types';
 import { useLibraryText } from '../../../core/i18n/useLibraryText';
 import { SarakButton } from '../Buttons/SarakButton';
 import { SarakMenuItem } from './SarakMenuItem';
+import { useDismissOutside } from '../Modals/hooks/useDismissOutside';
 
 export interface SarakShellLanguageSelectorProps {
     /** Posiciona o seletor na barra ou na lateral; omitida, usa `horizontal`. Com zero ou um idioma habilitado, nada é renderizado. */
@@ -59,17 +60,13 @@ export const SarakShellLanguageSelector: React.FC<SarakShellLanguageSelectorProp
     const [isOpen, setIsOpen] = useState(false);
     const root = useRef<HTMLDivElement>(null);
 
-    // O Esc fecha a lista e devolve o foco ao botão que a abriu (o primeiro botão do seletor).
-    useEffect(() => {
-        if (!isOpen) return undefined;
-        const closeOnEscape = (event: KeyboardEvent): void => {
-            if (event.key !== 'Escape') return;
-            setIsOpen(false);
-            root.current?.querySelector<HTMLElement>('button')?.focus();
-        };
-        document.addEventListener('keydown', closeOnEscape);
-        return () => document.removeEventListener('keydown', closeOnEscape);
-    }, [isOpen]);
+    // Clique fora e Esc fecham a lista; o Esc devolve o foco ao botão que a abriu (o primeiro botão do seletor).
+    useDismissOutside({
+        isOpen,
+        onDismiss: () => setIsOpen(false),
+        insideRefs: [root],
+        escapeFocus: () => root.current?.querySelector<HTMLElement>('button'),
+    });
 
     const OverrideSelector = typeof window !== 'undefined'
         ? (window as Window & {

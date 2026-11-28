@@ -71,3 +71,6 @@ export const useOverlayLayer = (isOpen: boolean): OverlayLayer => {
 
 /** Esvazia a pilha entre testes. */
 export const resetOverlayLayersForTests = (): void => publish([]);
+
+/** Quantas camadas há abertas agora; quem não entra na pilha (um menu) compara com o valor de quando abriu para saber se algo abriu por cima. */
+export const getOverlayDepth = (): number => stack.length;

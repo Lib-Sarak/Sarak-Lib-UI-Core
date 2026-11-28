@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { SarakIcon } from '../../atomic/Icon/SarakIcon';
 import { SarakIconButton } from '../../atomic/Buttons/SarakIconButton';
 import { SarakMenuItem } from '../../atomic/Navigation/SarakMenuItem';
 import { useLibraryText } from '../../../core/i18n/useLibraryText';
+import { useDismissOutside } from '../../atomic/Modals/hooks/useDismissOutside';
 import { ChromeUnavailableWidget } from './ChromeUnavailableWidget';
 
 export interface SarakChromeNotification {
@@ -133,6 +134,13 @@ export const ChromeNotificationsWidget: React.FC<ChromeNotificationsWidgetProps>
     variant,
 }: ChromeNotificationsWidgetProps): React.ReactElement => {
     const [isOpen, setIsOpen] = useState(false);
+    const root = useRef<HTMLDivElement | null>(null);
+    useDismissOutside({
+        isOpen,
+        onDismiss: () => setIsOpen(false),
+        insideRefs: [root],
+        escapeFocus: () => root.current?.querySelector<HTMLElement>('button, [role="button"]'),
+    });
     const t = useLibraryText();
     if (notifications.length === 0 || !onSelect) {
         return (
@@ -148,7 +156,7 @@ export const ChromeNotificationsWidget: React.FC<ChromeNotificationsWidgetProps>
     const isRow = variant !== 'horizontal';
     const toggle = (): void => setIsOpen((open) => !open);
     return (
-        <div className="relative" data-sarak-widget="notifications">
+        <div ref={root} className="relative" data-sarak-widget="notifications">
             {isRow
                 ? <ChromeNotificationRow collapsed={variant === 'mini'} notificationCount={notifications.length} isOpen={isOpen} onToggle={toggle} label={label} />
                 : <ChromeNotificationsButton isOpen={isOpen} notificationCount={notifications.length} onToggle={toggle} label={label} />}

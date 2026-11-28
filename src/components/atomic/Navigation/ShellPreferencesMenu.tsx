@@ -4,6 +4,7 @@ import { SarakPortalScope } from '../../../core/Provider/components/SarakPortalS
 import { useSarakPortalFrame } from '../../../core/Provider/portalFrame';
 import { placeAnchored, type AnchoredCoords } from './internal/anchoredPosition';
 import { useFocusTrap } from '../Modals/hooks/useFocusTrap';
+import { useDismissOutside } from '../Modals/hooks/useDismissOutside';
 import { SarakIconButton } from '../Buttons/SarakIconButton';
 import { SarakIcon } from '../Icon/SarakIcon';
 import { SarakMenuItem } from './SarakMenuItem';
@@ -63,6 +64,7 @@ export const ShellPreferencesMenu: React.FC<ShellPreferencesMenuProps> = ({
     const anchorRef = useRef<HTMLDivElement | null>(null);
     const close = () => setIsOpen(false);
     const { containerRef, handleTrap } = useFocusTrap(isOpen, close);
+    useDismissOutside({ isOpen, onDismiss: close, insideRefs: [anchorRef, containerRef] });
     const t = useLibraryText();
     const { container, localize } = useSarakPortalFrame();
 

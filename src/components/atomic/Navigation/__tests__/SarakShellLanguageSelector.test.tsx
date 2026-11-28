@@ -1,6 +1,7 @@
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { resetOverlayLayersForTests, useOverlayLayer } from '../../Modals/hooks/useOverlayLayer';
 import { SarakShellLanguageSelector } from '../SarakShellLanguageSelector';
 import '@testing-library/jest-dom';
 import { SarakUIProvider, useSarakUI } from '../../../../core/Provider/SarakUIProvider';
@@ -15,6 +16,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+    resetOverlayLayersForTests();
     delete (window as Window & { __SARAK_OVERRIDES__?: unknown }).__SARAK_OVERRIDES__;
 });
 
@@ -218,5 +220,59 @@ describe('ShellLanguageSelector — teclado', () => {
     it('o botão da barra expõe aria-haspopup', () => {
         renderWithProvider(<SarakShellLanguageSelector variant="horizontal" />);
         expect(screen.getAllByRole('button')[0]).toHaveAttribute('aria-haspopup', 'menu');
+    });
+});
+
+describe('ShellLanguageSelector — dispensa do menu', () => {
+    const LayerAbove = (): React.ReactElement => {
+        useOverlayLayer(true);
+        return <button type="button">confirmar</button>;
+    };
+    const openMenu = (): HTMLElement => {
+        renderWithProvider(<><SarakShellLanguageSelector variant="horizontal" /><p>conteúdo</p></>);
+        const trigger = screen.getByText('pt').closest('button') as HTMLElement;
+        fireEvent.click(trigger);
+        expect(screen.getByText('English')).toBeInTheDocument();
+        return trigger;
+    };
+
+    it('o clique fora fecha a lista', async () => {
+        openMenu();
+        fireEvent.pointerDown(screen.getByText('conteúdo'));
+        await waitFor(() => expect(screen.queryByText('English')).toBeNull());
+    });
+
+    it('o clique no gatilho com a lista aberta fecha, e não fecha e reabre', async () => {
+        const trigger = openMenu();
+        fireEvent.pointerDown(trigger);
+        fireEvent.click(trigger);
+        await waitFor(() => expect(screen.queryByText('English')).toBeNull());
+    });
+
+    it('o clique dentro da lista não a fecha', () => {
+        openMenu();
+        const trigger = screen.getByText('pt').closest('button') as HTMLElement;
+        fireEvent.pointerDown(screen.getByText('English'));
+        // `aria-expanded` segue o estado na hora; a lista sozinha ainda estaria no DOM durante a animação de saída.
+        expect(trigger).toHaveAttribute('aria-expanded', 'true');
+        expect(screen.getByText('English')).toBeInTheDocument();
+    });
+
+    it('Esc fecha e o foco volta ao gatilho', async () => {
+        const trigger = openMenu();
+        fireEvent.keyDown(document, { key: 'Escape' });
+        await waitFor(() => expect(screen.queryByText('English')).toBeNull());
+        expect(trigger).toHaveFocus();
+    });
+
+    it('com uma confirmação aberta por cima, o clique nela não fecha a lista de baixo', () => {
+        const view = renderWithProvider(<SarakShellLanguageSelector variant="horizontal" />);
+        fireEvent.click(screen.getByText('pt').closest('button') as HTMLElement);
+        view.rerender(<SarakUIProvider config={TWO_LANGUAGES}><SarakShellLanguageSelector variant="horizontal" /><LayerAbove /></SarakUIProvider>);
+
+        fireEvent.pointerDown(screen.getByRole('button', { name: 'confirmar' }));
+
+        expect(screen.getByText('pt').closest('button')).toHaveAttribute('aria-expanded', 'true');
+        expect(screen.getByText('English')).toBeInTheDocument();
     });
 });

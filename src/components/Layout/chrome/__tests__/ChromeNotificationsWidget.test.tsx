@@ -1,7 +1,8 @@
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { resetOverlayLayersForTests, useOverlayLayer } from '../../../atomic/Modals/hooks/useOverlayLayer';
 import SarakUIProvider from '../../../../core/Provider/SarakUIProvider';
 import { ChromeNotificationsWidget } from '../ChromeNotificationsWidget';
 
@@ -65,5 +66,58 @@ describe('ChromeNotificationsWidget', () => {
         expect(dot.style.left).toContain('50%');
         expect(dot.style.top).toContain('50%');
         expect(dot.style.right).toBe('');
+    });
+});
+
+describe('ChromeNotificationsWidget — dispensa do menu', () => {
+    afterEach(() => resetOverlayLayersForTests());
+
+    const LayerAbove = (): React.ReactElement => {
+        useOverlayLayer(true);
+        return <button type="button">confirmar</button>;
+    };
+    const widget = <ChromeNotificationsWidget notifications={[{ id: 'n1', label: 'Atualizar' }]} onSelect={vi.fn()} variant="horizontal" />;
+    const openMenu = (): HTMLElement => {
+        renderWidget(<>{widget}<p>conteúdo</p></>);
+        const trigger = screen.getByRole('button', { name: 'Notificações' });
+        fireEvent.click(trigger);
+        expect(screen.getByRole('menu')).toBeInTheDocument();
+        return trigger;
+    };
+
+    it('o clique fora fecha o menu', () => {
+        openMenu();
+        fireEvent.pointerDown(screen.getByText('conteúdo'));
+        expect(screen.queryByRole('menu')).toBeNull();
+    });
+
+    it('o clique no gatilho com o menu aberto fecha, e não fecha e reabre', () => {
+        const trigger = openMenu();
+        fireEvent.pointerDown(trigger);
+        fireEvent.click(trigger);
+        expect(screen.queryByRole('menu')).toBeNull();
+    });
+
+    it('o clique dentro do menu não o fecha', () => {
+        openMenu();
+        fireEvent.pointerDown(screen.getByText('Atualizar'));
+        expect(screen.getByRole('menu')).toBeInTheDocument();
+    });
+
+    it('Esc fecha e o foco volta ao gatilho', () => {
+        const trigger = openMenu();
+        fireEvent.keyDown(document, { key: 'Escape' });
+        expect(screen.queryByRole('menu')).toBeNull();
+        expect(trigger).toHaveFocus();
+    });
+
+    it('com uma confirmação aberta por cima, o clique nela não fecha o menu de baixo', () => {
+        const view = renderWidget(widget);
+        fireEvent.click(screen.getByRole('button', { name: 'Notificações' }));
+        view.rerender(<SarakUIProvider>{widget}<LayerAbove /></SarakUIProvider>);
+
+        fireEvent.pointerDown(screen.getByRole('button', { name: 'confirmar' }));
+
+        expect(screen.getByRole('menu')).toBeInTheDocument();
     });
 });
