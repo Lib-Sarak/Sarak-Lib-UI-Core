@@ -3,7 +3,7 @@ tipo: "plan"
 titulo: "Texto cortado no rodapé do modal e nos cartões do painel"
 objetivo: "Fazer o rodapé de botões do modal quebrar linha em vez de sair pela borda, e achar e corrigir o texto cortado nos cartões do painel"
 dominio: "Componentes / Painel"
-status: "🟡 Em execução"
+status: "🔵 Em correção"
 prioridade: "Alta"
 tags: ["plan", "modal", "painel", "responsividade", "navegador"]
 relacionados: ["[[07-responsividade-e-multidispositivo]]", "[[06-painel-de-customizacao-e-preview]]", "[[10-seguranca-e-acessibilidade]]"]
@@ -97,4 +97,77 @@ O revisor não repete os comandos do executor. Ele confere:
 
 # 9. Resumo da execução
 
+## Resumo da execução — 2026-11-28
+
+**Resultado:** Concluído com pendências (prévia aguarda o dono)
+
+**Estado do worktree ao iniciar**
+`dist/` modificado/removido/novo (build anterior), ` M specs/00-indice.md`, `A  specs/plan/plan-192…195…196` e a própria plan-193, ` M src/buildInfo.ts`, ` M src/core/Provider/buildInfo.ts`. Nada em `src/components/atomic/Modals`.
+
+**O que foi feito**
+- `SarakOverlayProvider.tsx:103` — rodapé do `overlay.confirm` ganha `flex-wrap` e `[&>*]:max-w-full`; segue `justify-end`.
+- `hooks/useModalLayoutStyles.ts:36` — `footerClass` (usado pelo `ModalFooter`) ganha `flex-wrap` e `[&>*]:max-w-full`.
+- Teste de classe em `SarakOverlayProvider.test.tsx` (fim do arquivo).
+- Spec nova `browser-tests/rodape-do-modal.spec.ts` (+ fixture): 2 temas × pt/de × 1440/390 px.
+- Spec nova `browser-tests/cartoes-do-painel.spec.ts` (+ fixture): varredura de texto cortado na coluna `.sarak-panel-column`.
+
+**Arquivos alterados**
+| Arquivo | Natureza | O que mudou |
+|---|---|---|
+| `src/components/atomic/Modals/SarakOverlayProvider.tsx` | alterado | rodapé quebra linha |
+| `src/components/atomic/Modals/hooks/useModalLayoutStyles.ts` | alterado | idem, `ModalFooter` |
+| `src/components/atomic/Modals/__tests__/SarakOverlayProvider.test.tsx` | alterado | teste do rodapé |
+| `browser-tests/rodape-do-modal.spec.ts`, `fixtures/rodape-do-modal-entry.tsx` | criados | medida do rodapé |
+| `browser-tests/cartoes-do-painel.spec.ts`, `fixtures/cartoes-do-painel-entry.tsx` | criados | varredura dos cartões |
+
+**Verificações executadas**
+- Spec do rodapé ANTES da correção → 7 reprovados, 1 passou (ex.: "Manter meus ajustes sai pela esquerda (painel 464)"; "Meine Anpassungen behalten sai pela esquerda (painel 16)"). DEPOIS → 8 passam (repetido após o build).
+- `npx vitest run src/components/atomic/Modals` → 48 passam, 3 falham, todas em `useDismissOutside.test.tsx` (arquivo novo da plan-192, não meu).
+- `npx vitest run src/features/DesignEngine` → 178 arquivos, 1145 testes passam.
+- `npm run verify -- --tier=quick` → tudo OK exceto `plan-index:check` (plan-192: índice 🟡 × frontmatter 🟠; é do revisor/192). Anel 0: 0 achados.
+- `npm run build` com a trava `plan-193` (conferida e solta) → passou.
+- Spec dos cartões: 8 combinações (sarak-sovereign e editorial-ink × 1440/390 × claro/escuro) passam, 78–138 textos medidos por combinação.
+
+**Critérios de aceite**
+- [x] Medida do rodapé reprovava antes e passa depois — evidência acima.
+- [x] Com espaço, rodapé igual (continua `justify-end`, mesma ordem; 1440 px conferido nas capturas).
+- [x] Varredura dos cartões sem texto cortado — nos limites abaixo; nenhum cartão achado, nenhuma correção feita.
+- [ ] Prévia aprovada pelo dono — pendente: `C:\tmp\sarak-previa-193\antes\` e `\depois\` (8 PNGs cada, mesmos nomes). Cartões: não houve correção, sem par antes/depois.
+- [x] `git diff --stat`: meus arquivos estão só na §3.1 (os demais modificados são da plan-192).
+
+**Decisões e suposições**
+- A spec do rodapé abre o `overlay.confirm` com os textos reais de "Trocar de paleta?" num harness mínimo, não dentro do painel (a plan diz que a cena da paletas-no-painel "serve"; o diálogo é o mesmo componente).
+- Correção por `flex-wrap`, não pela grade do `LeavePanelDialog`: preserva o alinhamento ao fim; o texto do botão quebra linha quando um único botão não cabe (visto em `editorial-ink-de-390.png`, depois).
+- `[&>*]:max-w-full` aplicado também ao `footerClass` do `SarakModal`, o que afeta também `SaveThemeModal` (usa o mesmo `footerClass`).
+
+**Achados fora do escopo (não corrigidos)**
+- `useDismissOutside.test.tsx`: `ReferenceError: escapeFocusRef is not defined` (3 falhas) — trabalho em andamento da plan-192.
+- `src/buildInfo.ts` e `src/core/Provider/buildInfo.ts` regenerados pelo build.
+
+**Pendências / riscos**
+- Limite da varredura dos cartões: só 2 temas, lista de decisões e as páginas que o clique alcançou; a galeria "Tema" e "Usar minha marca" não abriram por clique (timeout em alguns casos, 390 px) e portanto não foram medidas ali. O revisor deve decidir se amplia.
+- Fontes vêm do Google Fonts; sem rede a medida do rodapé seria mais branda (as capturas mostram a serifada carregada).
+- Mutação (§7) não executada por mim; é do revisor.
+
 # 10. Veredito
+
+## Veredito — 2026-11-28 — 🔴 Reprovado
+
+**O que foi verificado e como**
+- Diff lido:
+  - `SarakOverlayProvider.tsx` e `useModalLayoutStyles.ts` ganharam `flex-wrap` e `[&>*]:max-w-full`, mantendo `justify-end`;
+  - o teste de classe;
+  - as duas specs novas e as fixtures.
+- A medida do rodapé que reprovava antes (7 de 8) e passa depois está no resumo.
+- Prévia aberta e vista:
+  - `editorial-ink-de-390`: os botões empilham na largura toda, sem corte;
+  - `golden-hour-pt-1440`, antes e depois: antes, o botão encostava na borda esquerda do painel; depois, quebra em duas linhas, alinhadas à direita;
+  - `editorial-ink-pt-1440` depois: o mesmo, em duas linhas.
+  - O desenho do rodapé que quebra vai ao dono.
+
+**Achados**
+1. `browser-tests/cartoes-do-painel.spec.ts:79-84` — a varredura não cobre o que a §5.3 pede. O resumo diz que a galeria de temas e "Usar minha marca" não abriram, e o clique que falha vira `console.log` (`.catch`), então a spec passa sem ter medido.
+   - A galeria de temas é justamente onde a captura do dono mostra um nome cortado (o cartão "Neumorphic Mobile" aparece como "Neumorph").
+   - Critério violado: §5.3 (galeria de temas, Personalidades, `OptionTile` e catálogos) e §6 ("a varredura não acha texto cortado").
+   - **Correção:** a spec abre cada decisão, inclusive Tema com Personalidades e a galeria de temas, e falha quando uma não abre, em vez de registrar e seguir. Ela relata quantos cartões mediu por decisão. Os achados entram na correção pelo caminho da §5.3, inclusive o limite de três componentes.
+2. `browser-tests/cartoes-do-painel.spec.ts:73` e `:84` — prazos literais (`90_000`, `2000`). Critério violado: §3.2 (prazo próprio em teste passa por `prazoDeTeste`). Confira também a `rodape-do-modal.spec.ts`.
