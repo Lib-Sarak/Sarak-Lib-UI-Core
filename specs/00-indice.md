@@ -5,7 +5,7 @@ dominio: "Governança de Specs (SDD)"
 status: "🟢 Vigente"
 tags: ["processo", "indice", "sdd"]
 relacionados: ["[[00-contexto]]", "[[00-backlog]]", "[[00-prompt-revisor]]", "[[00-prompt-executor]]"]
-proximo_numero_plan: "192"
+proximo_numero_plan: "197"
 ---
 
 # 0. O que é este arquivo
@@ -42,6 +42,11 @@ ao **sintetizar** uma plan aprovada, quando a linha sai daqui junto com o arquiv
 <!-- SARAK-INDICE:FILA:INICIO -->
 | # | Plan | Objetivo | Depende de | Status | Destino |
 |---|---|---|---|---|---|
+| 1 | [plan-192-menus-do-cromo-fecham-ao-clicar-fora](plan/plan-192-menus-do-cromo-fecham-ao-clicar-fora.md) | Fazer o ⚙ de preferências, o seletor de idioma e as notificações fecharem com clique fora e com Esc, como os outros menus da lib | — | 🟡 Em execução | 05-cromo-e-slots |
+| 2 | [plan-193-texto-cortado-em-rodape-de-modal-e-cartoes](plan/plan-193-texto-cortado-em-rodape-de-modal-e-cartoes.md) | Fazer o rodapé de botões do modal quebrar linha em vez de sair pela borda, e achar e corrigir o texto cortado nos cartões do painel | — | 🟡 Em execução | 07-responsividade-e-multidispositivo |
+| 3 | [plan-194-personalidade-avisa-a-preferencia-de-navegacao](plan/plan-194-personalidade-avisa-a-preferencia-de-navegacao.md) | Fazer o painel dizer, ao escolher uma Personalidade de outra orientação, que a preferência pessoal de navegação está por cima, com o botão de apagá-la, e parar de contar a barra da Personalidade anterior como ajuste à mão | plan-193 | 🔴 A executar | 06-painel-de-customizacao-e-preview |
+| 4 | [plan-195-barra-de-rolagem-em-barras-com-a-cor-do-tema](plan/plan-195-barra-de-rolagem-em-barras-com-a-cor-do-tema.md) | Levar a barra de rolagem para a decisão Barras, fazer o trilho seguir o tema nos dois modos e oferecer a cor do polegar em três tons (neutra, da marca, discreta), com a neutra como padrão | plan-193 | 🔴 A executar | 06-painel-de-customizacao-e-preview |
+| 5 | [plan-196-lote-de-quatro-temas-e-paleta-propria-do-corporate-ledger](plan/plan-196-lote-de-quatro-temas-e-paleta-propria-do-corporate-ledger.md) | Criar quatro temas onde o catálogo tem lacuna medida (claro amarelo, claro neutro, escuro de fundo médio, escuro contido) e dar ao corporate-ledger uma paleta que não seja a do aurora-veil | plan-195 | 🔴 A executar | 09-temas-e-presets |
 <!-- SARAK-INDICE:FILA:FIM -->
 
 > 🚦 **Campanha da `8.0.0-rc.4` (2026-10-27).** Contrato aceito: [`anexos/rc4-contrato.md`](plan/anexos/rc4-contrato.md). Ordem: a `plan-128` vai **sozinha** (cria o hook de idioma e os arquivos de catálogo das outras); depois `plan-129` ‖ `plan-130` ‖ `plan-131` ‖ `plan-132` ‖ `plan-119` lote 8 ‖ `plan-133`, em paralelo (pastas disjuntas; arquivos compartilhados só por acréscimo); depois da 133, `plan-134` ‖ `plan-135`. A 134 e a 135 geram prévias em `C:\tmp\sarak-rc4-previa\` que o dono aprova durante a revisão. Verificação pelo protocolo do contrato §9: uma vez por plan e a bateria completa uma vez, no fechamento, depois do lote 2 do ERP. A versão (`npm version`) é do dono.
@@ -70,6 +75,7 @@ ao **sintetizar** uma plan aprovada, quando a linha sai daqui junto com o arquiv
 > `cromo-css-real:check` uma vez, e o `npm version` da rc.2, que é do dono.
 
 > 🚦 **Fila de 2026-11-27 — fim da rc.2.** As `plan-190` e `plan-191` foram sintetizadas em 2026-11-28: a 190 na spec 06 §6.4 (amostra da textura do card sem texto, aurora clara visível e foto sem animação e com as fontes) e a 191 sem texto de spec (a [[05-cromo-e-slots]] já pedia a busca em ícone). Falta: a suíte completa e o `cromo-css-real:check` uma vez, e o `npm version` da rc.2, que é do dono.
+> 🚦 **Fila de 2026-11-28.** A `plan-192` (menus do cromo fecham ao clicar fora) e a `plan-193` (texto cortado no rodapé do modal e nos cartões do painel) correm em paralelo, sem arquivo em comum. As duas usam a trava `C:\tmp\sarak-build.lock`. A 193 termina com prévia ao dono. Depois da 193: a `plan-194` (Personalidade de outra barra avisa a preferência pessoal) e a `plan-195` (barra de rolagem em Barras, com o trilho e a cor do tema) correm em paralelo. Depois da 195: a `plan-196` (lote de quatro temas e paleta própria do `corporate-ledger`), que começa por uma proposta ao dono. As decisões do dono de 2026-11-28 estão nas plans: 194 opção A, 195 opção A, 196 aceita. O fechamento da rc.2 (suíte completa, `cromo-css-real:check` e `npm version`) segue pendente.
 
 > ⚪ **A `plan-186` foi SINTETIZADA e REMOVIDA em 2026-11-27.** Código no commit "fix: quatro defeitos de componente (plan-186)". Prévia da barra do topo aprovada pelo dono. Destino demonstrado: **[[00-regras-e-invariantes]] R35**: o `style` do chamador vence o do átomo, e no `SarakButton` ele é aplicado depois do token. **[[06-painel-de-customizacao-e-preview]] `§3`:** o controle de token responsivo deixou de citar o `ResponsiveSliderControl` apagado; divergência corrigida na hora. Os textos do `SarakSearchCard` no catálogo do boot e a lista horizontal sem respiro lateral cumprem o que a [[10-seguranca-e-acessibilidade]] `§3.6` e a [[05-cromo-e-slots]] `§2.1` já diziam. Ficou de fora: as capturas e as medidas (no histórico do Git). O slot vazio da busca a 820 px foi para o backlog (#3). `00-contexto` revisto, nada a mudar.
 
