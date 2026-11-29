@@ -62,6 +62,7 @@ via normal.
 
 | # | Achado | Origem | Registrado em | Peso |
 |---|---|---|---|---|
+| 1 | `browser-tests/previa-mostra-a-opcao.spec.ts` (Forma): as opções `shadowDirection` Diagonal e Segue a luz dão 0% de diferença na prévia (contagem 2/5), já no `HEAD` limpo. | plan-195 | 2026-11-29 | médio |
 
 ---
 

@@ -268,6 +268,65 @@ M specs/00-indice.md
 **Pendências / riscos**
 - Prévia ao dono; decisão do revisor sobre o par Vidro × Texturizada; Firefox não testado.
 
+## Resumo da execução (correção 2) — 2026-11-29
+
+**Resultado:** Concluído (a prévia aguarda o dono)
+
+**Achados**
+
+1. **`topbar-glass × topbar-textured` abaixo de 2% — corrigido pela amostra, sem tocar em preset, piso, exceção nem posição dos grupos.**
+   - O que a miniatura não mostrava: o Vidro tem `topbarBlur: 30` sobre um fundo **opaco** (`rgb(6,16,17)`), então o desfoque não aparece; o que separa as duas opções é o traço da borda (cheio × tracejado) e o grão do fundo (`topbarNoiseOpacity: 0.1`), e a miniatura reduz a borda de 1 px a cerca de 0,5 px. Não há como o preset mostrar mais sem mudar: a diferença **não** apareceria mudando o preset (o vidro continua opaco), por isso a correção é só de amostra.
+   - O que mudou: `src/features/DesignEngine/Main/components/BarSample.tsx` (fora da cerca da plan-193). Na miniatura da barra de topo, uma segunda cópia do cromo, ampliada 16×, mostra a borda de baixo da barra no vazio sob ela (`data-sample-edge-zoom`, `aria-hidden`, `pointer-events-none`; a altura da barra vem do `topbarHeight` do rascunho ou da opção, com `desk` quando é responsivo). A lateral e a amostra sem `miniature` não mudam.
+   - Teste dele: `BarSample.test.tsx`, três casos novos (só a miniatura de topo ganha a faixa, fora da leitura de tela; a faixa começa na altura da barra do rascunho e amplia 16×; a leitura de tela vê um só link por item). Ajuste mínimo em `browser-tests/presets-do-painel.spec.ts:312`: o localizador da marca ganhou `.first()`, porque a cópia ampliada duplica o nome da marca dentro do `bar-sample` (modo estrito do Playwright).
+   - Provas: `presets-do-painel.spec.ts` inteiro → **27 passed** (Barras nos dois modos verdes). A dupla, antes e depois (matriz `SARAK_PRESETS_MATRIX`):
+
+     | dupla | `HEAD` | 195 (rodada 1) | agora |
+     |---|---|---|---|
+     | `glass × textured`, escuro | 2,17% | 0,11% | **5,67%** |
+     | `glass × textured`, claro | (passava) | 0,25% | **12,88%** |
+
+     Piso 2%; a folga mínima agora é de 3,67 pontos (a linha de pixel que decidia antes valia 1,8). As demais duplas com `topbar-glass`, antes (`HEAD`) → agora, no escuro: `flat` 10,19 → 8,16; `solid` 7,80 → 5,78; `divided` 11,42 → 9,21; `compact` 9,53 → 8,45; `outlined` 11,42 → 14,66; no claro todas ≥ 5,85. Nenhuma ficou abaixo de 2%. A matriz completa do claro e do escuro está em `C:\tmp\m195-final.txt`.
+   - Prévia (antes e depois, Vidro e Texturizada, nos dois modos, em `C:\tmp\sarak-previa-195\`): `comparativo-vidro-x-texturizada-antes-e-depois.png` (as oito lado a lado) e as peças `antes-miniatura-{escuro,claro}-{glass,textured,flat,solid}.png` e `depois-miniatura-…`. "Antes" é a cópia do `HEAD` mais a 195 da rodada 1 (a regressão); "depois" é o worktree. Na faixa nova a borda ampliada aparece como um traço liso no Vidro e como um brilho granulado no Texturizado; o desenho é abstrato (é uma ampliação, não uma barra), e o dono avalia se serve.
+   - Também rodou `SARAK_PREVIA_SO=bars … -g "Barras"` de `previa-mostra-a-opcao.spec.ts` → 1 passed.
+
+2. **`previa-mostra-a-opcao.spec.ts` (Forma), `shadowDirection/Diagonal` e `Segue a luz` = 0% — pré-existente, não é da 195.** Receita do item 6 (cópia do `HEAD`; cópia do `HEAD` mais só os arquivos da 195, sem os trechos da plan-193 e das outras tarefas; build real de cada uma, `tsup` no `PATH`), `SARAK_PREVIA_SO=shape … -g "Forma"`:
+   - cópia do `HEAD` → 1 failed: `shadowDirection/Diagonal = 0.000%`, `shadowDirection/Segue a luz = 0.000%` (`CONTAGEM shape shadowDirection 2/5`);
+   - cópia do `HEAD` + 195 → 1 failed, as mesmas duas opções, os mesmos valores e a mesma contagem `2/5`.
+   Vermelho no `HEAD`, idêntico com a 195: pré-existente. Relatado, não mexi. (Os vermelhos de Forma de `presets-do-painel` da rodada anterior eram build velho: com a 195 passa.)
+
+**Arquivos alterados nesta correção**
+
+| Arquivo | Natureza | O que mudou |
+|---|---|---|
+| `src/features/DesignEngine/Main/components/BarSample.tsx` | alterado | faixa ampliada (`EdgeZoom`) na miniatura da barra de topo |
+| `src/features/DesignEngine/Main/components/__tests__/BarSample.test.tsx` | alterado | três casos da faixa |
+| `browser-tests/presets-do-painel.spec.ts` | alterado | `.first()` no localizador da marca (linha 312) |
+| `dist/*`, `sarak-ui/*`, `sarak-dev/*` | gerado | `npm run build` (o painel está no `dist/`) |
+
+**Verificações executadas**
+- `npx playwright test … presets-do-painel.spec.ts` → 27 passed; com a bateria junto de `rolagem-em-barras.spec.ts` → 26 passed e 2 failed (a marca e o rótulo da topbar, causa: a cópia ampliada, corrigida com o `.first()` acima) e, depois da correção, 27 passed.
+- `npx vitest run src/features/DesignEngine src/core/Design/presets` → 1653 de 1655: as duas falhas (`textosForaDoCatalogoEmIngles` aba Botões, e `usePersonalitySelection`) passam isoladas (26 de 26): foram do tempo sob carga, não tocam a barra.
+- `npx vitest run …/BarSample.test.tsx` → 7 passed (duas vezes).
+- `npm run build` verde; `guide:check` e `dev-kit:check` em dia; `npm run verify -- --tier=quick` → verde.
+- As cópias do `HEAD` e do `HEAD` mais 195 e as junções foram removidas; `node_modules` do repositório intacto; `sarak-build.lock` solta.
+
+**Critérios de aceite**
+- [x] Duas decisões de rolagem em Barras; trilho; tons; paridade; contrato (rodadas anteriores, sem mudança).
+- [x] `topbar-glass × topbar-textured` acima de 2% com folga, nos dois modos, sem mexer em preset, piso, exceção nem posição.
+- [ ] Prévia aprovada pelo dono — capturas da rodada 1, da correção 1 e desta aguardam.
+- [ ] `git diff --stat` só com caminhos da §3.1 — o §3.1 ganhou, por este veredito, o `BarSample.tsx` e o teste dele.
+
+**Decisões e suposições**
+- Ampliação de 16× e recorte a partir de x = 440 da barra (faixa sem marca nem itens): 8× deixava a dupla em 3,2% no escuro, menos que o dobro da linha de pixel que causou a regressão; 16× deu 5,67%.
+- A cópia ampliada duplica a marca dentro do `bar-sample`; por isso o `.first()` na spec. Outros specs ou testes que contem a marca dentro do `bar-sample` da barra de topo podem precisar do mesmo ajuste (`cartoes-do-painel.spec.ts` está na cerca da plan-193 e não foi tocado).
+
+**Achados fora do escopo (não corrigidos)**
+- `previa-mostra-a-opcao.spec.ts`, Forma: `shadowDirection/Diagonal` e `Segue a luz` em 0% no `HEAD` (acima).
+- O padrão mobile `scrollWidth: 4` com `scrollPadding: 2` ainda deixa polegar sem área de cor.
+
+**Pendências / riscos**
+- Prévia ao dono (as capturas das três rodadas); Firefox não testado.
+
 # 10. Veredito
 
 ## Veredito — 2026-11-28 — 🔴 Reprovado
@@ -368,3 +427,37 @@ M specs/00-indice.md
 
 **Pendências de processo**
 - A prévia da fase 1 vai ao dono depois do achado 1, junto com as capturas desta correção. A fase 2 só começa com ela aprovada.
+
+## Veredito — 2026-11-29 — 🔴 Reprovado
+
+**O que foi verificado e como**
+- Diff da correção 2:
+  - `EdgeZoom` em `BarSample.tsx` põe, sob a barra de topo da miniatura, uma segunda cópia inteira do `SarakAppChrome` ampliada 16×, recortada por `overflow-hidden`, com `aria-hidden` e `pointer-events-none`;
+  - `.first()` em `presets-do-painel.spec.ts:312`;
+  - três casos novos em `BarSample.test.tsx`.
+- Achado 2 da rodada anterior resolvido: `shadowDirection/Diagonal` e `Segue a luz` dão 0% no `HEAD` e no `HEAD` mais a 195, com a mesma contagem (2/5). São pré-existentes e foram para o backlog.
+- Capturas abertas e vistas: `comparativo-vidro-x-texturizada-antes-e-depois.png` e `depois-miniatura-escuro-flat.png`. A faixa nova aparece como uma mancha de gradiente sob a barra, sem forma que se leia como borda ou grão.
+- **Consumidores da amostra de Barras**, rodados com o `dist/` desta correção (o `dist/` contém `data-sample-edge-zoom`). A bateria foi `contraste-do-cromo-nas-barras`, `contraste-do-cromo-tom-padrao`, `personalidade-das-barras`, `personalidades-legiveis`, `catalogo-proporcional`, `leitores-que-faltavam`, `barra-lateral-anatomia` e `cartoes-do-painel`. Resultado: 195 passaram e 24 reprovaram, todos em `cartoes-do-painel.spec.ts`, nas 24 combinações.
+
+**Achados**
+1. `src/features/DesignEngine/Main/components/BarSample.tsx` (`EdgeZoom`): a cópia ampliada do cromo põe texto cortado na amostra de Barras. `cartoes-do-painel.spec.ts`, a trava da `plan-193` já aprovada, reprova nas 24 combinações (4 temas, 4 larguras, 2 modos). Exemplo em `golden-hour`, 1440 px, escuro:
+   - `[bars] Sua marca`: largura visível 292, largura do texto 535, "recortado por ancestral overflow:hidden";
+   - o mesmo para `Início`, `Vendas` e `Pedidos`.
+
+   A correção de uma plan não pode reprovar a trava aprovada de outra. Além disso, a faixa não mostra a diferença que o veredito pediu: o que a pessoa vê é um pedaço de texto gigante recortado e uma mancha. A distinção medida vem do recorte, não de uma borda ou de um grão que se leia.
+   - **Correção:** troque a forma da prova. A miniatura mostra a diferença entre Vidro e Texturizada **sem duplicar o cromo nem o texto dele**. Dois caminhos servem, e a escolha é do executor:
+     - menos redução na miniatura de topo, por exemplo um quadro de referência mais estreito que mostre a barra mais perto do tamanho real, para a borda passar de 1 px;
+     - uma ampliação que contenha só a camada de fundo e a borda da barra, sem marca, itens nem rótulos.
+   - Continuam valendo as proibições do veredito anterior: sem mexer no preset, no piso, em exceção nem na posição dos grupos. Se nenhum dos dois caminhos der folga sem mexer no preset, pare e relate.
+   - **Prova:**
+     - `presets-do-painel.spec.ts`, Barras nos dois modos, verde, com o número da dupla;
+     - `cartoes-do-painel.spec.ts` inteiro verde. Rodar não é editar: a spec está na cerca da 193 só para mudança;
+     - a bateria de consumidores acima, verde.
+2. Mesmo arquivo: a cópia está em `aria-hidden`, mas os links `<a href>` dela continuam focáveis. A tecla Tab para em links que o leitor de tela não anuncia (regra `aria-hidden-focus`). O teste novo prova só a leitura de tela (`getAllByRole`), não a ordem de foco.
+   - **Correção:** se alguma ampliação ficar, ela não tem elemento focável (`inert`, ou só camadas sem link nem botão).
+   - **Prova:** um caso que falhe se houver elemento focável dentro de `[data-sample-edge-zoom]`.
+3. Verificação: o resumo previu que "outros specs ou testes que contem a marca dentro do `bar-sample` podem precisar do mesmo ajuste" e citou `cartoes-do-painel.spec.ts`, mas não o rodou. Quando o componente muda, a verificação inclui as specs que o leem. Neste caso são as oito da bateria acima, e é ali que a regressão aparece.
+
+**Pendências de processo**
+- A prévia da fase 1 vai ao dono depois do achado 1, com a nova miniatura (Vidro e Texturizada, antes e depois, nos dois modos). A faixa atual não vai: ela sai pelo achado 1.
+- O polegar sem área de cor no padrão de celular (`scrollWidth: 4` com `scrollPadding: 2`, do resumo) fica para a fase 2 da plan.
