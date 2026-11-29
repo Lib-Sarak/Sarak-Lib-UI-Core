@@ -54,7 +54,7 @@ Relato do dono (2026-11-28): sabe que a lib personaliza a barra de rolagem, mas 
 - As classes de rolagem com valor próprio do R5 (lateral, horizontal, painel e prévia). Se a medida do passo 1 mostrar que alguma delas desenha a rolagem que o usuário vê no conteúdo, relate antes de mexer.
 - A geometria e as opacidades dos quatro presets de hoje. (Os valores que cada tema declara podem mudar na fase 2; os presets não.)
 - Os outros tokens dos temas, além da rolagem.
-- **A `plan-193` está em correção em paralelo**, medindo e corrigindo o texto dos cartões do painel. Fique fora de `OptionTile.tsx`, `PresetCard.tsx`, `PersonalityCatalog.tsx`, dos cartões dos catálogos e de `src/components/atomic/Modals/`, e de `browser-tests/cartoes-do-painel.spec.ts` e `rodape-do-modal.spec.ts`. A amostra do grupo novo entra pelo caminho das amostras (`PresetSamples*`), não pelo cartão.
+- **O texto dos cartões do painel e o rodapé do modal são contrato da [[07-responsividade-e-multidispositivo]] §5**, travado por `browser-tests/cartoes-do-painel.spec.ts` e `rodape-do-modal.spec.ts`. Esta plan não muda essas duas specs nem `src/components/atomic/Modals/`, e as duas ficam verdes: rodá-las faz parte da verificação sempre que uma amostra ou um cartão do painel mudar. A amostra do grupo novo entra pelo caminho das amostras (`PresetSamples*`), não pelo cartão.
 - **A `plan-194` pode correr em paralelo depois.** Fique fora de `PersonalityCatalog.tsx`, de `Main/utils/personalityDraft.ts` e de `Main/hooks/usePersonalitySelection.ts`.
 - Prazo próprio em teste passa por `prazoDeTeste` (`src/shared/testing/prazoDeTeste.ts`), nunca literal.
 

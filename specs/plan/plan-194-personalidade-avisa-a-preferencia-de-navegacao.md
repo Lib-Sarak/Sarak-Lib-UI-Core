@@ -7,7 +7,7 @@ status: "🟡 Em execução"
 prioridade: "Alta"
 tags: ["plan", "painel", "personalidades", "preferencias"]
 relacionados: ["[[06-painel-de-customizacao-e-preview]]", "[[09-temas-e-presets]]", "[[05-cromo-e-slots]]"]
-depende_de: "plan-193"
+depende_de: ""
 retida_por: ""
 destino_sintese: "06-painel-de-customizacao-e-preview"
 ---
