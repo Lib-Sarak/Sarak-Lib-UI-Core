@@ -33,7 +33,7 @@ export const useModalLayoutStyles = (design: SarakThemePayload): SarakModalLayou
         const closeButtonClass = `absolute ${hConfig.c}`;
 
         const fClass = footerStylesMap[actionAlignment] || footerStylesMap['right'];
-        const footerClass = `flex w-full mt-6 gap-3 ${fClass}`;
+        const footerClass = `flex w-full flex-wrap mt-6 gap-3 [&>*]:max-w-full ${fClass}`;
 
         return {
             headerClass: headerClass.trim(),

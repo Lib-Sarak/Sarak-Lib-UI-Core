@@ -25,6 +25,14 @@ describe('PresetSamplesDepth', () => {
         expect(inProvider(<BorderCornerSample />).container.querySelector('[data-sample-border]')?.getAttribute('data-sample-border')).toBe('top-left');
     }, RENDER_LOOP_TIMEOUT_MS);
 
+    it('a moldura recorta o canto do cartão sem deixar texto cortado: os textos ficam invisíveis, a moldura não', () => {
+        const sample = inProvider(<BorderCornerSample />).container.querySelector('[data-sample-border]') as HTMLElement;
+        const bare = sample.querySelector('[data-sample-bare]') as HTMLElement;
+        expect(bare).not.toBeNull();
+        expect(bare.className).toContain('[&_h4]:invisible');
+        expect(bare.className).not.toContain('[&_div]:invisible');
+    }, RENDER_LOOP_TIMEOUT_MS);
+
     it('a textura do cartão amplia a borda do cartão real, o mesmo quadro para qualquer opção', () => {
         const sample = inProvider(<CardTextureCornerSample texture="grid" />).container.querySelector('[data-sample-card-texture]') as HTMLElement;
         expect(sample.getAttribute('data-sample-card-texture')).toBe('bottom-left');

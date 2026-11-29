@@ -100,7 +100,7 @@ const ModalConfirmationActions = ({ confirmation, onFinish }: {
 }): React.ReactElement => {
     const text = useLibraryText();
     return (
-        <div className="flex w-full justify-end" style={{ gap: 'var(--sarak-layout-gap-sm, 8px)' }}>
+        <div className="flex w-full flex-wrap justify-end [&>*]:max-w-full" style={{ gap: 'var(--sarak-layout-gap-sm, 8px)' }}>
             <SarakButton type="button" variant="secondary" data-testid={confirmation.cancelTestId} onClick={() => onFinish(false)}>
                 {confirmation.cancelLabel ?? text('dialogCancel')}
             </SarakButton>

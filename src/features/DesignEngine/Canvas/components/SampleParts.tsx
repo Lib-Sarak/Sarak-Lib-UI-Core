@@ -113,13 +113,14 @@ const SAMPLE_CARD_MAPPING = { title: 'title', subtitle: 'subtitle', context: 'co
 /**
  * O cartão real do painel (chip de título, conteúdo e ação), como a tela "Painel" o desenha, com o design do escopo da amostra
  * (a opção por cima do rascunho). A textura do cartão é do grupo dela e é a do cartão de verdade (`data-sx-card-texture-type`, com a opacidade do rascunho): sem
- * `texture`, o cartão não herda a do rascunho, e a amostra de cada grupo mostra só o que o grupo escolhe.
+ * `texture`, o cartão não herda a do rascunho, e a amostra de cada grupo mostra só o que o grupo escolhe. `bare` esconde os textos
+ * (a moldura fica): é para a amostra que recorta o canto do cartão, onde o texto sairia cortado.
  */
-export const SampleTitleCard: React.FC<{ texture?: string }> = ({ texture }) => {
+export const SampleTitleCard: React.FC<{ texture?: string; bare?: boolean }> = ({ texture, bare = false }) => {
     const { design } = useSarakUI();
     const shown = useMemo(() => ({ ...design, cardTextureType: texture ?? 'none' }), [design, texture]);
     return (
-        <div className="relative w-full" style={{ maxWidth: 'var(--sarak-preset-mini-card-max-width,280px)' }}>
+        <div data-sample-bare={bare ? '' : undefined} className={bare ? 'relative w-full [&_h4]:invisible [&_p]:invisible [&_span]:invisible' : 'relative w-full'} style={{ maxWidth: 'var(--sarak-preset-mini-card-max-width,280px)' }}>
             <SarakTitleCard item={SAMPLE_CARD_ITEM} mapping={SAMPLE_CARD_MAPPING} design={shown} />
         </div>
     );

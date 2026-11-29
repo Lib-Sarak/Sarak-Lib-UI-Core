@@ -63,4 +63,10 @@ describe('PresetSample', () => {
         expect(percent(0)).toBe('100%');
         expect(Number.parseFloat(percent(1))).toBeLessThan(Number.parseFloat(percent(3)));
     });
+
+    it('o título da amostra de fonte quebra a palavra em vez de passar do recorte do cartão', () => {
+        const preset = PRESET_GROUPS.find((group) => group.id === 'fonts')!.presets[0];
+        const { container } = render(<SarakUIProvider><PresetSample kind="font" preset={preset} /></SarakUIProvider>);
+        expect(container.querySelector('[data-testid="font-sample-title"]')).toHaveClass('max-w-full', 'break-words');
+    }, CHART_LOOP_TIMEOUT_MS);
 });

@@ -39,10 +39,10 @@ export const ShadowPanelSample: React.FC = () => (
     </div>
 );
 
-/** A moldura no canto de cima à esquerda do cartão real, ampliado: o traço, os cantos de mira ou o brilho da opção. */
+/** A moldura no canto de cima à esquerda do cartão real, ampliado: o traço, os cantos de mira ou o brilho da opção. Sem os textos: o recorte os cortaria. */
 export const BorderCornerSample: React.FC = () => (
     <div data-sample-border="top-left" className="relative h-full min-h-48 w-full overflow-hidden">
-        <div className="absolute left-[30%] top-[30%] w-[70%]" style={{ transform: `scale(${BORDER_SCALE})`, transformOrigin: 'top left' }}><SampleTitleCard /></div>
+        <div className="absolute left-[40%] top-[40%] w-[70%]" style={{ transform: `scale(${BORDER_SCALE})`, transformOrigin: 'top left' }}><SampleTitleCard bare /></div>
     </div>
 );
 

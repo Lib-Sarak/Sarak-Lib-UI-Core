@@ -41,7 +41,7 @@ const FontSample: React.FC = () => {
     const text = useLibraryText();
     return (
         <Frame className="flex-col items-start gap-2">
-            <h1 data-testid="font-sample-title" className="text-5xl">{text('fontSampleTitle')}</h1>
+            <h1 data-testid="font-sample-title" className="max-w-full break-words text-4xl">{text('fontSampleTitle')}</h1>
             <h2 className="text-xl">{text('sampleCardTitle')}</h2>
             <p>{text('fontSamplePhrase')}</p>
         </Frame>

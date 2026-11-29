@@ -102,3 +102,11 @@ it('confirm desenha um ReactNode na mensagem; title segue o nome do diálogo', (
     expect(screen.getByRole('dialog', { name: 'Excluir fatura?' })).toBeInTheDocument();
     expect(screen.getByRole('listitem')).toHaveTextContent('3 parcelas');
 });
+
+it('o rodapé do diálogo de confirmação quebra linha em vez de sair pela borda e segue alinhado ao fim', () => {
+    renderConfirmingOverlay(() => undefined);
+    fireEvent.click(screen.getByText('confirmar ação'));
+    const actions = screen.getByRole('button', { name: 'Confirmar' }).parentElement as HTMLElement;
+    expect(actions).toHaveClass('flex-wrap', 'justify-end');
+    expect(actions.parentElement).toHaveClass('flex-wrap');
+});

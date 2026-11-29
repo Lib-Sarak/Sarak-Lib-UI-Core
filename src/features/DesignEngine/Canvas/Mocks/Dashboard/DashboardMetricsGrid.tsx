@@ -82,11 +82,11 @@ export const DashboardMetricsGrid = ({ tokens, variables, textureType, items, ma
                         </div>
                     </div>
                     <div className="pt-2 grid grid-cols-2 gap-4">
-                        <div className="bg-theme-text/5 p-4 rounded border border-theme-text/5">
+                        <div className="bg-theme-text/5 p-3 rounded border border-theme-text/5">
                             <p className="text-[10px] text-[var(--text-muted,rgba(242,246,251,0.55))] uppercase font-bold mb-1">In Transit</p>
                             <p className="text-xl font-mono text-theme-text tracking-tighter">24</p>
                         </div>
-                        <div className="bg-theme-text/5 p-4 rounded border border-theme-text/5">
+                        <div className="bg-theme-text/5 p-3 rounded border border-theme-text/5">
                             <p className="text-[10px] text-[var(--text-muted,rgba(242,246,251,0.55))] uppercase font-bold mb-1">Pending</p>
                             <p className="text-xl font-mono text-theme-text tracking-tighter">08</p>
                         </div>
