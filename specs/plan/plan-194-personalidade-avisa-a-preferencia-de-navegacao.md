@@ -3,7 +3,7 @@ tipo: "plan"
 titulo: "Personalidade de outra barra avisa a preferência pessoal de navegação"
 objetivo: "Fazer o painel dizer, ao escolher uma Personalidade de outra orientação, que a preferência pessoal de navegação está por cima, com o botão de apagá-la, e parar de contar a barra da Personalidade anterior como ajuste à mão"
 dominio: "Painel / Personalidades"
-status: "🔴 A executar"
+status: "🟡 Em execução"
 prioridade: "Alta"
 tags: ["plan", "painel", "personalidades", "preferencias"]
 relacionados: ["[[06-painel-de-customizacao-e-preview]]", "[[09-temas-e-presets]]", "[[05-cromo-e-slots]]"]
@@ -44,6 +44,7 @@ A precedência da preferência pessoal sobre o tema é a da [[09-temas-e-presets
 - A precedência em `overlayPreferences.ts` e no `SarakUIProvider.tsx`.
 - O ⚙ e o `ShellNavigationStyleControl`.
 - O aviso das linhas de token, que já existe.
+- **A `plan-195` está em correção em paralelo**, no mesmo worktree. Fique fora dos arquivos dela: `src/styles/`, `src/core/Design/`, `src/features/DesignEngine/config/design-decisions.json`, `src/features/DesignEngine/utils/` (`decisions.ts`, `barScope.ts`), `PreviewCanvasLayout.tsx`, `ComponentsMock.tsx`, `PresetSamples*.tsx`, `DecisionQuestionList.tsx` e os seis arquivos de idioma que ela mudou (`catalogEntries.decisionOptions.ts`, `catalogEntries.decisionTokenDescriptions.chrome.ts`, `catalogEntries.decisionTokens.ts`, `catalogEntries.layout.ts`, `presetTexts/componentsB.ts` e `presetTexts/groups.ts`). Os textos novos vão para outro arquivo de idioma; se nenhum servir, relate antes.
 - Prazo próprio em teste passa por `prazoDeTeste` (`src/shared/testing/prazoDeTeste.ts`), nunca literal.
 
 # 4. Referências obrigatórias

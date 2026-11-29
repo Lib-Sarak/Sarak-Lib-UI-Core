@@ -50,6 +50,7 @@ Medida do catálogo (`npx tsx gates/scripts/audit/verify_diversity.ts`, `catalog
   - catálogo gerado (`npm run themes:catalog`) e cartões gerados;
   - descrições nos seis idiomas (`src/core/i18n/presetTexts/themeDescriptions.ts`);
   - a Personalidade mais próxima no mapa de `themeBars.test.ts`.
+  - o tom e a forma da barra de rolagem, pela mesma régua da fase 2 da `plan-195` (identidade e Personalidade), dentro da proposta do passo 1.
 - A paleta do `corporate-ledger`: uma paleta sem tema, que o mantenha claro e sóbrio, passando no contraste.
 - Os números fixos de contagem de tema nos testes (`themeSetCoverage.test.ts`, `compose.test.ts`) e nas specs de navegador que os citam, e o snapshot que lista os temas.
 - O comentário desatualizado de `all.ts` ("14 temas").

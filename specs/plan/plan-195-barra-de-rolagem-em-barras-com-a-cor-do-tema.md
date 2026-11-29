@@ -3,11 +3,11 @@ tipo: "plan"
 titulo: "Barra de rolagem na decisão Barras, com o trilho e a cor do tema"
 objetivo: "Levar a barra de rolagem para a decisão Barras, fazer o trilho seguir o tema nos dois modos e oferecer a cor do polegar em três tons (neutra, da marca, discreta), com a neutra como padrão"
 dominio: "Painel / Design Engine"
-status: "🔴 A executar"
+status: "🔵 Em correção"
 prioridade: "Média"
 tags: ["plan", "painel", "rolagem", "tokens", "presets"]
 relacionados: ["[[06-painel-de-customizacao-e-preview]]", "[[09-temas-e-presets]]", "[[00-regras-e-invariantes]]"]
-depende_de: "plan-193"
+depende_de: ""
 retida_por: ""
 destino_sintese: "06-painel-de-customizacao-e-preview"
 ---
@@ -16,7 +16,8 @@ destino_sintese: "06-painel-de-customizacao-e-preview"
 
 - A barra de rolagem aparece na decisão **Barras** do painel, não em Componentes.
 - O trilho segue o tema: aparece no claro e no escuro.
-- A cor do polegar é uma escolha de tom (Neutra, Da marca, Discreta), como o tom das barras. O padrão é Neutra, e nenhuma tela muda sem escolha.
+- A cor do polegar é uma escolha de tom (Neutra, Da marca, Discreta), como o tom das barras. O padrão do token é Neutra.
+- **Fase 2:** cada um dos 25 temas declara o tom e a forma da rolagem que combinam com a identidade e a Personalidade dele, numa proposta aprovada pelo dono antes de virar código.
 
 # 2. Contexto
 
@@ -32,6 +33,8 @@ Relato do dono (2026-11-28): sabe que a lib personaliza a barra de rolagem, mas 
 
 **Decisão do dono (2026-11-28):** opção A — um grupo novo "Cor da rolagem" em Barras, com Neutra (a de hoje, padrão), Da marca (a primária) e Discreta (a cor do texto).
 
+**Decisão do dono (2026-11-28, depois):** os temas atuais passam a ter rolagem de acordo com a personalidade de cada um (fase 2, §5 passos 8 a 11).
+
 # 3. Escopo
 
 ## 3.1 Dentro
@@ -40,16 +43,19 @@ Relato do dono (2026-11-28): sabe que a lib personaliza a barra de rolagem, mas 
 - **Token de tom:** um token novo de escolha (por exemplo, `scrollThumbTone`: `neutral` · `primary` · `text`), resolvido em CSS para a variável de cor do tema. Ele não é uma cor solta, como `sidebarTone`.
   - Padrão `neutral`, que dá o mesmo resultado de hoje.
   - Paridade nas três fontes do dicionário (skill `ui-novo-componente`), catálogo e contrato de variável.
-  - Se a trava de completude de tema pedir, os 25 temas o declaram, todos com `neutral`.
+  - Na fase 1, se a trava de completude de tema pedir, os 25 temas o declaram com `neutral`. Na fase 2, cada tema recebe o tom aprovado.
 - **Presets:** o grupo novo "Cor da rolagem" em Barras, com os três tons, os textos nos seis idiomas e a amostra.
 - `scrollbar-color` na regra global, para o Firefox, ligado aos mesmos tokens.
 - O comentário de `feedbackPresets.ts` passa a dizer de onde vem a cor.
+- **Fase 2, temas:** em cada arquivo de `src/core/Design/presets/themes/` (design e contraparte), o tom da rolagem e, se a proposta pedir, a forma dela (os tokens de largura, raio e opacidades que o tema já declara), mais os gerados (`npm run themes:catalog`, cartões) e os testes de tema que fixarem esses valores.
 - Os testes e as specs de navegador que fixam o grupo em Componentes (por exemplo, `browser-tests/previa-mostra-a-opcao.spec.ts`, chave `components/scroll/Fina`).
 
 ## 3.2 Fora
 - As classes de rolagem com valor próprio do R5 (lateral, horizontal, painel e prévia). Se a medida do passo 1 mostrar que alguma delas desenha a rolagem que o usuário vê no conteúdo, relate antes de mexer.
-- A geometria e as opacidades dos quatro presets de hoje.
-- **A `plan-194` pode correr em paralelo.** Fique fora de `PersonalityCatalog.tsx`, de `Main/utils/personalityDraft.ts` e de `Main/hooks/usePersonalitySelection.ts`.
+- A geometria e as opacidades dos quatro presets de hoje. (Os valores que cada tema declara podem mudar na fase 2; os presets não.)
+- Os outros tokens dos temas, além da rolagem.
+- **A `plan-193` está em correção em paralelo**, medindo e corrigindo o texto dos cartões do painel. Fique fora de `OptionTile.tsx`, `PresetCard.tsx`, `PersonalityCatalog.tsx`, dos cartões dos catálogos e de `src/components/atomic/Modals/`, e de `browser-tests/cartoes-do-painel.spec.ts` e `rodape-do-modal.spec.ts`. A amostra do grupo novo entra pelo caminho das amostras (`PresetSamples*`), não pelo cartão.
+- **A `plan-194` pode correr em paralelo depois.** Fique fora de `PersonalityCatalog.tsx`, de `Main/utils/personalityDraft.ts` e de `Main/hooks/usePersonalitySelection.ts`.
 - Prazo próprio em teste passa por `prazoDeTeste` (`src/shared/testing/prazoDeTeste.ts`), nunca literal.
 
 # 4. Referências obrigatórias
@@ -77,15 +83,28 @@ Relato do dono (2026-11-28): sabe que a lib personaliza a barra de rolagem, mas 
    - `npx vitest run src/core/Design src/features/DesignEngine src/core/Provider`;
    - `npm run verify -- --tier=quick`;
    - `npm run build`, a `previa-mostra-a-opcao.spec.ts` e a `presets-do-painel.spec.ts`.
-7. **Trava de build:** pegue `C:\tmp\sarak-build.lock` com `node -e "require('fs').writeFileSync('C:/tmp/sarak-build.lock','plan-195',{flag:'wx'})"`, e solte só depois de conferir que o conteúdo é `plan-195`. Nunca rode o build com a trava de outra plan.
+7. **Fim da fase 1:** depois da prévia do passo 5 aprovada, siga para a fase 2.
+
+**Fase 2 — a rolagem de cada tema**
+
+8. **Proposta, antes de código:** para cada um dos 25 temas, proponha o tom do polegar (Neutra, Da marca ou Discreta) e, se fizer sentido, a forma (um dos quatro presets de forma, ou os valores que o tema já tem), com uma frase de motivo ligada à identidade do tema e à Personalidade mais próxima dele (`themeBars.test.ts`). Exemplo de régua: tema neon ou retrô pede Da marca; tema editorial, corporativo ou de dados pede Discreta ou Neutra; tema de vidro pede Fina.
+   - O tom vale nos dois modos do tema, e a proposta confere que o polegar tem contraste visível contra o trilho e o fundo nos dois.
+   - Grave a proposta em `C:\tmp\sarak-previa-195\fase2\proposta.md`, com uma captura da rolagem do conteúdo de cada tema no modo nativo dele, e **pare para o dono aprovar**.
+9. **Temas:** depois do ok, declare o aprovado em cada tema (design e contraparte) e regenere os gerados.
+10. **Prova da fase 2:**
+    - a cor computada do polegar de cada tema bate com o tom aprovado, nos dois modos;
+    - as travas de tema seguem verdes: completude, contraste, contrato do painel, catálogo gerado e peso por tema.
+11. **Prévia da fase 2:** a rolagem do conteúdo dos 25 temas, nos dois modos, antes e depois, em `C:\tmp\sarak-previa-195\fase2\antes\` e `C:\tmp\sarak-previa-195\fase2\depois\`, com o mesmo nome de arquivo. Pare para o dono avaliar. A verificação do passo 6 se repete no fim, com `npm run verify -- --tier=themes` no lugar do `quick`.
+12. **Trava de build:** pegue `C:\tmp\sarak-build.lock` com `node -e "require('fs').writeFileSync('C:/tmp/sarak-build.lock','plan-195',{flag:'wx'})"`, e solte só depois de conferir que o conteúdo é `plan-195`. Nunca rode o build com a trava de outra plan.
 
 # 6. Critérios de aceite
 
 - [ ] O grupo de rolagem e o grupo "Cor da rolagem" estão em Barras, e Componentes não tem mais rolagem.
 - [ ] O trilho aparece no claro e no escuro.
-- [ ] Os três tons mudam o polegar; o padrão não muda nada.
+- [ ] Os três tons mudam o polegar; o padrão do token dá o polegar de hoje.
+- [ ] Fase 2: a proposta por tema foi aprovada antes do código, e cada tema mostra o tom aprovado nos dois modos.
 - [ ] Paridade do token novo nas três fontes, e o contrato de variável verde.
-- [ ] A prévia foi aprovada pelo dono.
+- [ ] As prévias das duas fases foram aprovadas pelo dono.
 - [ ] `git diff --stat` mostra só caminhos da §3.1.
 
 # 7. Como verificar (uso do revisor)
@@ -95,7 +114,7 @@ Relato do dono (2026-11-28): sabe que a lib personaliza a barra de rolagem, mas 
 O revisor não repete os comandos do executor. Ele confere:
 - o diff;
 - as capturas da prévia, abertas e vistas;
-- **mutação, em cópia:** o trilho de volta ao branco fixo → a prova de contraste no claro reprova; o tom `primary` resolvendo para o neutro → a prova dos três tons reprova.
+- **mutação, em cópia:** o trilho de volta ao branco fixo → a prova de contraste no claro reprova; o tom `primary` resolvendo para o neutro → a prova dos três tons reprova; um tema com o tom trocado em relação ao aprovado → a prova da fase 2 reprova.
 
 # 8. Destino da síntese
 
@@ -105,8 +124,247 @@ O revisor não repete os comandos do executor. Ele confere:
 > escolhe o tom do polegar (Neutra, padrão; Da marca; Discreta), sem cor solta. O trilho segue o texto do tema e aparece nos dois
 > modos.
 
+Segundo destino, `09-temas-e-presets` (§5): texto para transporte:
+
+> Cada tema declara o tom e a forma da barra de rolagem que combinam com a identidade dele e com a Personalidade mais próxima.
+
 ---
 
 # 9. Resumo da execução
 
+## Resumo da execução — 2026-11-28
+
+**Resultado:** Concluído com pendências (a prévia aguarda o dono; 4 testes de navegador fora do escopo vermelhos)
+
+**Estado do worktree ao iniciar**
+```
+M specs/00-indice.md
+ M specs/plan/plan-195-barra-de-rolagem-em-barras-com-a-cor-do-tema.md
+ M src/buildInfo.ts
+ M src/components/atomic/Modals/SarakOverlayProvider.tsx
+ M src/components/atomic/Modals/__tests__/SarakOverlayProvider.test.tsx
+ M src/components/atomic/Modals/hooks/useModalLayoutStyles.ts
+ M src/core/Provider/buildInfo.ts
+?? browser-tests/cartoes-do-painel.spec.ts
+?? browser-tests/fixtures/cartoes-do-painel-entry.tsx
+?? browser-tests/fixtures/rodape-do-modal-entry.tsx
+?? browser-tests/rodape-do-modal.spec.ts
+```
+(mais os arquivos de `dist/` já modificados ou não rastreados por outra build)
+
+**O que foi feito**
+- Medida antes (CSS do `HEAD:dist/sarak.css`, escopo claro `#f8fafc` e escuro `#0b1220`): trilho `rgba(255,255,255,0.05)` nos dois; sobre o claro a diferença é 0,35/255 (invisível); polegar branco a 0,2.
+- Token novo `scrollThumbTone` (`neutral` · `primary` · `text`, padrão `neutral`) em `src/core/Design/schema/scrollbars.ts`. Três fontes: `catalog/partitions/layout_and_navigation.json`, `catalog/theme_table_mapping.json`, `generated/design-token-ids.ts` e `design-token-docs.json` (gerados). Os 25 temas declaram `neutral`.
+- Leitor em CSS, uma regra por opção (`src/styles/_base.css`): `[data-sx-scroll-thumb-tone=…]` define `--scroll-thumb-picked`; o polegar lê `--scroll-thumb-picked` antes de `--scroll-thumb`. `neutral` é `var(--scroll-thumb)` (a cor de sempre).
+- Trilho pelo texto do tema: `--scroll-track: color-mix(var(--sarak-text-main) …)` em `_theme.css` (2×) e `ComponentsMock.tsx`.
+- `scrollbar-color` para o Firefox em `@supports (-moz-appearance: none)`, ligado aos mesmos tokens (ver Decisões).
+- Grupos `scroll` e novo `scrollTone` ("Cor da rolagem") na decisão Barras: `registry.ts`, `design-decisions.json` (grupos, `groupScreens` para a tela `components`, pergunta `scroll` com `noBarSample`), `ComponentsMock` (`data-peek-group="scroll scrollTone"`), textos nos seis idiomas (`groups.ts`, `componentsB.ts`, `catalogEntries.*`), amostra `ScrollBarSample tone`.
+- Comentário de `feedbackPresets.ts` corrigido.
+- Testes ajustados: `decisions.test`, `decisionTokenTexts.test` (61 para 62), `ThemeDecisionView.test`, `ThemeDecisionOptions.test`, `presetCatalog.test`, dois snapshots (atributo `data-sx-scroll-thumb-tone`), `previa-mostra-a-opcao.spec.ts` (chave `bars/scroll/Fina`). Spec nova `browser-tests/rolagem-em-barras.spec.ts` e o entry dela.
+- Geradores rodados: `npm run token-types`, `guide`, `dev-kit` (kits `sarak-ui/` e `sarak-dev/`).
+
+**Arquivos alterados**
+| Arquivo | Natureza | O que mudou |
+|---|---|---|
+| `schema/scrollbars.ts`, `catalog/*.json`, `generated/*` | alterado | token novo e paridade |
+| `presets/themes/*.ts` (25) | alterado | declaram `scrollThumbTone: neutral` |
+| `presets/components/{feedbackPresets,registry}.ts` | alterado | grupo `scrollTone`; `scroll` vai para `bars` |
+| `design-decisions.json`, `utils/decisions.ts`, `DecisionQuestionList.tsx` | alterado | grupos e pergunta em Barras, `noBarSample` |
+| `styles/_base.css`, `_theme.css` | alterado | leitor por opção, trilho, Firefox |
+| `PreviewCanvasLayout.tsx`, `ComponentsMock.tsx`, `PresetSamples*.tsx` | alterado | prévia lê o tom; amostra |
+| `i18n/*` (5 arquivos) | alterado | textos nos seis idiomas |
+| testes e snapshots citados; `rolagem-em-barras.spec.ts` e entry | alterado/criado | cobertura |
+| `sarak-ui/*`, `sarak-dev/*`, `dist/*` | gerado | `guide`, `dev-kit`, `npm run build` |
+
+**Verificações executadas**
+- `npx vitest run src/core/Design src/features/DesignEngine src/core/Provider src/core/i18n` → 3415 de 3418 na 1ª rodada; as 3 falhas (contagem de `presetCatalog`, 2 snapshots) foram consertadas. Reexecução de `src/core/Design/presets src/features/DesignEngine/utils src/core/Provider` → 1546 de 1546.
+- `npm run token-reader:check` → OK (regra por opção; sem `@sarak-token-reader`).
+- `npm run build` → verde (3×; o 1º parou em `guide:check` defasado, resolvido com `npm run guide`).
+- `rolagem-em-barras.spec.ts` → 1 passed. Os três tons dão cores computadas distintas nos dois modos (escuro `sarak-sovereign`: neutra `color(srgb .373 .424 .427)`, marca `.075 .553 .588`, discreta `.910 .969 .973`; claro `minimalist-airy`: `.502 .525 .576`, `.180 .404 .898`, `.039 .055 .090`). O padrão é igual ao polegar sem o atributo. O trilho difere do fundo em pelo menos 6/255 por canal (critério: o piso de área grande do spec da prévia) nos dois modos. `scrollbar-color` computado é `auto` no Chromium.
+- `npx playwright test … previa-mostra-a-opcao.spec.ts presets-do-painel.spec.ts` → 32 passed, 4 failed (ver Pendências).
+- `npm run verify -- --tier=quick` → verde, depois de declarar o tom nos 25 temas, deixar `decisions.ts` em até 250 linhas e rodar `npm run dev-kit`.
+
+**Critérios de aceite**
+- [x] Grupos de rolagem e "Cor da rolagem" em Barras, Componentes sem o grupo — `design-decisions.json`, `decisions.test`, `ThemeDecisionOptions.test`. Os ajustes finos `scroll*` seguem onde estavam (ver Decisões).
+- [x] Trilho aparece no claro e no escuro — spec acima e `depois-rolagem-3-tons-claro-e-escuro.png`.
+- [x] Três tons mudam o polegar; o padrão não muda nada — spec; neutro é `var(--scroll-thumb)` por construção.
+- [x] Paridade do token nas três fontes e contrato de variável — `verify quick` (token-types, token-docs, variable-contract, token-reader, theme-completeness).
+- [ ] Prévia aprovada pelo dono — capturas em `C:\tmp\sarak-previa-195\`, aguardando avaliação.
+- [ ] `git diff --stat` só com caminhos da §3.1 — há também gerados (`dist/`, `sarak-ui/`, `sarak-dev/`, `generated/`), 25 temas e arquivos de outras tarefas.
+
+**Capturas (`C:\tmp\sarak-previa-195\`)**
+- `antes-rolagem-escuro-e-claro-(css-do-HEAD).png`
+- `depois-rolagem-3-tons-claro-e-escuro.png` (neutra · da marca · discreta; escuro em cima, claro embaixo; polegar a 0,8 e 10 px só nesta captura)
+- `barras-grupo-cor-da-rolagem-da-marca-escuro.png` e `…-claro.png` (decisão Barras com o grupo novo, opção "Da marca" espiada)
+
+**Decisões e suposições**
+- O "antes" foi medido com o CSS do `HEAD:dist/sarak.css` numa página mínima, não com o painel do `HEAD` (sem cópia de controle).
+- `@supports not selector(::-webkit-scrollbar)` quebrava o polegar no Chromium (o spec e a captura mostraram o polegar sem pintura); troquei por `@supports (-moz-appearance: none)`. O Firefox não foi testado.
+- A rolagem da prévia (`PREVIEW_SCROLLBAR_CSS`, a classe "da prévia" do R5) lia só `--sarak-scroll-thumb-color`; sem tocá-la o grupo não mostraria o tom. Mudei uma linha (o polegar lê `--scroll-thumb-picked` antes). O §3.2 mandava relatar antes de mexer; relato aqui, depois do fato.
+- Os ajustes finos `scroll*` (largura, raio, …) continuam na categoria de origem; só os grupos e a pergunta `scroll` (com `scrollThumbTone`) foram para Barras.
+- A amostra `scrollTone` usa opacidade fixa de 0,75, para a cor aparecer independente da forma escolhida.
+
+**Achados fora do escopo (não corrigidos)**
+- O padrão mobile `scrollWidth: 4` com `scrollPadding: 2` deixa área de cor zero no polegar (4 menos 2×2): `src/core/Design/schema/scrollbars.ts`.
+- Vermelhos que não toquei: `presets-do-painel` Forma `border-cyber × border-glow = 1,81%`; Barras `topbar-glass × topbar-textured` (0,11% e 0,25%); `previa-mostra-a-opcao` Forma `shadowDirection/Diagonal` e `Segue a luz` = 0%. Não rodei controle no `HEAD`; podem ser de outra tarefa em curso (o worktree tem `PresetSamplesDepth.tsx`, `SampleParts.tsx` e `DashboardMetricsGrid.tsx` alterados por terceiros).
+- As classes R5 (lateral, horizontal, painel) ficaram intactas.
+
+**Pendências / riscos**
+- Avaliação da prévia pelo dono; os 4 vermelhos acima, a confirmar por controle no `HEAD`.
+- `rolagem-em-barras.spec.ts` mede estilo computado, não `:hover` (o pseudo não é computável); o hover usa a mesma variável.
+- Não testado no Firefox.
+
+## Resumo da execução (correção 1) — 2026-11-29
+
+**Resultado:** Concluído com pendência (achado 6: a regressão de `presets-do-painel` na decisão Barras é desta plan e não foi fechada; o mecanismo está medido, a decisão é do revisor)
+
+**Achados**
+
+1. **`:hover` ignorava o tom — corrigido.** `src/styles/_base.css`: `::-webkit-scrollbar-thumb:hover` lê `--scroll-thumb-picked` antes de `--scroll-thumb`. Prova (`browser-tests/rolagem-em-barras.spec.ts`): a regra `:hover` global, lida no texto de `dist/sarak.css`, tem de conter `--scroll-thumb-picked`. Mutação em cópia do `dist/sarak.css`, polegar do `:hover` de volta a `--scroll-thumb` → reprova em "o :hover global lê o tom escolhido".
+2. **Rolagem da prévia diferente da do sistema — corrigido.** `PREVIEW_SCROLLBAR_CSS` (`PreviewCanvasLayout.tsx`, agora exportada) usa as mesmas variáveis da regra global: `--scroll-thumb-picked`, `--scroll-thumb-op`, `--scroll-track`, `--scroll-thumb-hover`, `--scroll-w`, `--scroll-r`, com `content-box` como o sistema. Prova: o entry do spec traz, em cada escopo, uma lista do sistema e uma `.custom-scrollbar` com `SCROLL_VARS` (exportado de `ComponentsMock`); para os seis casos (2 temas × 3 tons) o polegar e o trilho computados da prévia são iguais aos do sistema, e o `:hover` da prévia contém `--scroll-thumb-picked`. Snapshot de `PreviewCanvas` atualizado (só o CSS da prévia mudou).
+3. **Rolagem em quatro decisões — corrigido.** `design-decisions.json`: `colors`, `shape` e `components` ganham `excludeMatch: "^scroll"` (novo campo de `DecisionDef`, lido por `inScope` em `barScope.ts`): cedem a Barras todo token `scroll*`. Escolhi um campo próprio e não `tokenScope: notBars` porque `notBars` tirava também `identityHoverEffect` (tentativa feita, quebrou "nenhum token se perde"). Prova: `decisions.test.ts`, bloco "a barra de rolagem mora só na decisão Barras" (todo `scroll*` alcançado em Barras; nenhuma outra decisão alcança); falhava antes do `excludeMatch` (a medida mostrou `scrollThumbTone` em Cores e os demais em Forma/Componentes). "Nenhum token se perde" segue verde.
+4. **Prévia com valores que não existem — refeita.** `depois-rolagem-3-tons-valores-do-tema-claro-e-escuro.png` usa os valores do próprio tema (viewport 1400; `sarak-sovereign` e `minimalist-airy`; seis escopos: sistema e prévia lado a lado). A versão ampliada (polegar 0,8 e 10 px) ficou à parte: `depois-rolagem-3-tons-AMPLIADA-claro-e-escuro.png`, via `?ampliada=1`. Prévia do painel com "Da marca" nos dois modos: `barras-previa-com-da-marca-{escuro,claro}.png` e o recorte da lista, `barras-previa-lista-com-da-marca-{escuro,claro}.png` (em `C:\tmp\sarak-previa-195\`). Aos valores reais, o polegar é fraco (0,2 a 0,25 de opacidade): isso é o padrão do tema, não do tom.
+5. **`parse` — corrigido.** Lê também `rgb()` e `rgba()`. Mutação (cópia do `dist/sarak.css`, `--scroll-track` de volta a `rgba(255,255,255,var(--sarak-scroll-track-opacity,.05))`) → reprova em "minimalist-airy: o trilho aparece sobre o fundo", não mais em `TypeError`.
+6. **Quatro vermelhos — medidos; um é desta plan.**
+   - Cópia do `HEAD` (`git archive`, junção do `node_modules`, build sem os scripts que pedem `.git`, pois o hook barra `git init` fora do repositório): `presets-do-painel.spec.ts` → **27 passed**, 0 failed. Colada a lista: Forma, Barras e Componentes passam no `HEAD`.
+   - Cópia do `HEAD` + só os 68 arquivos da 195 (sem `PresetSamplesDepth`, `SampleParts`, `DashboardMetricsGrid`, `Modals/`, specs): `presets-do-painel.spec.ts` → **25 passed, 2 failed**, ambos em Barras (escuro e claro): `topbar: topbar-glass × topbar-textured = 0.11%` (escuro) e `0.25%` (claro). Forma e Componentes passam: **os vermelhos de Forma (sombra, textura do card) e os dois de `previa-mostra-a-opcao` (`shadowDirection`) não são da 195**; são do worktree com a plan-193 e as outras tarefas, ou de build antigo. (Um 1º controle rodou com `dist/` velho do `HEAD`, porque o `tsup` não estava no `PATH`; foi descartado e refeito.) Observação: nessa cópia, o trecho da plan-193 em `PresetSamples.tsx` (o `h1` de `text-5xl` para `text-4xl`) veio junto na cópia do arquivo; revertido na cópia, o resultado não mudou.
+   - Bisseção na cópia (cada passo com build novo e `-g "Barras"`): CSS (`_base.css`, `_theme.css`) de volta ao `HEAD` → ainda vermelho; os 25 temas de volta ao `HEAD` → ainda vermelho; `design-decisions.json` e `registry.ts` de volta ao `HEAD` (scroll volta a Componentes) → **verde**. A causa é o desenho dos grupos em Barras.
+   - Mecanismo: a matriz da decisão Barras (`SARAK_PRESETS_MATRIX`) mostra que, entre o `HEAD` e a 195, só mudam os pares com o `topbar-glass` (por exemplo `flat × glass` 10,2% para 8,2%); `glass × textured` vai de 2,17% a 0,11%. A diferença de pixel é **uma linha**: a linha 0 da miniatura do Vidro (277 de 15 236 px, 1,8%), que no `HEAD` pinta a primária (`#138d96`) e na 195 pinta o fundo; o DOM e os estilos computados da miniatura são idênticos, salvo larguras que diferem em 1/64 px (140,016 contra 140,031 no bloco da marca). Ou seja: o `HEAD` passava com 2,17% contra um piso de 2%, e a margem era essa única linha, que o painel com os grupos novos (mais amostras lazy depois do topbar) deixa de pintar. Não identifiquei por que o painel mais longo muda 1/64 px na miniatura; não corrigi.
+   - **Pendência para o revisor:** corrigir "aqui" pediria mexer no preset `topbar-glass` ou no limiar do spec de `presets-do-painel`, ambos fora do §3.1. Decida: (a) elevar a diferença Vidro × Texturizada (preset ou amostra da barra), (b) tratar o par como exceção declarada, ou (c) pôr os grupos de rolagem em outra posição. Não mexi.
+
+**Arquivos alterados nesta correção**
+
+| Arquivo | Natureza | O que mudou |
+|---|---|---|
+| `src/styles/_base.css` | alterado | `:hover` lê `--scroll-thumb-picked` |
+| `src/features/DesignEngine/Canvas/PreviewCanvasLayout.tsx` | alterado | rolagem da prévia com as variáveis do sistema; `PREVIEW_SCROLLBAR_CSS` exportada |
+| `src/features/DesignEngine/Canvas/Mocks/ComponentsMock.tsx` | alterado | `SCROLL_VARS` exportada |
+| `src/features/DesignEngine/config/design-decisions.json`, `utils/barScope.ts`, `utils/decisions.ts` | alterado | `excludeMatch`; `DecisionQuestion` por `Pick` (teto de 250 linhas) |
+| `src/features/DesignEngine/utils/__tests__/decisions.test.ts` | alterado | caso "a barra de rolagem mora só na decisão Barras" |
+| `src/features/DesignEngine/Canvas/__tests__/__snapshots__/PreviewCanvas.test.tsx.snap` | alterado | CSS da prévia |
+| `browser-tests/rolagem-em-barras.spec.ts`, `fixtures/rolagem-em-barras-entry.tsx` | alterado | `parse`, prévia × sistema, `:hover`, `?ampliada=1` |
+| `dist/*`, `sarak-ui/*`, `sarak-dev/*` | gerado | `npm run build`, `guide`, `dev-kit` |
+
+**Verificações executadas**
+- `npx playwright test … rolagem-em-barras.spec.ts` → 1 passed; as duas mutações acima reprovam com a mensagem do critério.
+- `npx vitest run src/features/DesignEngine/utils src/features/DesignEngine/Main` → 620 passed; `src/features/DesignEngine/Canvas src/features/DesignEngine/utils` → só o snapshot de `PreviewCanvas` falhava (atualizado).
+- `npm run build` verde; `guide:check` e `dev-kit:check` em dia; `npm run verify -- --tier=quick` → verde.
+- Controles em cópia do `HEAD`: acima (item 6). As cópias e as junções foram removidas (`Test-Path node_modules` do repositório: True); `git status --short` do repositório igual antes e depois dos controles.
+
+**Critérios de aceite**
+- [x] Rolagem só em Barras (`decisions.test.ts`); trilho no claro e no escuro; três tons mudam o polegar, no repouso e no `:hover`, no sistema e na prévia; paridade e contrato de variável verdes.
+- [ ] Prévia aprovada pelo dono — capturas refeitas, aguardam.
+- [ ] `git diff --stat` só com caminhos da §3.1 — igual à rodada 1.
+- [ ] Regressão `topbar-glass × topbar-textured` em `presets-do-painel` (Barras) — aberta, decisão do revisor.
+
+**Decisões e suposições**
+- `excludeMatch` em vez de `tokenScope: notBars` (ver item 3).
+- A prova do `:hover` é a leitura da regra (texto do CSS publicado e do `<style>` da prévia), porque o pseudo-elemento `:hover` não é computável; o CSSOM esvazia o `background` com `var()`.
+
+**Achados fora do escopo (não corrigidos)**
+- O padrão mobile `scrollWidth: 4` com `scrollPadding: 2` ainda deixa polegar sem área de cor.
+- Com `lightningcss`, `--scroll-track` sai com `var(--sarak-text-main)` puro como reserva para quem não tem `color-mix`: nesses navegadores o trilho fica cheio da cor do texto.
+
+**Pendências / riscos**
+- Prévia ao dono; decisão do revisor sobre o par Vidro × Texturizada; Firefox não testado.
+
 # 10. Veredito
+
+## Veredito — 2026-11-28 — 🔴 Reprovado
+
+**O que foi verificado e como**
+- Diff da fase 1:
+  - token `scrollThumbTone` com uma regra CSS por opção (`_base.css`) e o trilho pelo texto do tema (`_theme.css` e `ComponentsMock.tsx`);
+  - grupos `scroll` e `scrollTone` em Barras, com a pergunta `scroll` e `groupScreens`;
+  - `scrollbar-color` só no Firefox;
+  - os 25 temas com `neutral`.
+- Capturas de `C:\tmp\sarak-previa-195\` abertas e vistas: o antes, o depois com os três tons e Barras com o grupo novo, no claro e no escuro.
+- Mutação em cópia fora do repositório, sobre o `dist/sarak.css` da cópia, rodando `rolagem-em-barras.spec.ts`:
+  - tom `primary` resolvendo para `var(--scroll-thumb)` → reprova em "da marca difere da neutra". A trava pega.
+  - trilho de volta ao branco fixo → reprova, mas por `TypeError` em `parse`, que não lê `rgba(...)`, e não pelo critério de contraste (achado 5).
+- Medida própria: onde cada token `scroll*` aparece no painel, por `decisionLayers` sobre todas as decisões, num teste descartável:
+  - `bars`: os 8 tokens;
+  - `colors`: `scrollThumbColor` e `scrollThumbTone`;
+  - `shape`: `scrollWidth`, `scrollRadius`, `scrollTrackOpacity` e `scrollThumbOpacity`;
+  - `components`: `scrollThumbHoverOpacity`.
+- `npx tsc --noEmit` dá 0 erros, `check-audit-baseline` não acusa regressão e `check-trail-citation` está OK.
+
+**O que está certo**
+- O tom é escolha de papel, não cor solta.
+- `neutral` dá, por construção, a cor de antes.
+- O trilho aparece no claro.
+- A amostra do grupo novo entra pelo caminho das amostras, longe dos arquivos da `plan-193`.
+- A troca de uma linha em `PreviewCanvasLayout.tsx` foi relatada. Fica aceita, porque sem ela o grupo não aparecia na prévia.
+
+**Achados**
+1. `src/styles/_base.css`, regra `::-webkit-scrollbar-thumb:hover`: ela lê `var(--scroll-thumb)` e ignora o tom escolhido. Com "Da marca" ou "Discreta", o polegar volta à cor neutra ao passar o mouse. O resumo afirma que "o hover usa a mesma variável", e não usa. Critério violado: §6 ("os três tons mudam o polegar").
+   - **Correção:** o `:hover` lê `--scroll-thumb-picked` antes de `--scroll-thumb`, como a regra de repouso.
+   - **Prova** que falhe sem a correção. Duas formas servem:
+     - o pixel do polegar com o mouse sobre ele, comparado entre os tons;
+     - a leitura da regra `:hover` pelo CSSOM.
+2. `src/features/DesignEngine/Canvas/PreviewCanvasLayout.tsx` (`PREVIEW_SCROLLBAR_CSS`): a prévia do painel desenha outra rolagem, diferente da do sistema. Ela tem:
+   - o polegar sem a opacidade do tema (`scrollThumbOpacity`);
+   - o trilho transparente;
+   - o hover sempre com a primária.
+
+   Quem escolhe "Da marca" na prévia vê um polegar cheio e, depois de aplicar, recebe o do tema, de 0,2 a 0,3 de opacidade em 18 dos 25 temas. O trilho novo nem aparece na prévia. Critério violado: §3.1 ("com a prévia que mostra a rolagem").
+   - **Correção:** a regra da prévia usa as mesmas variáveis da regra global (`--scroll-thumb-picked`, `--scroll-thumb-op`, `--scroll-track`, `--scroll-thumb-hover`).
+   - **Prova:** na prévia e no sistema, o mesmo tema dá a mesma cor computada de polegar e de trilho.
+3. Os tokens de rolagem aparecem em duas decisões (medida acima): Barras e também Cores, Forma e Componentes. `scrollThumbTone` está em Barras e em Cores, e Componentes ainda mostra `scrollThumbHoverOpacity`. Critério violado: §6 ("Componentes não tem mais rolagem"). Duas portas para o mesmo token deixam a pessoa ajustar a largura numa decisão e o tom em outra.
+   - **Correção:** todo token `scroll*` mora só em Barras, saindo das outras decisões pela mesma regra de `tokenScope` que Barras já usa.
+   - **Prova:** um caso em `decisions.test.ts` que falhe se um `scroll*` aparecer fora de `bars`, e a cobertura ("nenhum token se perde") segue verde.
+4. A prévia do passo 5 não mostra o que o usuário vai ver. O "depois" foi capturado com o polegar a 0,8 e 10 px (resumo, "Capturas"), enquanto os dois temas capturados declaram outra opacidade e outra largura. O dono avalia uma rolagem que não existe.
+   - **Correção:** refaça `depois-rolagem-3-tons-claro-e-escuro.png` com os valores do próprio tema. A versão ampliada pode ir junto, com o nome dizendo que é ampliada.
+   - Capture também a prévia do painel com "Da marca" depois do achado 2, nos dois modos.
+5. `browser-tests/rolagem-em-barras.spec.ts`, função `parse`: ela só lê `color(srgb …)` e `#rrggbb`. Com o trilho de volta ao branco fixo, a spec quebra com `TypeError`, e não com a mensagem do critério.
+   - **Correção:** `parse` passa a ler também `rgb()` e `rgba()`, e a mutação do trilho reprova em "o trilho aparece sobre o fundo".
+6. Os 4 vermelhos de `presets-do-painel` e `previa-mostra-a-opcao` estão sem dono (resumo, "Achados fora do escopo"). Um deles é da decisão Barras, que esta plan mudou. No mesmo worktree corre a `plan-193`, que mexe em `DashboardMetricsGrid.tsx` (a tela da decisão Barras), em `BorderCornerSample` e em `PresetSamplesDepth.tsx`.
+   - **Correção:** rode as duas specs numa cópia do `HEAD` com só o diff da 195 e cole a medida.
+   - Se ficarem verdes ali, os vermelhos são da 193: relate e não mexa.
+   - Se ficarem vermelhos, diga se já estavam no `HEAD` limpo. Se não estavam, são desta plan e se corrigem aqui.
+
+**Pendências de processo**
+- A prévia da fase 1 volta ao dono depois dos achados 1, 2 e 4. A fase 2 só começa com ela aprovada (§5, passo 7).
+
+**Nota do revisor — 2026-11-29 (medida para o achado 6)**
+- Numa cópia fora do repositório, com as duas specs lendo `src/`, os 4 vermelhos se reproduzem com o worktree inteiro.
+- Com os três arquivos de amostra da `plan-193` de volta ao `HEAD`, só o de Forma `border` passa: ele é da 193 e foi para o veredito dela.
+- Os de Barras `topbar-glass × topbar-textured` e de Forma `shadowDirection` continuam. Para fechar o achado 6, basta medir esses dois num `HEAD` limpo: se lá também reprovam, são pré-existentes; se não, são desta plan.
+
+## Veredito — 2026-11-29 — 🔴 Reprovado
+
+**O que foi verificado e como**
+- Diff da correção 1:
+  - o `:hover` global e o da prévia leem `--scroll-thumb-picked`;
+  - `PREVIEW_SCROLLBAR_CSS` usa as variáveis da regra global;
+  - `excludeMatch: "^scroll"` em `colors`, `shape` e `components`, lido por `inScope` (`barScope.ts`);
+  - `parse` lê `rgb()` e `rgba()`.
+- Os achados 1 a 5 da rodada anterior estão resolvidos. As provas novas reprovam sob mutação: as do `:hover` e do trilho, pelo resumo, e a de `excludeMatch`, por mutação própria. Numa cópia fora do repositório, sem a linha `excludeMatch` em `barScope.ts`, o caso "nenhuma outra decisão mostra token scroll*" de `decisions.test.ts` reprova (1 de 34).
+- Capturas abertas e vistas:
+  - `depois-rolagem-3-tons-valores-do-tema-claro-e-escuro.png`: sistema e prévia iguais, com os valores reais;
+  - `barras-previa-lista-com-da-marca-{claro,escuro}.png`.
+
+  Com os valores dos temas, o polegar é fraco: no escuro do `sarak-sovereign` quase não aparece. É o padrão de hoje dos temas, e a fase 2 é o lugar de ajustá-lo.
+- A bisseção do executor para a dupla `topbar-glass × topbar-textured` aceita a regressão como desta plan:
+  - no `HEAD`, 2,17% contra o piso de 2%;
+  - com os grupos de rolagem em Barras, 0,11% e 0,25%;
+  - voltar `design-decisions.json` e `registry.ts` ao `HEAD` deixa verde.
+
+**Achados**
+1. `presets-do-painel.spec.ts:247` (Barras, nos dois modos): `topbar-glass × topbar-textured` fica abaixo de 2% por causa desta plan. Critério violado: spec 06 §6.4 (toda opção destacada se distingue das outras do mesmo grupo). A pendência do item 6 do resumo fica decidida assim:
+   - **Correção (a), pela amostra:** a miniatura de barra da galeria passa a mostrar a diferença entre Vidro e Texturizada, nos dois modos, com folga que não dependa de uma linha de pixel nem de 1/64 px de largura. Fica proibido:
+     - mudar o preset `topbar-glass` ou `topbar-textured`;
+     - baixar o piso de 2%;
+     - declarar exceção;
+     - mudar a posição dos grupos de rolagem.
+   - O escopo da §3.1 cresce só para o componente que desenha essa miniatura e o teste dele. A cerca da `plan-193` na §3.2 continua valendo: se a miniatura morar num arquivo da cerca, pare e relate.
+   - Se a diferença só aparecer mudando o preset, pare e relate.
+   - **Prova:** `presets-do-painel.spec.ts`, Barras nos dois modos, verde, com o número da dupla colado e a matriz das duplas com `topbar-glass` antes e depois.
+   - **Prévia:** as duas miniaturas (Vidro e Texturizada), antes e depois, nos dois modos, em `C:\tmp\sarak-previa-195\`.
+2. `previa-mostra-a-opcao.spec.ts`, Forma (`shadowDirection/Diagonal` e `Segue a luz` = 0%): o resumo diz que esses dois "não são da 195", mas a única spec rodada no `HEAD` e no `HEAD` mais a 195 foi `presets-do-painel`. A conclusão não tem medida, e a nota do revisor de 2026-11-29 mostra que os dois persistem sem as amostras da `plan-193`.
+   - **Correção:** rode `previa-mostra-a-opcao.spec.ts` (Forma) numa cópia do `HEAD` e numa do `HEAD` mais só a 195, pela mesma receita do item 6, e cole as duas medidas.
+   - Se reprovarem no `HEAD`, são pré-existentes: relate e não mexa.
+   - Se reprovarem só com a 195, são desta plan e se corrigem aqui.
+
+**Pendências de processo**
+- A prévia da fase 1 vai ao dono depois do achado 1, junto com as capturas desta correção. A fase 2 só começa com ela aprovada.
