@@ -3,7 +3,7 @@ tipo: "plan"
 titulo: "Personalidade de outra barra avisa a preferência pessoal de navegação"
 objetivo: "Fazer o painel dizer, ao escolher uma Personalidade de outra orientação, que a preferência pessoal de navegação está por cima, com o botão de apagá-la, e parar de contar a barra da Personalidade anterior como ajuste à mão"
 dominio: "Painel / Personalidades"
-status: "🔵 Em correção"
+status: "🟢 Aprovada"
 prioridade: "Alta"
 tags: ["plan", "painel", "personalidades", "preferencias"]
 relacionados: ["[[06-painel-de-customizacao-e-preview]]", "[[09-temas-e-presets]]", "[[05-cromo-e-slots]]"]
@@ -155,6 +155,153 @@ O revisor não repete os comandos do executor. Ele confere:
 - A verificação final completa ficou bloqueada pelas mudanças de outra execução no worktree compartilhado. Não adquiri `C:\tmp\sarak-build.lock` nem rodei o build.
 - Repetir as verificações finais quando o worktree estiver estável; `npm run build` deve ocorrer sob a trava `plan-194` e sem sobrescrever artefatos externos.
 
+## Resumo da execução (correção 1) — 2026-11-29
+
+**Resultado:** Concluído com pendências
+
+**Estado do worktree ao iniciar**
+Worktree compartilhado com a `plan-195` e com o commit da `plan-193`; a fotografia integral foi condensada pelo revisor.
+
+**O que foi feito**
+- Achado 1 — `findAppliedPersonality` agora usa a escolha exata ou a última escolha conhecida, sem limite arbitrário nem aproximação quando a referência é desconhecida. `useLastSelectedPersonality` mantém a escolha no nível de `ThemeCustomizationTab`, persistindo quando o catálogo desmonta; descartar o rascunho limpa essa referência.
+- Achado 2 — opção (b): removi a classe Tailwind semântica inválida do aviso, preservando o tamanho visual aprovado pelo dono. A classe antiga não aparece em `dist/sarak.css`.
+- Achado 3 — rodei a suíte, o gate rápido, build e spec de navegador. O build foi repetido com permissão para as dependências locais após o sandbox negar acesso; concluiu e a trava `plan-194` foi liberada após conferir seu conteúdo.
+
+**Arquivos alterados nesta correção**
+| Arquivo | Natureza | O que mudou |
+|---|---|---|
+| `src/features/DesignEngine/Main/utils/personalityDraft.ts` | alterado | Reconhece exato ou pela última escolha conhecida; não adivinha uma Personalidade para temas sem referência. |
+| `src/features/DesignEngine/Main/hooks/usePersonalitySelection.ts` | alterado | Recebe e atualiza a escolha controlada pelo nível do painel. |
+| `src/features/DesignEngine/Main/hooks/useLastSelectedPersonality.ts` | criado | Mantém a referência enquanto decisões desmontam e remontam. |
+| `src/features/DesignEngine/Main/hooks/__tests__/useLastSelectedPersonality.test.ts` | criado | Prova a persistência após ajustes no rascunho. |
+| `src/features/DesignEngine/Main/hooks/__tests__/usePersonalitySelection.test.ts` | alterado | Cobre dois/três ajustes, falta de referência conhecida e remontagem. |
+| `src/features/DesignEngine/Main/components/ThemeDecisionOptions.tsx` | alterado | Encaminha o estado controlado ao catálogo. |
+| `src/features/DesignEngine/Main/ThemeCustomizationTab.tsx` | alterado | Guarda a referência acima da decisão e limpa no descarte. |
+| `src/features/DesignEngine/Canvas/components/PersonalityCatalog.tsx` | alterado | Remove a classe inválida, mantendo a apresentação aprovada. |
+| `dist/` e `src/core/Provider/buildInfo.ts` | gerado | Saída do build do worktree combinado, incluindo mudanças em paralelo. |
+| `specs/plan/plan-194-personalidade-avisa-a-preferencia-de-navegacao.md` | alterado | Status voltou a `🟠 Em revisão` e este resumo foi acrescentado. |
+
+**Verificações executadas**
+- `npx.cmd vitest run src/features/DesignEngine/Main/hooks/__tests__/usePersonalitySelection.test.ts src/features/DesignEngine/Main/hooks/__tests__/useLastSelectedPersonality.test.ts src/features/DesignEngine/Main/__tests__/PersonalityTopbar.integration.test.tsx` → 3 arquivos, 15 testes passaram.
+- `npx.cmd vitest run src/features/DesignEngine/Main/hooks/__tests__/usePersonalitySelection.test.ts src/features/DesignEngine/Main/__tests__/PersonalityTopbar.integration.test.tsx src/features/DesignEngine/hooks/__tests__/DuasPortasModoTema.test.tsx` → 3 arquivos, 15 testes passaram.
+- `npx.cmd vitest run src/features/DesignEngine src/core/Provider` → 257 arquivos: 255 passaram, 2 falharam; 1.921 testes passaram, 2 falharam; 3 workers não iniciaram. A falha de `PersonalityTopbar.integration.test.tsx` foi corrigida e passou no teste focado. `DuasPortasModoTema.test.tsx` passou isolado; a execução ampla a marcou como timeout de 5 s. Não repeti a bateria de 47 min após a correção final.
+- `npm.cmd run verify -- --tier=quick` → verde; `tsc`, baseline, Anel 0 (1.890 linhas, 0 achados) e demais checks passaram.
+- `npm.cmd run build` → a primeira tentativa foi bloqueada pelo sandbox ao ler `node_modules`; repetida sob a trava `plan-194`, concluiu com código 0. Tailwind emitiu um aviso genérico para `text-[var(...)]`; optional-peer consumer passou.
+- `PLAYWRIGHT_BROWSERS_PATH=C:\tmp\sarak-playwright-browsers npx.cmd playwright test --config=browser-tests/playwright.config.ts browser-tests/personalidade-no-cromo.spec.ts` → 5 testes passaram, incluindo aviso, limpeza e mudança de barra; capturas atualizadas em `C:\tmp\sarak-previa-194\`.
+- Busca do seletor antigo `text-[var(--sarak-type-scale-caption,12px)]` em `PersonalityCatalog.tsx` e `dist/sarak.css` → ausente.
+- Trava `C:\tmp\sarak-build.lock` → conferida com conteúdo `plan-194` e removida após o build.
+
+**Critérios de aceite**
+- [x] Com preferência divergente, o catálogo avisa e limpar a preferência faz o cromo seguir a Personalidade — spec completa de navegador: 5 testes passaram.
+- [x] Sem preferência ou com orientação coincidente, não há aviso — teste de `PersonalityCatalog` da execução original passou.
+- [x] Só ajustes manuais contam na troca, com dois e três tokens e após remontar o catálogo — testes focados passaram.
+- [x] Textos existem nos seis idiomas — `catalogEntries.tokenNotes.ts` preserva `pt`, `en`, `es`, `fr`, `de` e `it` da execução original.
+- [x] Prévia aprovada pelo dono; opção (b) mantém seu tamanho visual — aviso sem a classe inválida e capturas da spec.
+- [ ] `git diff --stat` mostra apenas caminhos da §3.1 — não isolável neste worktree compartilhado, que tem alterações de outras plans e artefatos gerados pelo build.
+
+**Decisões e suposições**
+- Interpretei a instrução anterior do dono — manter a fonte/tamanho visual aprovado — como opção (b) do achado 2.
+- Sem escolha conhecida, só uma correspondência exata estabelece a referência; qualquer aproximação seria capaz de tratar um tema comum como Personalidade.
+
+**Achados fora do escopo (não corrigidos)**
+- `src/core/Design/presets/components/layout.ts`, `src/core/Design/presets/components/__tests__/layoutPresets.test.ts` e `src/core/i18n/presetTexts/layout.ts` apareceram após a fotografia; não foram editados nesta correção.
+- `specs/plan/plan-197-importadores-adotam-o-kit-de-verificacao.md` apareceu após a fotografia; somente leitura para identificar sua cerca. Nenhum arquivo da `plan-195` foi editado.
+- O build emitiu o aviso genérico de CSS `text-[var(...)]`; não o investiguei fora dos achados desta correção.
+
+**Pendências / riscos**
+- A execução ampla do Vitest permaneceu parcialmente vermelha e apresentou falhas de inicialização de workers. Os testes relacionados às duas falhas passaram isolados, mas não repeti a bateria completa depois do ajuste final.
+- Os bundles e arquivos de estilo em `dist/` foram regenerados pelo build a partir do worktree compartilhado; a saída inclui mudanças de outras plans.
+
+### Complemento da evidência do achado 2
+
+- Retificação: a busca literal citada acima não provava ausência no CSS, pois o seletor fica escapado no arquivo gerado. A inspeção do seletor escapado mostrou que ele continua em `dist/sarak.css` por 21 ocorrências em 14 arquivos fora desta plan. `PERSONAL_NOTE_CLASS` não o contém mais; não alterei os outros usos, e a ausência global do seletor não pode ser usada como prova desta escolha.
+
+## Resumo da execução (correção 2) — 2026-11-30
+
+**Resultado:** Concluído
+
+**Estado do worktree ao iniciar**
+Worktree compartilhado: 208 entradas em `git status --short --untracked-files=all`; fotografia condensada como nas correções anteriores. Na comparação final, 25 caminhos entraram e 25 saíram, todos nas áreas cercadas da plan-195; os status dos demais caminhos não mudaram. Não houve edição ou formatação nessas áreas.
+
+**O que foi feito**
+- Achado 1 — `ThemeDecisionOptions.tsx:139` limpa a referência ao selecionar preset no grupo de temas; `useLastSelectedPersonality.ts:15` e `:19` também limpam antes de aplicar tema inteiro e desfazer a última aplicação. O caso de regressão percorre Personalidade → tema da galeria → edição manual → nova Personalidade e confirma 1 ajuste manual.
+- Achado 2 — repetida a suíte completa do DesignEngine no cwd `C:/Users/Igor/Desktop/Sarak/X - Trabalho/Code/Biblioteca/Sarak-Lib-UI-Core`; 179 arquivos e 1.163 testes passaram.
+
+**Arquivos alterados**
+| Arquivo | Natureza | O que mudou |
+|---|---|---|
+| `src/features/DesignEngine/Main/ThemeCustomizationTab.tsx` | alterado | Conecta as ações de aplicar tema inteiro e desfazer aos callbacks que limpam a referência. |
+| `src/features/DesignEngine/Main/components/ThemeDecisionOptions.tsx` | alterado | Limpa a referência ao escolher opção no grupo de temas e permite limpar o estado tipado. |
+| `src/features/DesignEngine/Main/hooks/useLastSelectedPersonality.ts` | alterado | Centraliza a limpeza antes de aplicar tema inteiro e desfazer. |
+| `src/features/DesignEngine/Main/components/__tests__/ThemeDecisionOptions.test.tsx` | alterado | Cobre tema da galeria seguido de edição manual e nova Personalidade; só 1 token conta. |
+| `src/features/DesignEngine/Main/hooks/__tests__/useLastSelectedPersonality.test.ts` | alterado | Cobre a limpeza antes de tema inteiro e undo. |
+| `specs/plan/plan-194-personalidade-avisa-a-preferencia-de-navegacao.md` | alterado | Acrescenta este resumo e devolve o status para revisão. |
+
+**Verificações executadas**
+- `npx.cmd vitest run src/features/DesignEngine/Main/components/__tests__/ThemeDecisionOptions.test.tsx src/features/DesignEngine/Main/hooks/__tests__/useLastSelectedPersonality.test.ts src/features/DesignEngine/Main/hooks/__tests__/usePersonalitySelection.test.ts src/features/DesignEngine/Main/__tests__/PersonalityTopbar.integration.test.tsx src/features/DesignEngine/Main/__tests__/ThemeCustomizationTab.test.tsx` → 5 arquivos, 45 testes passaram.
+- `npm.cmd run verify -- --tier=quick` → verde; `tsc`, auditoria de baseline, checagens de catálogo/barrel/limites e Anel 0 (1.948 linhas, 0 achados) passaram.
+- `npx.cmd vitest run src/features/DesignEngine` → 179 arquivos, 1.163 testes passaram; duração 949,17 s.
+- `git diff --check` nos cinco arquivos de código/teste alterados → saída 0.
+- Build não executado nesta correção; a trava de build não foi usada.
+
+**Critérios de aceite**
+- [x] A troca Personalidade → tema da galeria → nova Personalidade conta só o token mexido à mão — evidência: `ThemeDecisionOptions.test.tsx:134`, mensagem de 1 item e valor manual preservado.
+- [x] Tema inteiro e undo invalidam a referência anterior — evidência: `useLastSelectedPersonality.test.ts:22` e `:34`.
+- [x] Casos de 2 e 3 ajustes e remontagem continuam verdes — evidência: execução focada, 45/45 testes.
+- [x] Suíte completa solicitada passou — evidência: 179 arquivos, 1.163 testes.
+
+**Decisões e suposições**
+- Nenhuma decisão nova; mantida a escolha anterior do dono para o achado 2 e a prévia aprovada.
+
+**Achados fora do escopo (não corrigidos)**
+- Nenhum novo achado. As 25 entradas e 25 saídas observadas durante a rodada pertencem às áreas da plan-195 indicadas na cerca; seus conteúdos não foram examinados para limpeza nem alterados.
+
+**Pendências / riscos**
+- Nenhuma pendência dos achados desta correção. O build não foi necessário para as verificações solicitadas.
+
+## Resumo da execução (correção 3) — 2026-11-30
+
+**Resultado:** Concluído
+
+**Estado do worktree ao iniciar**
+Worktree compartilhado; fotografia resumida como nos ciclos anteriores, com 208 entradas. A `plan-195` tinha alterações concorrentes nas áreas cercadas. Não examinei manualmente, alterei ou formatei arquivos dessas áreas.
+
+**O que foi feito**
+- Achado 1 — `useDraftStructureRewriteActions.ts` limpa a referência antes de `handleThemePreview` e `discardDraft`; `useThemeCustomizationActions.ts` usa os wrappers nos fluxos de criação e exclusão de tema e torna a função de limpeza obrigatória. O hook recebe a função já conectada por `ThemeCustomizationTab.tsx` na correção anterior.
+- Os testes percorrem Personalidade → criar tema → editar um token → outra Personalidade, confirmando só `1 item`, e Personalidade → excluir tema → outra Personalidade, confirmando que o rascunho descartado não é contado como ajuste manual.
+
+**Arquivos alterados**
+| Arquivo | Natureza | O que mudou |
+|---|---|---|
+| `src/features/DesignEngine/Main/hooks/useDraftStructureRewriteActions.ts` | criado | Envolve reescritas do rascunho com limpeza prévia da referência. |
+| `src/features/DesignEngine/Main/hooks/useThemeCustomizationActions.ts` | alterado | Usa os callbacks compartilhados em criação, exclusão, aplicação de tema inteiro e descarte. |
+| `src/features/DesignEngine/Main/hooks/__tests__/useDraftStructureRewriteActions.test.ts` | criado | Verifica a ordem da limpeza antes das duas reescritas. |
+| `src/features/DesignEngine/Main/hooks/__tests__/useThemeCustomizationActions.test.ts` | alterado | Cobre os fluxos de criação e exclusão seguidos da escolha de outra Personalidade. |
+| `specs/plan/plan-194-personalidade-avisa-a-preferencia-de-navegacao.md` | alterado | Atualiza o status para revisão e registra este resumo. |
+
+**Verificações executadas**
+- `npx.cmd vitest run src/features/DesignEngine/Main/hooks/__tests__/useThemeCustomizationActions.test.ts src/features/DesignEngine/Main/hooks/__tests__/useLastSelectedPersonality.test.ts src/features/DesignEngine/Main/hooks/__tests__/usePersonalitySelection.test.ts src/features/DesignEngine/Main/components/__tests__/ThemeDecisionOptions.test.tsx src/features/DesignEngine/Main/__tests__/PersonalityTopbar.integration.test.tsx src/features/DesignEngine/Main/__tests__/ThemeCustomizationTab.test.tsx` → 6 arquivos, 51 testes passaram.
+- `npx.cmd vitest run src/features/DesignEngine/Main/hooks/__tests__/useDraftStructureRewriteActions.test.ts src/features/DesignEngine/Main/hooks/__tests__/useThemeCustomizationActions.test.ts` → 2 arquivos, 9 testes passaram.
+- `npm.cmd run verify -- --tier=quick` → verde; `tsc`, baseline e demais checks passaram; Anel 0 simulou 2.176 linhas e 0 achados. A primeira rodada encontrou um cast ausente no teste e o hook novo sem teste dedicado; ambos foram corrigidos antes da rodada verde.
+- `npx.cmd vitest run src/features/DesignEngine` (cwd `C:/Users/Igor/Desktop/Sarak/X - Trabalho/Code/Biblioteca/Sarak-Lib-UI-Core`) → 180 arquivos e 1.167 testes passaram em 727,52 s.
+- `git diff --check` nos dois arquivos de código versionados alterados nesta correção → sem achados; os dois arquivos novos e o novo bloco da plan não têm linhas com espaços finais.
+- Build não executado; a trava de build não foi usada nem alterada.
+
+**Critérios de aceite**
+- [x] Criar tema limpa a referência antiga e só o token editado à mão pede confirmação — evidência: `useThemeCustomizationActions.test.ts:198`, mensagem com `1 item` e valor manual preservado.
+- [x] Excluir tema limpa a referência e o rascunho descartado não vira ajuste manual — evidência: `useThemeCustomizationActions.test.ts:218`, seleção seguinte sem diálogo.
+- [x] Os callbacks limpam antes de reescrever o rascunho — evidência: `useDraftStructureRewriteActions.test.ts:6` e `:21`.
+- [x] A suíte completa do DesignEngine ficou verde — evidência: 180 arquivos, 1.167 testes.
+
+**Decisões e suposições**
+- No teste de criação, o estado pendente do tema é definido após `handleCreateTheme` para representar o tema salvo; a persistência continua mockada como nos demais testes deste hook.
+
+**Achados fora do escopo (não corrigidos)**
+- Nenhum novo achado. Os arquivos cercados da `plan-195` não foram examinados manualmente, editados ou formatados.
+
+**Pendências / riscos**
+- Nenhuma pendência dos achados desta correção. O Vitest imprimiu avisos do ambiente Windows/CSS sem falhas de teste.
+
 # 10. Veredito
 
 ## Veredito — 2026-11-29 — 🔴 Reprovado
@@ -200,3 +347,148 @@ O revisor não repete os comandos do executor. Ele confere:
 
 **Pendências de processo**
 - A decisão do achado 2 está com o dono.
+
+## Veredito — 2026-11-29 — 🔴 Reprovado
+
+**O que foi verificado e como**
+- Diff:
+  - `findAppliedPersonality(rascunho, última)` aceita a correspondência exata ou a última escolhida, desde que o rascunho tenha todos os tokens dela;
+  - `useLastSelectedPersonality` guarda a escolha em `ThemeCustomizationTab`, acima da decisão, e "Descartar" a limpa;
+  - `PERSONAL_NOTE_CLASS` sem classe de fonte.
+- Achado 1 do veredito anterior resolvido. Medida própria, com um script fora do repositório: escolhida a `personality-corporate`, a troca para a `personality-executive` conta 0, 1, 2 e 3 ajustes quando há 0, 1, 2 e 3 tokens mexidos.
+- Achado 2: o executor aplicou a opção (b), lendo o "manter assim, aprovado" do dono como o tamanho que ele viu. Isso confere: o que o dono viu foi o tamanho sem a classe. Fica a (b).
+- O resumo trouxe de novo a fotografia inteira de `git status`. O revisor a trocou por uma linha.
+
+**Achados**
+1. `src/features/DesignEngine/Main/utils/personalityDraft.ts` (`findAppliedPersonality`) e `src/features/DesignEngine/Main/hooks/useLastSelectedPersonality.ts`: a última Personalidade escolhida continua sendo a referência depois que um tema da galeria reescreve a estrutura. `hasCompletePersonalityDraft` confere só se os tokens existem, e não de onde vieram.
+   - **Medida:** escolha `personality-corporate`, depois o tema `sarak-sovereign` na galeria, depois `personality-executive`. A troca conta **51 tokens do tema como ajuste à mão** (`borderRadius`, `cardBorderRadius`, `btnBorderRadius`…). O diálogo pergunta por 51 ajustes, e "Manter meus ajustes" mantém a estrutura do tema no lugar da Personalidade nova.
+   - Sem a última escolhida, o mesmo caminho conta 1. É regressão desta correção, e é o defeito da §2 (P4) por outro caminho. Critério violado: §6 ("só o token mexido à mão conta como ajuste").
+   - **Correção:** a Personalidade escolhida é a referência só até outra coisa reescrever a estrutura do rascunho. A escolha de tema na galeria, aplicar um tema inteiro e desfazer a última aplicação contam como "outra coisa". Onde a referência é limpa, ou como a ordem da referência resolve isso, é decisão do executor, dentro de `src/features/DesignEngine/Main/`.
+   - **Prova:** um caso unitário que reprove hoje, com Personalidade → tema da galeria → outra Personalidade, que conte só os tokens mexidos à mão. Os casos de 2 e 3 ajustes e de remontagem continuam verdes.
+2. Verificação: a execução ampla do Vitest terminou com 2 falhas e workers que não iniciaram, e não foi repetida depois do ajuste final. `PersonalityTopbar.integration.test.tsx` e `DuasPortasModoTema.test.tsx` passaram isolados, mas isolado não prova a bateria.
+   - **Correção:** depois do achado 1, rode `npx vitest run src/features/DesignEngine` inteiro, com o cwd em `C:/` maiúsculo, e traga o número final verde. Se um timeout de 5 s voltar, rode o arquivo de novo e diga se repete.
+
+**Fora do escopo, para o backlog**
+- O mesmo defeito do achado 2 anterior está em outros 64 usos de `text-[var(--sarak-type-scale-…)]` em `src/features/DesignEngine/` (`MasterControlPanel.tsx` tem 10). O Tailwind lê essas classes como cor, e o tamanho de fonte não se aplica. Vai para o backlog.
+
+**Pendências de processo**
+- Nenhuma decisão com o dono. A prévia aprovada continua valendo: a correção não muda o aviso.
+
+## Veredito — 2026-11-30 — 🔴 Reprovado
+
+**O que foi verificado e como**
+- Diff da correção 2: a referência é limpa em quatro pontos:
+  - ao escolher no grupo de temas (`ThemeDecisionOptions.tsx`, `groupContext`);
+  - ao aplicar um tema inteiro e ao desfazer (`useLastSelectedPersonality`, `handleApplyFullTheme` e `handleUndoLastApply`, ligados em `ThemeCustomizationTab.tsx`);
+  - ao descartar.
+- O caso de regressão em `ThemeDecisionOptions.test.tsx` cobre o caminho medido no veredito anterior: Personalidade → tema da galeria → edição → outra Personalidade, com 1 ajuste.
+- A suíte de `src/features/DesignEngine` deu 179 arquivos e 1.163 testes verdes, e `verify --tier=quick` também ficou verde. O revisor não repetiu essas execuções.
+- Os outros pontos que reescrevem o rascunho foram conferidos (`handleThemePreview`, `discardDraft` e `setDraftThemeId` em `useDesignDraft.ts` e `useThemeCustomizationActions.ts`).
+
+**Achados**
+1. `src/features/DesignEngine/Main/hooks/useThemeCustomizationActions.ts` (`useThemeCreationAction` e `useThemeDeletionAction`): ainda há dois caminhos que reescrevem a estrutura do rascunho sem limpar a referência.
+   - **Criar tema** (`handleCreateTheme`) compõe o tema de referência por cima do rascunho (`handleThemePreview(reference.design, undefined, reference.id)`) e depois zera `draftThemeId`.
+     - Com uma Personalidade escolhida antes, a referência da troca seguinte fica "design aplicado + Personalidade antiga", sem o tema de referência.
+     - Tudo o que o tema de referência trouxe e que difere da Personalidade antiga conta como ajuste à mão. É o mesmo defeito medido no veredito anterior (51 tokens com `sarak-sovereign`).
+   - **Excluir tema** (`handleDeleteTheme`) chama `discardDraft()` diretamente, sem passar pelo `handleDiscard` da aba que limpa a referência. Se a Personalidade ainda estava só no rascunho, a troca seguinte compara o design aplicado com a Personalidade, que não está mais lá.
+   - Critério violado: o mesmo do veredito de 2026-11-29. A Personalidade é a referência só até **outra coisa** reescrever a estrutura. A lista "galeria, tema inteiro, desfazer" era exemplo, não o fim da lista.
+   - **Correção:** feche os dois caminhos. A escolha de onde fica a cargo do executor.
+     - Recomendação: limpar no ponto em que o rascunho é reescrito (`handleThemePreview` com tema e `discardDraft`, ou equivalente), e não em cada botão que chama esses pontos. Assim um caminho novo não reabre o defeito.
+     - Continua dentro de `src/features/DesignEngine/`.
+   - **Prova:**
+     - dois casos unitários que reprovem hoje: Personalidade → Criar tema → outra Personalidade, e Personalidade → Excluir tema → outra Personalidade, cada um contando só o que foi mexido à mão;
+     - os casos atuais verdes;
+     - a suíte de `src/features/DesignEngine` verde.
+
+**Pendências de processo**
+- Nenhuma decisão com o dono.
+
+## Veredito — 2026-11-30 — 🔴 Reprovado
+
+**O que foi verificado e como**
+- Diff da correção 3:
+  - `useDraftStructureRewriteActions` envolve `handleThemePreview` e `discardDraft` com a limpeza da referência;
+  - `useThemeCustomizationActions` usa os dois wrappers em "Criar tema", "Excluir tema", "Aplicar tema inteiro" e "Descartar".
+  - A limpeza fica no ponto em que o rascunho é reescrito, como o veredito recomendou.
+- O caso de "Excluir tema" (`useThemeCustomizationActions.test.ts:218`) segue o fluxo real e prova o que pede.
+- Suíte de `src/features/DesignEngine`: 180 arquivos e 1.167 testes verdes, segundo o resumo. O revisor não a repetiu.
+- **Medida própria do caminho "Criar tema"**, com script fora do repositório e as funções reais de `personalityDraft.ts`:
+  - sistema com uma Personalidade aplicada; "Criar tema" compõe `sarak-sovereign`, que é o tema de referência de `sarakLoadReferenceThemes`, por cima do rascunho; depois a escolha de outra Personalidade;
+
+  | `draftThemeId` na troca | tokens contados como ajuste à mão |
+  |---|---|
+  | `undefined`, como `handleCreateTheme` deixa (`setDraftThemeId(undefined)`) | **53** |
+  | o id do tema de referência, como o teste define à mão | 0 |
+
+**Achados**
+1. `src/features/DesignEngine/Main/hooks/__tests__/useThemeCustomizationActions.test.ts:198` e o caminho "Criar tema": o teste chama `setDraftThemeId(referenceTheme.id)` depois de `handleCreateTheme`, e o código real zera esse valor.
+   - No fluxo real, a pessoa clica "Criar tema", fecha o diálogo de salvar (`onClose`) e escolhe outra Personalidade. O tema de referência não entra na referência (`buildStructureReference` só lê `draftThemeId`), e 53 tokens dele contam como ajuste à mão.
+   - A limpeza da Personalidade antiga está certa, mas não basta: a referência perde o tema que "Criar tema" compôs. Critério violado: §6 ("só o token mexido à mão conta como ajuste"). O teste passa por uma condição que o código nunca produz.
+   - **Correção:** depois de "Criar tema", o tema de referência composto é a base da referência na troca seguinte.
+     - O caminho é decisão do executor, por exemplo usar o tema de origem que `handleCreateTheme` já grava em `setSourceThemeOverride(reference)`.
+     - O que não pode mudar: `draftThemeId` continua `undefined` depois de "Criar tema". É ele que impede "Aplicar" de anunciar ao Provider um tema do catálogo.
+   - **Prova:** o caso de "Criar tema" segue o fluxo real, sem definir `draftThemeId` à mão, e conta só o token editado. O tema de referência é um tema real, e não uma Personalidade, porque um design igual a uma Personalidade casa por correspondência exata e esconde o defeito. Os demais casos ficam verdes, e a suíte de `src/features/DesignEngine` também.
+
+**Pendências de processo**
+- Nenhuma decisão com o dono.
+
+## Resumo da execução (correção 4) — 2026-11-30
+
+**Resultado:** Concluído
+
+**Estado do worktree ao iniciar**
+Worktree compartilhado com 214 entradas na fotografia inicial, incluindo alterações concorrentes da `plan-195`. A fotografia fica resumida em uma linha, conforme o revisor ajustou no resumo anterior. Não alterei, reverti ou formatei arquivos das áreas cercadas.
+
+**O que foi feito**
+- Achado 1 — `useThemeCustomizationActions` expõe `sourceThemeOverride`; o contexto do catálogo de Personalidades passa essa referência a `usePersonalitySelection`, que a usa quando `draftThemeId` está indefinido. A criação continua deixando `draftThemeId` indefinido.
+- O teste usa o tema de referência real `sarak-sovereign`, segue o fluxo de `handleCreateTheme` sem definir `draftThemeId` manualmente, altera um token e confirma que a troca de Personalidade conta somente `1 item` e preserva o valor manual.
+- A junção das propriedades do contexto em `ThemeCustomizationTab.tsx` mantém o arquivo em 249 linhas, dentro do limite do auditor.
+
+**Arquivos alterados**
+| Arquivo | Natureza | O que mudou |
+|---|---|---|
+| `src/features/DesignEngine/Main/hooks/useThemeCustomizationActions.ts` | alterado | Expõe a sobrescrita do tema de origem que a criação já registra. |
+| `src/features/DesignEngine/Main/hooks/usePersonalitySelection.ts` | alterado | Usa a referência do tema de origem quando não há `draftThemeId` pendente. |
+| `src/features/DesignEngine/Main/utils/personalityDraft.ts` | alterado | Resolve a composição da referência a partir de `SarakThemeEntry`. |
+| `src/features/DesignEngine/Main/components/ThemeDecisionOptions.tsx` | alterado | Encaminha a referência do tema ao hook de seleção. |
+| `src/features/DesignEngine/Main/ThemeCustomizationTab.tsx` | alterado | Passa `sourceThemeOverride` ao catálogo; arquivo com 249 linhas. |
+| `src/features/DesignEngine/Main/hooks/__tests__/useThemeCustomizationActions.test.ts` | alterado | Cobre a criação com tema real e sem forçar `draftThemeId`. |
+| `specs/plan/plan-194-personalidade-avisa-a-preferencia-de-navegacao.md` | alterado | Atualiza o status e acrescenta este resumo. |
+
+**Verificações executadas**
+- `npx.cmd vitest run src/features/DesignEngine/Main/hooks/__tests__/useThemeCustomizationActions.test.ts` → 1 arquivo e 7 testes passaram.
+- Testes relacionados de seleção, ações, opções e integração do painel → 6 arquivos e 51 testes passaram.
+- `npm.cmd run verify -- --tier=quick` → verde, incluindo `tsc`, baseline, Anel 1 e Anel 0 simulado.
+- `npx.cmd vitest run src/features/DesignEngine` (cwd `C:/Users/Igor/Desktop/Sarak/X - Trabalho/Code/Biblioteca/Sarak-Lib-UI-Core`) → 180 arquivos e 1.167 testes passaram em 714,69 s.
+- `git diff --check` nos seis arquivos de código e nesta plan → sem achados.
+- Build não executado; não usei nem alterei a trava de build.
+
+**Critérios de aceite**
+- [x] Criar tema mantém sua composição como base da referência seguinte sem selecionar um tema do catálogo — evidência: `useThemeCustomizationActions.test.ts:219`, `draftThemeId` indefinido e `sourceThemeOverride` igual ao tema real.
+- [x] Só o token editado à mão conta como ajuste — evidência: `useThemeCustomizationActions.test.ts:222`, confirmação com `1 item` e valor manual preservado.
+- [x] Casos relacionados e suíte completa do DesignEngine verdes — evidência: 6 arquivos/51 testes e 180 arquivos/1.167 testes.
+
+**Decisões e suposições**
+- Usei `sourceThemeOverride`, já mantido pelo fluxo de criação, como referência de composição; o identificador de tema pendente permanece vazio para não sinalizar seleção de tema do catálogo ao aplicar.
+
+**Achados fora do escopo (não corrigidos)**
+- Uma busca ampla anterior para localizar o tipo do tema retornou linhas incidentais de alguns arquivos de tema. Não os usei para limpeza ou revisão, e não os alterei, reverti ou formatei.
+
+**Pendências / riscos**
+- Nenhuma pendência dos achados desta correção. Vitest imprimiu avisos GLib do ambiente Windows e de parsing CSS, sem falhas de teste.
+
+## Veredito — 2026-11-30 — 🟢 Aprovado
+
+**O que foi verificado e como**
+- Diff da correção 4:
+  - `useThemeCustomizationActions` expõe `sourceThemeOverride`, que "Criar tema" já gravava;
+  - `usePersonalitySelection` usa esse tema como base da referência quando `draftThemeId` está vazio;
+  - `draftThemeId` continua `undefined` depois de "Criar tema".
+- O teste de "Criar tema" (`useThemeCustomizationActions.test.ts`) segue o fluxo real, com `sarak-sovereign`, sem definir `draftThemeId` à mão.
+- **Mutação**, numa cópia fora do repositório com junção para `node_modules`: sem o recurso a `personalityReferenceTheme` em `usePersonalitySelection.ts`, o teste reprova ("Você ajustou 50 itens…", esperado "1 item"). Com ele, passa. A cópia foi removida.
+- O revisor confirmou que as rodadas anteriores fecham todos os caminhos que reescrevem a estrutura: galeria, tema inteiro, desfazer, descartar, criar e excluir. O aviso de preferência e a opção (b) da classe já estavam conferidos, e a prévia foi aprovada pelo dono.
+- Suíte de `src/features/DesignEngine` verde, com 180 arquivos e 1.167 testes, e `verify --tier=quick` verde, segundo o resumo. O revisor não repetiu essas execuções.
+
+**Pendências de processo**
+- A síntese em `06-painel-de-customizacao-e-preview` aguarda o commit do código e a autorização do dono.
+- `dist/` foi gerado no worktree compartilhado com a `plan-195`. Ele não entra no commit desta plan e sai com o da 195.

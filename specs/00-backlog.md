@@ -63,6 +63,9 @@ via normal.
 | # | Achado | Origem | Registrado em | Peso |
 |---|---|---|---|---|
 | 1 | `browser-tests/previa-mostra-a-opcao.spec.ts` (Forma): as opções `shadowDirection` Diagonal e Segue a luz dão 0% de diferença na prévia (contagem 2/5), já no `HEAD` limpo. | plan-195 | 2026-11-29 | médio |
+| 2 | `browser-tests/presets-do-painel.spec.ts` (Forma, escuro): a dupla `border-cyber × border-glow` dá 1,85% de diferença, abaixo do piso de 2%, já no `HEAD` limpo (2 execuções em cópia) e sem oscilar (4 no worktree). | plan-195 | 2026-11-29 | médio |
+| 3 | `src/features/DesignEngine/` (64 usos, 10 em `Main/MasterControlPanel.tsx`): classes `text-[var(--sarak-type-scale-…)]` sem o prefixo `length:` saem do Tailwind como `color:`; o tamanho de fonte pedido não se aplica. | plan-194 | 2026-11-29 | médio |
+| 4 | `browser-tests/presets-do-painel.spec.ts` (contraste do item ativo): a medida lê só `background-color` do item. Quando a pílula é camada (`background-image`, como no item ativo sobre a barra de vidro), ela não entra na conta, e o gate não vê uma regressão de contraste da pílula. | plan-195 | 2026-11-30 | médio |
 
 ---
 
