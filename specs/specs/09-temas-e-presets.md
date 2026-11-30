@@ -786,6 +786,14 @@ Base que faz o texto de marca passar da régua da §4.3.4 anda só em luminosida
 chave; os textos ficam em `catalogEntries.palette.ts` e, por tipo de harmonia, em `catalogEntries.palettePresets<Tipo>.ts`.
 `presets.test.ts` cobra o nome de todo preset nos seis idiomas, sem repetição.
 
+**Cada tema declara a própria barra de rolagem** *(2026-11-30)*. O tom do polegar (`scrollThumbTone`) e a forma (`scrollWidth`,
+`scrollRadius`, `scrollPadding` por tamanho e as três opacidades) combinam com a identidade do tema e com a Personalidade mais
+próxima dele. `themeScrollbars.test.ts` e `browser-tests/rolagem-dos-temas.spec.ts` travam:
+- o tom declarado, que é a cor computada do polegar;
+- ao menos 2 px de cor no polegar em todo tamanho (`scrollWidth − 2 × scrollPadding`), também no padrão do schema (folga `{ mob: 0, tab: 1, desk: 2 }`);
+- polegar × fundo ≥ 2:1 em repouso e ≥ 3:1 no hover, nos dois modos;
+- 6 px de largura no desktop dos temas de rolagem fina (`sarak-sovereign`, `nebula-space`, `minimalist-airy`, `editorial-ink` e `aurora-veil`).
+
 **Preset de estrutura não escreve cor.** Um preset de componente escreve só tokens da área que o grupo declara, e nenhuma cor: nem token `type: color`, nem literal de cor em valor de texto. `sidebarTone` e `topbarTone` são papel da paleta, não cor (§4.3.4); por isso um preset de barra pode trocar o tom para se distinguir de outro, como a Compacta (`sidebar-compact`, tom `surface`) faz em relação à Limpa. Os presets publicados que já escreviam cor ficam em `LEGACY_COLOR_PRESET_IDS`, uma lista que só encolhe. O `id` de um preset publicado nunca muda nem sai (`PUBLISHED_PRESET_IDS`). Todo preset, aplicado sobre os temas embarcados nos dois modos, mantém os pares de legibilidade da paleta. Os testes são `presetCatalog.test.ts` e `presetsReadable.test.ts`.
 
 **O card de cada tema é gerado do tema.** `npm run card-presets` (`scripts/generate-theme-card-presets.ts`) lê cada tema embarcado e grava `cardsThemes.generated.ts` (`THEME_CARD_PRESETS`, id `card-theme-<tema>`), com os tokens de card que o tema declara e nenhuma cor. O `card-presets:check` corre no `build` e reprova o gerado que diverge dos temas. Os cards escritos à mão (`LEGACY_CARD_PRESETS`) ficam ao lado dos gerados: o gerado não carrega cor, e por isso não os substitui.

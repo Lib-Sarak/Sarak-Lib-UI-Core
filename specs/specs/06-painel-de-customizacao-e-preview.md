@@ -100,6 +100,14 @@ Na decisão **Barras**, sob a pergunta **O que aparece**, mora a seção *Compos
 A decisão **Barras** fica entre Componentes e Layout e reúne tudo o que é das barras: a orientação, a troca pelo usuário, o tom, os presets de Barra lateral e de Barra de topo, as cinco perguntas e os ajustes finos de barra (item, cores, marcador, rodapé). O **Layout** fica com a largura do conteúdo e o bloco global. Cada token está em uma das duas, nunca nas duas (`tokenScope` `bars`/`notBars`, `utils/barScope.ts`). Na lista, a linha das Barras resume a orientação, o tom e a troca (por exemplo, "Lateral · Invertida · troca no menu").
 
 - **Um tom para as duas barras.** O grupo `barTone` (presets `bar-tone-neutral`, `surface`, `primary`, `secondary` e `inverse`) grava `sidebarTone` e `topbarTone` juntos; o ajuste de uma barra só fica no ajuste fino. Os presets de Barra lateral e de Barra de topo gravam só estrutura (borda, item ativo, densidade, fundo, raio), sem tom. Quem vence a cor declarada pelo tema está em [[09-temas-e-presets]] §4.3.4.
+- **A barra de rolagem é das Barras.** A decisão Barras tem dois grupos para ela:
+  - o grupo de forma `scroll`: Fina, Padrão, Grossa e Em pílula;
+  - o grupo "Cor da rolagem" (`scrollTone`), que escolhe o tom do polegar (`scrollThumbTone`): Neutra (o padrão), Da marca ou Discreta (a cor do texto). É um papel do tema, e não uma cor solta: o CSS lê `[data-sx-scroll-thumb-tone]` em `src/styles/_base.css`, inclusive no `:hover`.
+  - O trilho segue o texto do tema (`color-mix`, em `_theme.css` e no `ComponentsMock.tsx`) e aparece nos dois modos.
+  - A regra global declara `scrollbar-color` para o Firefox, ligada aos mesmos tokens.
+- **Vidro e Texturizada cumprem a descrição.**
+  - **Vidro:** a barra de topo `topbar-glass` é translúcida (`topbarBackgroundStyle: 'glass'`, `color-mix` com 55% da cor, `GLASS_BACKGROUND_SHARE` em `chromeStructuralStyles.ts`), e o desfoque aparece sobre o conteúdo que passa por baixo. O item ativo sobre o vidro tem pílula opaca, com o contraste da barra sólida (`menuItemGlassPill.ts`).
+  - **Texturizada:** a `topbar-textured` tem grão visível e linha tracejada com cor própria, nos dois modos.
 - **Espiar um tom** passa pelo mesmo cálculo da escolha (`utils/peekWithTones.ts`): a prévia mostra a barra no tom espiado, também num tema que declara a cor da barra.
 - **"O usuário pode trocar entre lateral e topo"** é um interruptor na pergunta Onde fica (`NavigationSwitchControl.tsx`). Desligado grava `off` em `preferenceNavigationStylePosition`; ligado volta ao padrão do token (`menu`), e quem já está em `menu` ou `pinned` fica. Desligado, a escolha some da barra e do ⚙, e a preferência de navegação que o usuário já gravou deixa de valer (continua gravada e volta a valer se o interruptor ligar). A posição `pinned` × `menu` continua na pergunta O que aparece.
 
@@ -512,7 +520,8 @@ A `SarakTableView` lê o mesmo respiro horizontal (`--sarak-table-padding`, `use
 fica com o respiro vertical e o corpo do texto.
 
 **A tela de cada grupo** é declarada em `config/design-decisions.json`, no `groupScreens` da decisão. Hoje são tabelas → `tabela`,
-gráficos → `graficos`, e diálogo, aviso, interruptor, rolagem, selo, estado vazio, sombra e direção da sombra → `components`.
+gráficos → `graficos`, e diálogo, aviso, interruptor, rolagem e cor da rolagem (estas duas da decisão Barras), selo, estado vazio,
+sombra e direção da sombra → `components`.
 `peekScreenOf(group)` (`utils/decisions.ts`) a devolve, e grupo sem entrada não troca de tela. É a tela que a espiada usa (§6.4, §6.6).
 
 ## 6.4 Catálogos visuais

@@ -3,11 +3,11 @@ tipo: "plan"
 titulo: "Lote de quatro temas nas lacunas medidas e paleta própria do corporate-ledger"
 objetivo: "Criar quatro temas onde o catálogo tem lacuna medida (claro amarelo, claro neutro, escuro de fundo médio, escuro contido) e dar ao corporate-ledger uma paleta que não seja a do aurora-veil"
 dominio: "Temas"
-status: "🔴 A executar"
+status: "🟡 Em execução"
 prioridade: "Média"
 tags: ["plan", "temas", "catalogo", "diversidade"]
 relacionados: ["[[09-temas-e-presets]]", "[[06-painel-de-customizacao-e-preview]]", "[[11-testes-e-cobertura]]"]
-depende_de: "plan-195"
+depende_de: ""
 retida_por: ""
 destino_sintese: "09-temas-e-presets"
 ---
@@ -50,7 +50,7 @@ Medida do catálogo (`npx tsx gates/scripts/audit/verify_diversity.ts`, `catalog
   - catálogo gerado (`npm run themes:catalog`) e cartões gerados;
   - descrições nos seis idiomas (`src/core/i18n/presetTexts/themeDescriptions.ts`);
   - a Personalidade mais próxima no mapa de `themeBars.test.ts`.
-  - o tom e a forma da barra de rolagem, pela mesma régua da fase 2 da `plan-195` (identidade e Personalidade), dentro da proposta do passo 1.
+  - o tom e a forma da barra de rolagem, pela régua de [[09-temas-e-presets]] §5 ("Cada tema declara a própria barra de rolagem": identidade, Personalidade e os pisos de cor e contraste), dentro da proposta do passo 1.
 - A paleta do `corporate-ledger`: uma paleta sem tema, que o mantenha claro e sóbrio, passando no contraste.
 - Os números fixos de contagem de tema nos testes (`themeSetCoverage.test.ts`, `compose.test.ts`) e nas specs de navegador que os citam, e o snapshot que lista os temas.
 - O comentário desatualizado de `all.ts` ("14 temas").
@@ -59,6 +59,7 @@ Medida do catálogo (`npx tsx gates/scripts/audit/verify_diversity.ts`, `catalog
 - Os outros 24 temas, além da paleta do `corporate-ledger`.
 - Os critérios do `verify_diversity` e as demais travas.
 - As Personalidades.
+- **A `plan-198` corre no mesmo worktree** (busca do painel: `src/features/DesignEngine/utils/`, `src/features/DesignEngine/Main/`, `src/features/DesignEngine/config/token-search-concepts.json` e `search-subjects.json`, e `src/core/i18n/catalogEntries.panelColumn.ts`). Não leia esses arquivos para "limpar", não os reverta e não os formate. Vermelho de teste nesses caminhos é dela: relate, sem consertar.
 - Prazo próprio em teste passa por `prazoDeTeste` (`src/shared/testing/prazoDeTeste.ts`), nunca literal.
 
 # 4. Referências obrigatórias

@@ -74,7 +74,7 @@ Causas, todas em `src/features/DesignEngine/`:
   - temas, a disposição do painel e as decisões (`config/design-decisions.json`).
   - Se um assunto só fechar com mudança em algum desses, pare e relate.
 - As telas "Tabela de tokens" e "Busca por pilar" usam a mesma `searchTokens`. O comportamento novo chega a elas pela função, sem edição de tela.
-- **A `plan-195` corre no mesmo worktree** (`src/core/Design/`, `src/components/Layout/chrome/`, `src/components/atomic/Navigation/`, `src/core/i18n/` exceto `catalogEntries.panelColumn.ts`, `browser-tests/` e `dist/`). Não leia esses arquivos para "limpar", não os reverta e não os formate.
+- **A `plan-196` corre no mesmo worktree** (`src/core/Design/`, `src/core/i18n/` exceto `catalogEntries.panelColumn.ts`, `browser-tests/` e `dist/`). Não leia esses arquivos para "limpar", não os reverta e não os formate.
 - Prazo próprio em teste passa por `prazoDeTeste` (`src/shared/testing/prazoDeTeste.ts`), nunca literal.
 
 # 4. Referências obrigatórias

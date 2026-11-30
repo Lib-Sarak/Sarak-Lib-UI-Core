@@ -50,7 +50,7 @@ O gate do hub é a origem do kit (ADR-025). O kit generalizou as regras, mas nã
 - A detecção de peça reescrita com outro nome (K8).
 - Genericidade: nenhum texto do kit, do guia, da skill, do starter ou do catálogo cita importador por nome ([[12-kit-do-consumidor]] §8, travado em `kitGenerator.test.mjs`). O nome do hub fica só nesta plan e no anexo.
 - Prazo próprio em teste passa por `prazoDeTeste` (`src/shared/testing/prazoDeTeste.ts`), nunca literal.
-- **As plans 194 e 195 correm no mesmo worktree.** Fique fora de `src/features/`, `src/core/Design/`, `src/styles/`, `src/core/i18n/` e `browser-tests/`.
+- **Outras plans correm no mesmo worktree** (198 e 196). Fique fora de `src/features/`, `src/core/Design/`, `src/styles/`, `src/core/i18n/` e `browser-tests/`.
 
 # 4. Referências obrigatórias
 
