@@ -3,7 +3,7 @@ tipo: "plan"
 titulo: "Busca por assunto acha tudo o que o configura, e só isso"
 objetivo: "Tornar a busca de configurações do painel efetiva por termo: digitar um assunto (barra de rolagem, sidebar, topbar, cards, fontes, contornos, sombras…) mostra todos os ajustes e grupos de opções desse assunto, e nenhum de outro, nos seis idiomas e no singular ou no plural"
 dominio: "Painel / Design Engine"
-status: "🔴 A executar"
+status: "🟡 Em execução"
 prioridade: "Média"
 tags: ["plan", "painel", "busca", "catalogo", "i18n"]
 relacionados: ["[[06-painel-de-customizacao-e-preview]]"]
