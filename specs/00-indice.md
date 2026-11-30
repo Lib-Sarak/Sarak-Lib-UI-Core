@@ -5,7 +5,7 @@ dominio: "Governança de Specs (SDD)"
 status: "🟢 Vigente"
 tags: ["processo", "indice", "sdd"]
 relacionados: ["[[00-contexto]]", "[[00-backlog]]", "[[00-prompt-revisor]]", "[[00-prompt-executor]]"]
-proximo_numero_plan: "197"
+proximo_numero_plan: "198"
 ---
 
 # 0. O que é este arquivo
@@ -42,9 +42,10 @@ ao **sintetizar** uma plan aprovada, quando a linha sai daqui junto com o arquiv
 <!-- SARAK-INDICE:FILA:INICIO -->
 | # | Plan | Objetivo | Depende de | Status | Destino |
 |---|---|---|---|---|---|
-| 1 | [plan-194-personalidade-avisa-a-preferencia-de-navegacao](plan/plan-194-personalidade-avisa-a-preferencia-de-navegacao.md) | Fazer o painel dizer, ao escolher uma Personalidade de outra orientação, que a preferência pessoal de navegação está por cima, com o botão de apagá-la, e parar de contar a barra da Personalidade anterior como ajuste à mão | — | 🟡 Em execução | 06-painel-de-customizacao-e-preview |
+| 1 | [plan-194-personalidade-avisa-a-preferencia-de-navegacao](plan/plan-194-personalidade-avisa-a-preferencia-de-navegacao.md) | Fazer o painel dizer, ao escolher uma Personalidade de outra orientação, que a preferência pessoal de navegação está por cima, com o botão de apagá-la, e parar de contar a barra da Personalidade anterior como ajuste à mão | — | 🔵 Em correção | 06-painel-de-customizacao-e-preview |
 | 2 | [plan-195-barra-de-rolagem-em-barras-com-a-cor-do-tema](plan/plan-195-barra-de-rolagem-em-barras-com-a-cor-do-tema.md) | Levar a barra de rolagem para a decisão Barras, fazer o trilho seguir o tema nos dois modos e oferecer a cor do polegar em três tons (neutra, da marca, discreta), com a neutra como padrão | — | 🔵 Em correção | 06-painel-de-customizacao-e-preview |
 | 3 | [plan-196-lote-de-quatro-temas-e-paleta-propria-do-corporate-ledger](plan/plan-196-lote-de-quatro-temas-e-paleta-propria-do-corporate-ledger.md) | Criar quatro temas onde o catálogo tem lacuna medida (claro amarelo, claro neutro, escuro de fundo médio, escuro contido) e dar ao corporate-ledger uma paleta que não seja a do aurora-veil | plan-195 | 🔴 A executar | 09-temas-e-presets |
+| 4 | [plan-197-importadores-adotam-o-kit-de-verificacao](plan/plan-197-importadores-adotam-o-kit-de-verificacao.md) | Fazer os importadores usarem o kit de verificação da lib, inclusive o hub na próxima troca de tag: o recomendado pega o reuso, o kit substitui o gate local, a instalação e a atualização levam até ele, e cada importador recebe a configuração medida que troca o gate dele | — | 🔴 A executar | 12-kit-do-consumidor |
 <!-- SARAK-INDICE:FILA:FIM -->
 
 > 🚦 **Campanha da `8.0.0-rc.4` (2026-10-27).** Contrato aceito: [`anexos/rc4-contrato.md`](plan/anexos/rc4-contrato.md). Ordem: a `plan-128` vai **sozinha** (cria o hook de idioma e os arquivos de catálogo das outras); depois `plan-129` ‖ `plan-130` ‖ `plan-131` ‖ `plan-132` ‖ `plan-119` lote 8 ‖ `plan-133`, em paralelo (pastas disjuntas; arquivos compartilhados só por acréscimo); depois da 133, `plan-134` ‖ `plan-135`. A 134 e a 135 geram prévias em `C:\tmp\sarak-rc4-previa\` que o dono aprova durante a revisão. Verificação pelo protocolo do contrato §9: uma vez por plan e a bateria completa uma vez, no fechamento, depois do lote 2 do ERP. A versão (`npm version`) é do dono.

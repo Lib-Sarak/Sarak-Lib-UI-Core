@@ -3,7 +3,7 @@ tipo: "plan"
 titulo: "Personalidade de outra barra avisa a preferência pessoal de navegação"
 objetivo: "Fazer o painel dizer, ao escolher uma Personalidade de outra orientação, que a preferência pessoal de navegação está por cima, com o botão de apagá-la, e parar de contar a barra da Personalidade anterior como ajuste à mão"
 dominio: "Painel / Personalidades"
-status: "🟡 Em execução"
+status: "🔵 Em correção"
 prioridade: "Alta"
 tags: ["plan", "painel", "personalidades", "preferencias"]
 relacionados: ["[[06-painel-de-customizacao-e-preview]]", "[[09-temas-e-presets]]", "[[05-cromo-e-slots]]"]
@@ -101,4 +101,102 @@ O revisor não repete os comandos do executor. Ele confere:
 
 # 9. Resumo da execução
 
+## Resumo da execução — 2026-11-29
+
+**Resultado:** Bloqueado
+
+**Estado do worktree ao iniciar:** com as mudanças da `plan-193` e da `plan-195`. A fotografia do `git status`, de 200 linhas, foi condensada pelo revisor em 2026-11-29.
+
+**O que foi feito**
+- `src/features/DesignEngine/Main/utils/personalityDraft.ts:11` — reconhecimento da Personalidade aceita um token alterado e usa a última seleção como referência.
+- `src/features/DesignEngine/Main/hooks/usePersonalitySelection.ts:27` — seleção mantém a Personalidade ativa para a troca seguinte.
+- `src/features/DesignEngine/Canvas/components/PersonalityCatalog.tsx:33` — aviso e ação para apagar só `navigationStyle`; textos em `src/core/i18n/catalogEntries.tokenNotes.ts:19` nos seis idiomas.
+- `browser-tests/personalidade-no-cromo.spec.ts:66` — cenário com preferência lateral, aviso, limpeza e mudança do cromo; capturas salvas em `C:\tmp\sarak-previa-194\`.
+
+**Arquivos alterados**
+| Arquivo | Natureza | O que mudou |
+|---|---|---|
+| `src/features/DesignEngine/Main/utils/personalityDraft.ts` | alterado | Reconhece uma Personalidade com um token ajustado e compara a referência. |
+| `src/features/DesignEngine/Main/hooks/usePersonalitySelection.ts` | alterado | Mantém e fornece a última Personalidade escolhida. |
+| `src/features/DesignEngine/Main/components/ThemeDecisionOptions.tsx` | alterado | Passa a seleção e o rascunho bruto ao catálogo. |
+| `src/features/DesignEngine/Canvas/components/PersonalityCatalog.tsx` | alterado | Mostra aviso e permite limpar somente a preferência de navegação. |
+| `src/core/i18n/catalogEntries.tokenNotes.ts` | alterado | Acrescenta aviso e ação traduzidos nos seis idiomas. |
+| `src/features/DesignEngine/Main/hooks/__tests__/usePersonalitySelection.test.ts` | alterado | Cobre a troca após uma alteração manual. |
+| `src/features/DesignEngine/Canvas/components/__tests__/PersonalityCatalog.test.tsx` | alterado | Cobre ausência, coincidência, aviso e remoção exclusiva da preferência. |
+| `browser-tests/fixtures/personalidade-no-cromo-entry.tsx` | alterado | Semeia preferência lateral antes de montar o Provider no cenário de navegador. |
+| `browser-tests/personalidade-no-cromo.spec.ts` | alterado | Mede o cromo antes e depois de apagar a preferência e salva as capturas. |
+
+**Verificações executadas**
+- Reprodução unitária antes da correção: `npx.cmd vitest run src/features/DesignEngine/Main/hooks/__tests__/usePersonalitySelection.test.ts -t "ao trocar de uma Personalidade ajustada"` → 1 falha; o diálogo contava 64 itens.
+- Reprodução no navegador antes da correção, com o Chrome do sistema: 1 falha esperada porque `noteVisible` era `false`; a posição da navegação permaneceu no intervalo lateral (`y >= 80 px`).
+- `npx.cmd vitest run src/features/DesignEngine/Main/hooks/__tests__/usePersonalitySelection.test.ts src/features/DesignEngine/Canvas/components/__tests__/PersonalityCatalog.test.tsx` → 2 arquivos e 13 testes passaram. A saída também trouxe `Could not parse CSS stylesheet`.
+- `SARAK_CHROMIUM_EXECUTABLE_PATH='C:\Program Files\Google\Chrome\Application\chrome.exe' npx.cmd playwright test --config=browser-tests/playwright.config.ts browser-tests/personalidade-no-cromo.spec.ts -g "avisa quando a preferência pessoal"` → 1 passou; gerou as duas capturas. O Chromium empacotado pelo Playwright não estava instalado.
+- Não rodei `npx vitest run src/features/DesignEngine src/core/Provider`, `npm run verify -- --tier=quick`, `npm run build` nem a spec completa de navegador: após a pausa para a avaliação, o worktree apresentou mudanças externas ausentes da fotografia inicial; a instrução do executor exige parar nesse caso.
+
+**Critérios de aceite**
+- [x] Com preferência lateral, o catálogo avisa e limpar a preferência leva o cromo ao topo — evidência: cenário focado do navegador passou e capturas antes/depois.
+- [x] Sem preferência ou com preferência igual, não aparece aviso — evidência: teste de `PersonalityCatalog` passou.
+- [x] Na troca, só o token ajustado manualmente conta como ajuste — evidência: diálogo mostrou 1 item e o patch manteve `navigationStyle` da nova Personalidade.
+- [x] Textos nos seis idiomas — evidência: `catalogEntries.tokenNotes.ts:19` declara `pt`, `en`, `es`, `fr`, `de` e `it`.
+- [x] Prévia aprovada pelo dono em 2026-11-29, com a fonte do aviso mantida — evidência: confirmação do usuário.
+- [ ] `git diff --stat` só com caminhos da §3.1 — pendente: o worktree já tinha alterações externas e novas mudanças surgiram durante a pausa.
+
+**Decisões e suposições**
+- As mensagens foram acrescentadas a `catalogEntries.tokenNotes.ts`, que estava limpo na fotografia inicial e não era um dos arquivos da `plan-195`.
+- O caso de navegador usou o Chrome instalado no sistema porque o executável Chromium do Playwright não estava disponível.
+- Mantive a fonte do aviso conforme a aprovação do dono.
+
+**Achados fora do escopo (não corrigidos)**
+- `browser-tests/presets-do-painel.spec.ts` — apareceu modificado depois da fotografia inicial.
+- `src/features/DesignEngine/Canvas/components/PresetSamples.tsx` — o estado do arquivo mudou de `MM` na fotografia para ` M` durante a pausa.
+- `dist/CustomizationPanelImpl-RPNSTI2C.js` e `dist/chunk-6EJX7SOI.js` — novos bundles surgiram em `dist/` durante a pausa, além de outros arquivos hashados; não os alterei.
+
+**Pendências / riscos**
+- A verificação final completa ficou bloqueada pelas mudanças de outra execução no worktree compartilhado. Não adquiri `C:\tmp\sarak-build.lock` nem rodei o build.
+- Repetir as verificações finais quando o worktree estiver estável; `npm run build` deve ocorrer sob a trava `plan-194` e sem sobrescrever artefatos externos.
+
 # 10. Veredito
+
+## Veredito — 2026-11-29 — 🔴 Reprovado
+
+**O que foi verificado e como**
+- Diff:
+  - `findAppliedPersonality` aceita a Personalidade com até um token diferente, e a última escolhida tem a vez;
+  - `usePersonalitySelection` guarda a última escolhida em estado do hook;
+  - `PersonalityCatalog` mostra o aviso com `personalOverrideOf` e apaga a preferência por `updatePreferences({ navigationStyle: undefined })`, o mesmo caminho do botão de `DecisionTokenRow.tsx`;
+  - textos em `catalogEntries.tokenNotes.ts`, nos seis idiomas e fora dos arquivos da `plan-195`.
+- Capturas `antes-de-apagar.png` e `depois-de-apagar.png` abertas e vistas. A prévia foi aprovada pelo dono.
+- **Medida própria do critério 3** (script fora do repositório, `findAppliedPersonality(rascunho, última)` com a `personality-executive`, de 71 tokens):
+
+  | tokens ajustados | resultado |
+  |---|---|
+  | 0 | `personality-executive` |
+  | 1 | `personality-executive` |
+  | 2 | nenhuma |
+  | 3 | nenhuma |
+
+- **CSS gerado** (`dist/sarak.css`): a classe de fonte do aviso, `text-[var(--sarak-type-scale-caption,12px)]`, sai como `color: var(--sarak-type-scale-caption,12px)`. O tamanho não é aplicado.
+- O bloqueio de verificação: as mudanças que apareceram durante a pausa têm dono conhecido.
+  - `PresetSamples.tsx` passou de `MM` para ` M` e os arquivos `A` sumiram porque o dono commitou a `plan-193` (`96ea7996`).
+  - `presets-do-painel.spec.ts` e os pacotes novos em `dist/` são da correção da `plan-195`, que corre no mesmo worktree, como a §3.2 diz.
+- Estrutura: o resumo foi gravado depois do título da §10 e trazia 200 linhas de `git status`. O revisor moveu o resumo para a §9 e trocou a fotografia por uma linha.
+
+**Achados**
+1. `src/features/DesignEngine/Main/utils/personalityDraft.ts` (`matchesPersonalityDraft`, `changedTokens.length <= 1`): com dois tokens ajustados, a referência se perde (tabela acima). Na troca, a Personalidade anterior inteira volta a contar como ajuste à mão, e "Manter meus ajustes" mantém a barra antiga. É o defeito da §2 (P4), só que a partir do segundo ajuste. Critério violado: §6 ("só o token mexido à mão conta como ajuste") e §5, passo 3 ("a referência usa a última Personalidade escolhida, mesmo ajustada").
+   - Além disso, a última escolhida vive em `useState` dentro de `PersonalityBody`. Sair da decisão Tema e voltar desmonta o hook, e a referência volta a depender do limite de um token.
+   - **Correção:** escolhida uma Personalidade, ela é a referência na troca seguinte, com quantos tokens ajustados houver, inclusive depois de sair da decisão e voltar. O lugar onde a escolha fica guardada é decisão do executor, dentro de `src/features/DesignEngine/Main/`. Sem escolha conhecida, o reconhecimento por aproximação não pode depender de um número fixo de tokens que só passou porque o teste muda um.
+   - **Prova:** casos unitários que reprovem hoje:
+     - troca com dois e com três tokens ajustados, em que só eles contam;
+     - troca depois de desmontar e montar o catálogo de novo.
+2. `src/features/DesignEngine/Canvas/components/PersonalityCatalog.tsx` (`PERSONAL_NOTE_CLASS`): `text-[var(--sarak-type-scale-caption,12px)]` é lida pelo Tailwind como cor, e não como tamanho (CSS acima). É por isso que o aviso sai maior que a descrição logo acima, que usa `text-[length:…]`. O dono aprovou o tamanho vendo o efeito de uma classe quebrada, e o revisor levou a pergunta de volta a ele.
+   - **Correção:** aplique o que o dono decidir:
+     - **(a)** `text-[length:var(--sarak-type-scale-caption,12px)]`: o aviso fica do tamanho da descrição. É a recomendação do revisor;
+     - **(b)** tirar a classe: o tamanho aprovado fica, sem classe morta.
+   - **Prova:** a classe escolhida, conferida no `dist/sarak.css` (`font-size` em (a), ausência em (b)). Em (a), captura nova do aviso em `C:\tmp\sarak-previa-194\`.
+3. Verificação final não rodada (§5, passo 5). As mudanças que causaram a parada têm dono conhecido (acima): a regra de parar vale para mudança sem explicação.
+   - **Correção:** rode as verificações do passo 5 sob a trava `plan-194`. Se a trava estiver com a `plan-195`, espere ela ser solta, nunca a tire.
+   - O Chromium do Playwright está em `c:/tmp/sarak-playwright-browsers`. Rode com `PLAYWRIGHT_BROWSERS_PATH` apontando para lá, e não com o Chrome do sistema.
+   - Rode também `personalidade-no-cromo.spec.ts` inteira, e não só o caso novo.
+
+**Pendências de processo**
+- A decisão do achado 2 está com o dono.

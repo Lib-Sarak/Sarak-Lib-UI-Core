@@ -327,6 +327,54 @@ M specs/00-indice.md
 **Pendências / riscos**
 - Prévia ao dono (as capturas das três rodadas); Firefox não testado.
 
+## Resumo da execução (correção 3) — 2026-11-29
+
+**Resultado:** Concluído com pendência (achado 1: sem caminho que dê folga sem mexer no preset; parei e relato, como o veredito manda)
+
+**Achados**
+
+1. **`EdgeZoom` reprovava `cartoes-do-painel` (texto cortado).** A faixa e o teste dela foram **removidos**: `BarSample.tsx` e `__tests__/BarSample.test.tsx` voltaram ao conteúdo do `HEAD` (`git show HEAD:…`, sem escrever no Git); o `.first()` de `presets-do-painel.spec.ts:312` saiu junto. Sem a cópia do cromo não há texto duplicado nem recorte, e a trava da plan-193 não é tocada.
+   - **Por que removi em vez de trocar a forma da prova** — tentei os dois caminhos do veredito:
+     - *Ampliação só da camada de fundo e da borda, sem marca, itens nem rótulos* (implementada: cromo "nu", sem marca, itens, usuário nem widgets, `inert`, `aria-hidden`; centrada na borda real da barra, medida na própria cópia, pois o cálculo da rodada anterior a centrava 8 px acima, na margem da barra). Medida (`SARAK_PRESETS_MATRIX`, Barras, nos dois modos): **`glass × textured` = 0,11% (escuro) e 0,22% (claro)**, igual à rodada 1. Dump das miniaturas: a faixa aparece vazia; nas linhas de pixel abaixo da barra os valores são idênticos entre Vidro e Texturizada (escuro: `(7,17,18)` nos dois).
+     - *Menos redução (quadro mais estreito)*: não construído, e a medida abaixo mostra por quê.
+   - **Causa medida:** comparando as duas miniaturas do worktree com o mesmo critério da spec (soma dos canais > 30), diferem **17 pixels (0,11%) no escuro e 37 (0,24%) no claro**, todos no traço do item ativo. A borda de baixo (cheia × tracejada) e o grão (`topbarNoiseOpacity: 0.1`, camada `overlay`) ficam abaixo do limiar: no escuro a borda tem a cor do próprio fundo da barra, e o grão muda o fundo em 1 nível (`7,17,18` → `8,18,19`). O desfoque do Vidro não aparece sobre fundo opaco. Ou seja, **no tema escuro e no claro padrão as duas opções são, em pixel, quase a mesma barra**; ampliar ou aproximar só reescala o que já é igual (quadro estreito: o traço do item cresce em área, mas de 0,11% não passa de ~0,3%).
+   - **A diferença só aparece mudando o preset** (`topbar-glass` ou `topbar-textured`: borda com cor própria, grão mais forte, fundo translúcido), proibido pelo veredito. Parei e relato. **Decisão do revisor:** (a) autorizar mudar o preset da Texturizada ou do Vidro para a diferença aparecer; (b) exceção declarada do par na spec; (c) outra posição dos grupos de rolagem. Nenhuma tomei.
+   - O `HEAD` passava com 2,17% por um acidente de uma linha da miniatura (rodada 1), não por uma diferença real entre as opções.
+   - **Estado entregue:** o par `topbar-glass × topbar-textured` segue em **0,11% / 0,25%** (matriz `C:\tmp\m195-r5.txt`); `presets-do-painel.spec.ts -g "Barras"`: 2 failed (só essa dupla), 2 passed.
+
+2. **Elemento focável na cópia ampliada.** Resolvido por remoção: sem `[data-sample-edge-zoom]` não há foco nem `aria-hidden-focus`. Antes da remoção a versão "nua" estava `inert` e o teste novo reprovava se sobrasse controle focável fora de `inert`; o teste saiu com a faixa.
+
+3. **Verificação dos consumidores.** Não rodei a bateria das oito specs: com o `BarSample.tsx` idêntico ao `HEAD`, o que ela leria é o `HEAD`. A falha deste ciclo é a do item 1.
+
+**Arquivos alterados nesta correção** (líquido, contra o estado da correção 2)
+
+| Arquivo | Natureza | O que mudou |
+|---|---|---|
+| `src/features/DesignEngine/Main/components/BarSample.tsx` | revertido ao `HEAD` | sem `EdgeZoom` |
+| `src/features/DesignEngine/Main/components/__tests__/BarSample.test.tsx` | revertido ao `HEAD` | sem os casos da faixa |
+| `browser-tests/presets-do-painel.spec.ts` | alterado | sem o `.first()` da linha 312 (volta ao `HEAD`) |
+| `dist/*`, `sarak-ui/*`, `sarak-dev/*` | gerado | `npm run build` |
+
+**Verificações executadas**
+- `npx vitest run …/BarSample.test.tsx` (versão "nua", antes de remover) → 8 passed.
+- `npm run build` verde (3 vezes); `grep data-sample-edge-zoom dist/*.js` → vazio no build final.
+- `npx playwright test … presets-do-painel.spec.ts -g "Barras"` → 2 passed, 2 failed (a dupla acima). A bateria completa da spec, com a versão "nua" (antes da remoção), teve 4 failed em 27: Barras (os 2 acima), Forma escuro (`border-cyber × border-glow = 1,85%`) e "Ver todas" (timeout; a execução durou 5 h por suspensão da máquina). Forma e "Ver todas" não rodei de novo sem a faixa; Forma não depende da barra de topo, e o `HEAD` dava 27 passed na rodada 1.
+- `npm run verify -- --tier=quick` → verde.
+
+**Critérios de aceite**
+- [ ] `topbar-glass × topbar-textured` ≥ 2% — **não atendido**, motivo: item 1 (só mudando preset).
+- [x] Sem regressão em `cartoes-do-painel` por esta plan (`BarSample.tsx` igual ao `HEAD`).
+- [ ] Prévia ao dono — a faixa foi descartada; as capturas da rodada 3 (`c4x4-glass.png`, `c4x4-textured.png`, em `C:\tmp\sarak-previa-195\`) mostram que as duas miniaturas são quase iguais.
+
+**Decisões e suposições**
+- Removi a faixa em vez de deixá-la: ela não distingue as opções e custa um cromo a mais por tile.
+
+**Achados fora do escopo (não corrigidos)**
+- `presets-do-painel` Forma escuro: `border-cyber × border-glow = 1,85%` numa execução; não reexecutado, pode ser do worktree com outras tarefas.
+
+**Pendências / riscos**
+- Decisão do revisor sobre o par Vidro × Texturizada (a, b ou c acima). Prévia ao dono. Firefox não testado.
+
 # 10. Veredito
 
 ## Veredito — 2026-11-28 — 🔴 Reprovado
@@ -461,3 +509,34 @@ M specs/00-indice.md
 **Pendências de processo**
 - A prévia da fase 1 vai ao dono depois do achado 1, com a nova miniatura (Vidro e Texturizada, antes e depois, nos dois modos). A faixa atual não vai: ela sai pelo achado 1.
 - O polegar sem área de cor no padrão de celular (`scrollWidth: 4` com `scrollPadding: 2`, do resumo) fica para a fase 2 da plan.
+
+## Veredito — 2026-11-29 — 🔴 Reprovado
+
+**O que foi verificado e como**
+- Diff da correção 3: `BarSample.tsx` e o teste dele de volta ao `HEAD` (sem diff), e o `.first()` de `presets-do-painel.spec.ts:312` retirado. Os achados 2 (foco na cópia) e 1, na parte da trava da `plan-193`, deixam de existir com a faixa.
+- A parada pedida pelo veredito anterior aconteceu: sem mexer no preset, a dupla fica em 0,11% e 0,22%.
+- A causa relatada confere com os presets em `src/core/Design/presets/components/layout.ts`:
+  - `topbar-glass` declara `topbarBlur: 30` com `topbarBackgroundStyle: 'solid'`. A descrição é "desfoque forte por trás… o conteúdo passa por baixo", mas o desfoque sobre fundo opaco não aparece;
+  - `topbar-textured` declara `topbarNoiseOpacity: 0.1` e borda `dashed` sem cor própria. A descrição é "grão discreto e uma linha tracejada na base", mas, pela medida do executor, o grão muda o fundo em 1 nível e o traço tem a cor do fundo.
+  - O `HEAD` passava a 2,17% por uma linha de pixel da miniatura. É defeito pré-existente das duas opções, que esta plan expôs.
+- **Decisão do dono (2026-11-29): opção (a).** As duas opções passam a cumprir a própria descrição. Exceção declarada e mudança de posição dos grupos continuam proibidas.
+
+**Achados**
+1. `src/core/Design/presets/components/layout.ts` (`topbar-glass`, `topbar-textured`): as duas opções não entregam o que a descrição promete e, por isso, não se distinguem entre si (spec 06 §6.4). `presets-do-painel.spec.ts`, Barras, reprova nos dois modos.
+   - **Correção:** o escopo da §3.1 cresce para esses dois presets e o teste deles. Pode mudar os tokens declarados por eles; a descrição só muda se ela deixar de dizer a verdade.
+     - **Vidro:** um fundo translúcido, para o desfoque aparecer sobre o conteúdo que passa por baixo.
+     - **Texturizada:** grão visível e linha tracejada com cor própria, distinta do fundo da barra, nos dois modos.
+   - Use tokens que já existem (`topbarBackgroundStyle`, `topbarNoiseOpacity`, `topbarBorderColor` e os demais do schema). Token novo, mudança no schema ou nos temas: pare e relate.
+   - O `topbar-glass` entra em duas Personalidades (`personalities.ts`). Elas mudam junto, de propósito. A prévia mostra as duas.
+   - Contraste: o texto da barra segue legível sobre o fundo translúcido. `contraste-do-cromo-nas-barras.spec.ts` e `personalidade-das-barras.spec.ts` ficam verdes.
+   - **Prova:**
+     - `presets-do-painel.spec.ts` **inteira** verde, com o número da dupla `topbar-glass × topbar-textured` nos dois modos e o da dupla de Forma `border-cyber × border-glow`. Essa dupla apareceu a 1,85% numa execução da correção 3 e saiu a 2,25% na síntese da 193: diga se é oscilação (três execuções) ou regressão;
+     - a bateria de consumidores do veredito anterior, verde, inclusive `cartoes-do-painel.spec.ts`;
+     - um teste unitário que reprove se o Vidro voltar a fundo sólido ou se a Texturizada voltar a borda sem cor própria.
+   - **Prévia** em `C:\tmp\sarak-previa-195\`, antes e depois, nos dois modos:
+     - a barra de topo real (não só a miniatura) com Vidro e com Texturizada, sobre conteúdo que passe por baixo;
+     - as miniaturas das duas opções;
+     - o cromo das duas Personalidades que usam o Vidro.
+
+**Pendências de processo**
+- A prévia desta correção vai ao dono junto com a da fase 1, que segue pendente. A fase 2 só começa com as duas aprovadas.
