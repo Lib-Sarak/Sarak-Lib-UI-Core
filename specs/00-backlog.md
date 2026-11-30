@@ -66,6 +66,7 @@ via normal.
 | 2 | `browser-tests/presets-do-painel.spec.ts` (Forma, escuro): a dupla `border-cyber × border-glow` dá 1,85% de diferença, abaixo do piso de 2%, já no `HEAD` limpo (2 execuções em cópia) e sem oscilar (4 no worktree). | plan-195 | 2026-11-29 | médio |
 | 3 | `src/features/DesignEngine/` (64 usos, 10 em `Main/MasterControlPanel.tsx`): classes `text-[var(--sarak-type-scale-…)]` sem o prefixo `length:` saem do Tailwind como `color:`; o tamanho de fonte pedido não se aplica. | plan-194 | 2026-11-29 | médio |
 | 4 | `browser-tests/presets-do-painel.spec.ts` (contraste do item ativo): a medida lê só `background-color` do item. Quando a pílula é camada (`background-image`, como no item ativo sobre a barra de vidro), ela não entra na conta, e o gate não vê uma regressão de contraste da pílula. | plan-195 | 2026-11-30 | médio |
+| 5 | `scripts/measure-consumer-boot.mjs` (`boot:measure`, dentro do `gates:full` do `npm version`): o boot do consumidor mede 470,7 KB gzip numa cópia do `HEAD` (f3c452f3), acima do teto absoluto de 481.794 B (470,5 KB) da plan-182, e 471,9 KB com a fase 1 da plan-195. O gate não roda no commit; reprova no fechamento da rc. Subir o teto é decisão do dono (cabeçalho do script); a alternativa é medir o que entrou no boot desde 2b71596e e tirar. | plan-195 | 2026-11-30 | alto |
 
 ---
 

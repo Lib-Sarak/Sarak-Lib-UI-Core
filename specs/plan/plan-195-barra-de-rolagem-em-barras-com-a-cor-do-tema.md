@@ -3,7 +3,7 @@ tipo: "plan"
 titulo: "Barra de rolagem na decisão Barras, com o trilho e a cor do tema"
 objetivo: "Levar a barra de rolagem para a decisão Barras, fazer o trilho seguir o tema nos dois modos e oferecer a cor do polegar em três tons (neutra, da marca, discreta), com a neutra como padrão"
 dominio: "Painel / Design Engine"
-status: "🟡 Em execução"
+status: "🔵 Aguarda decisão do dono"
 prioridade: "Média"
 tags: ["plan", "painel", "rolagem", "tokens", "presets"]
 relacionados: ["[[06-painel-de-customizacao-e-preview]]", "[[09-temas-e-presets]]", "[[00-regras-e-invariantes]]"]
@@ -545,6 +545,45 @@ M specs/00-indice.md
 
 **Pendências:** passos 9 a 11 (declarar nos temas, prova e prévia da fase 2) só depois do ok.
 
+## Resumo da execução (fase 2, passos 9 a 11) — 2026-11-30
+
+**Resultado:** Concluído com pendência (parado na prévia do passo 11 para o dono avaliar; `status` segue `🟡 Em execução`). Dois vermelhos de gate são anteriores a esta plan (abaixo).
+
+**Estado do worktree ao iniciar:** o da fase 1 (ainda não commitado) mais o código da plan-194 já commitado (8d61f2d2); nada da plan-194 foi tocado.
+
+**Itens**
+1. **Temas (passo 9).** Em cada um dos 25 arquivos de `src/core/Design/presets/themes/` (design e contraparte): `scrollThumbTone`, `scrollWidth`, `scrollRadius`, `scrollPadding` (por tamanho) e as três opacidades (`scrollTrackOpacity`, `scrollThumbOpacity`, `scrollThumbHoverOpacity`, iguais nos dois blocos). Valores aprovados com os ajustes do dono, em `C:\tmp\sarak-previa-195\fase2\tabela-final.md`; gravados por `C:\tmp\195-f2-aplica.mjs`.
+   - **Ajuste 1:** no desktop a largura não ficou menor que a de hoje; `sarak-sovereign`, `nebula-space`, `minimalist-airy`, `editorial-ink` e `aurora-veil` ficam com 6 px e folga de 1 px (4 px de cor).
+   - **Ajuste 3:** polegar × fundo ≥ 2:1 em repouso e ≥ 3:1 no hover, nos dois modos; a busca subiu só a opacidade de repouso até o piso e, depois, só a de hover. Usei margem de 0,05 sobre o piso (2,05 e 3,05) para o arredondamento nunca esconder uma reprovação.
+2. **Schema (ajuste 2).** `src/core/Design/schema/scrollbars.ts`: `scrollPadding` padrão `{ mob: 0, tab: 2, desk: 2 }` → `{ mob: 0, tab: 1, desk: 2 }`. Gerados regenerados (`token-types`, `themes:catalog`, `card-presets`, `catalog`).
+3. **Testes.** `src/core/Design/presets/themes/__tests__/themeScrollbars.test.ts` (novo): tom aprovado por tema, área de cor ≥ 2 px em todo tamanho, hover não abaixo do repouso, 6 px de largura no desktop dos cinco temas, padrão do schema com área de cor ≥ 2 px. `browser-tests/rolagem-dos-temas.spec.ts` + `fixtures/rolagem-dos-temas-entry.tsx` (novos): os 25 temas × 2 modos × 3 tamanhos; cor do polegar = a do tom declarado, área de cor, contraste de repouso e de hover e largura de desktop.
+   - Mutação feita: `aurora-veil` com tom Neutra e folga 2 → a spec reprova (aurora-veil sem a cor da marca, contraste 1,79:1); revertida.
+   - Snapshots de `PreviewCanvas.test.tsx` e `AtmosphereCatalog.test.tsx` atualizados com `-u` só nesses dois arquivos (o diff é a folga padrão 2 px → 1 px, o atributo do tom do polegar e o CSS da rolagem da prévia, tudo desta plan).
+
+**Verificações executadas**
+- `npx vitest run src/core/Design src/core/Provider src/features/DesignEngine src/core/i18n src/components/Layout` → 364 passed, 1 failed (o snapshot do `PreviewCanvas`, que reprovava antes do `-u`; depois dele, os dois arquivos de snapshot passam: 5 testes).
+- `npm run build` → exit 0.
+- `npm run verify -- --tier=themes` → tudo `[OK]` (catálogo de temas, cartões, completude, fechamento de boot, vitest de temas, diversidade, `audit:baseline`, `plan-index`, guia, dev-kit, Anel 0) **salvo `boot:measure`**: boot 471,9 KB gzip contra o teto absoluto de 470,5 KB. **Pré-existente:** numa cópia do `HEAD` limpa o boot já mede 470,7 KB e reprova igual; o trabalho ainda não commitado da plan-195 soma cerca de 1,2 KB (a fase 2 não pesa: com o `sarak-sovereign.ts` do `HEAD` a medida é a mesma, 471,9 KB). Não mexi no teto.
+- Playwright (60 passed, 2 failed): `rolagem-dos-temas.spec.ts`, `rolagem-em-barras.spec.ts` e `cartoes-do-painel.spec.ts` (24) verdes; os dois vermelhos são os do backlog, anteriores a esta plan: `presets-do-painel` Forma escuro `border-cyber × border-glow` (#2) e `previa-mostra-a-opcao` Forma `shadowDirection` 2/5 (#1).
+
+**Critérios de aceite**
+- [x] A cor computada do polegar de cada tema bate com o tom aprovado, nos dois modos e nos três tamanhos (`rolagem-dos-temas.spec.ts`).
+- [x] Travas de tema verdes: completude, catálogo, contrato do painel, cartões; peso por tema dentro do teto (maior tema `organic-clay` 5,8 KB de 15 KB).
+- [ ] `boot:measure` — vermelho já no `HEAD` (470,7 > 470,5 KB); a plan soma ~1,2 KB. Decisão do dono/revisor.
+- [ ] Prévia da fase 2 aprovada — aguarda.
+
+**Decisões e suposições**
+- **Desvio da tabela aprovada:** `neumorphic-mobile` passa de Neutra a **Discreta**. Com a Neutra o hover não chega a 3:1 nem com a opacidade em 1 (2,79:1 e 2,62:1), e o ajuste do dono só autoriza subir a opacidade; é a mesma troca que a tabela já fez em `organic-clay`. Pílula e demais valores iguais.
+- A folga do tablet do padrão do schema foi para 1 (ajuste 2); todo tema passa a declarar a folga que a tabela aprovou.
+
+**Achados fora do escopo**
+- `boot:measure` vermelho no `HEAD` (470,7 KB contra 470,5 KB), anterior a esta plan.
+- Os dois vermelhos de navegador do backlog (#1 e #2).
+
+**Prévia (passo 11)** em `C:\tmp\sarak-previa-195\fase2\`: `antes\<tema>-{escuro,claro}.png` e `depois\<tema>-{escuro,claro}.png` (os 25 temas, nos dois modos, mesmo nome de arquivo; “antes” aplica os valores que cada tema tinha, tirados de `C:\tmp\195-f2-dump.json`); `comparativo-amostra-{escuro,claro}.png` (seis temas, antes | depois); `tabela-final.md`; a proposta aprovada em `proposta.md`. Scripts: `C:\tmp\195-f2-ad.spec.ts` e `195-f2-ad-entry.tsx`.
+
+**Pendências / riscos:** ok do dono à prévia; decisão sobre o `boot:measure`; Firefox não testado.
+
 # 10. Veredito
 
 ## Veredito — 2026-11-28 — 🔴 Reprovado
@@ -876,3 +915,28 @@ O `topbar-glass` declara desfoque (`topbarBlur: 30`) sobre fundo opaco, e o desf
    - polegar × fundo ≥ 2:1 em repouso e ≥ 3:1 no hover, nos dois modos;
    - onde o hover (repouso + 0,3) não chegar a 3:1, sobe só a opacidade do hover;
    - a medida do hover entra na prova do passo 10 e na tabela final.
+
+## Veredito — 2026-11-30 — 🔵 Fase 2 conferida, aguarda a prévia do dono
+
+**O que foi verificado e como**
+- Diff dos 25 arquivos de `src/core/Design/presets/themes/`: toda linha adicionada ou removida é de um dos sete tokens de rolagem (`scrollThumbTone`, `scrollWidth`, `scrollRadius`, `scrollPadding` e as três opacidades) ou da chave de tamanho deles. Nenhum outro token de tema mudou (§3.2).
+- Ajuste 1 do dono: `sarak-sovereign`, `nebula-space`, `minimalist-airy`, `editorial-ink` e `aurora-veil` declaram 6 px de largura e 1 px de folga no desktop.
+- Ajuste 2: `src/core/Design/schema/scrollbars.ts` traz o padrão de `scrollPadding` `{ mob: 0, tab: 1, desk: 2 }`.
+- **Mutação, em cópia fora do repositório** (`themeScrollbars.test.ts`):
+  - `aurora-veil` com 4 px no desktop: o caso dos seis pixels reprova;
+  - padrão do schema em tablet de volta a 2: o caso do padrão do schema reprova;
+  - sem mutação: 32 de 32 verdes.
+  - A mutação de contraste em navegador é a do executor (`aurora-veil` Neutra com folga 2 reprova `rolagem-dos-temas.spec.ts`), e não foi repetida.
+- `npx tsc --noEmit` com 0 erros, `check-audit-baseline` igual ao baseline e `check-trail-citation` OK. A simulação do Anel 0 sobre as linhas adicionadas e os arquivos novos da árvore deu 0 casamento.
+- O desvio de `neumorphic-mobile` (Neutra → Discreta) está declarado e segue a mesma troca que a tabela já fez em `organic-clay`: o ajuste 3 só autoriza subir a opacidade, e com a Neutra o hover não chega a 3:1. A decisão é do dono, junto com a prévia.
+
+**Achados**
+- Nenhum bloqueante na fase 2.
+
+**Fora do escopo, registrado**
+- `boot:measure` acima do teto absoluto de 481.794 B (470,5 KB), da `plan-182`. A medida é do executor e não foi repetida: 470,7 KB numa cópia do `HEAD` e 471,9 KB com o trabalho da 195, cerca de 1,2 KB a mais. O gate não roda no commit, só no `gates:full` do `npm version`, e vai bloquear o fechamento da rc. Foi para o backlog (#5) com a decisão do dono.
+- Na raiz do repositório há um arquivo não rastreado chamado `1`, de 29/11, com distâncias entre pares de presets (`escuro|fontPairs|…`). Ele não está no escopo de nenhuma plan e não entra em commit. A origem não foi achada, mas a data e o conteúdo são da época das correções do `presets-do-painel`.
+- Firefox não foi medido (`scrollbar-color`). O Chromium do Playwright é o único navegador instalado. Fica como limite declarado.
+
+**Pendências de processo**
+- A prévia da fase 2 (`C:\tmp\sarak-previa-195\fase2\`) vai ao dono, com o desvio de `neumorphic-mobile`. Com o ok dele, a plan vai a 🟢 e sai com os comandos de commit.

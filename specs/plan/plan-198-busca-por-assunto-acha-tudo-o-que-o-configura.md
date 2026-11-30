@@ -188,4 +188,123 @@ A frase "o dicionário de conceitos é a única manutenção manual da busca" (s
 
 # 9. Resumo da execução
 
+**Status:** execução concluída; aguardando revisão.
+**Worktree:** já estava sujo no início e a plan-195 atua em paralelo. O snapshot inicial completo de git status --short não foi retido; portanto, mudanças concorrentes não são atribuídas a esta execução. Não alterei, reverti nem formatei caminhos reservados pela plan-195. A medição em memória incluiu somente as referências permitidas pela §4.
+**Escopo:** alterações funcionais ficaram nos caminhos da plan-198 §3.1; o único arquivo Markdown alterado é esta própria plan, conforme o registro solicitado. Não rodei build e não li nem alterei C:\tmp\sarak-build.lock; não fiz commit. O git diff --stat foi limitado aos caminhos da plan-198, pois o worktree também contém a plan-195.
+**Implementação:** catálogo declarativo de assuntos nos seis idiomas, assunto composto bars (lateral + topo + 11 tokens chrome-composition), pluralização, busca por nomes localizados, grupos de preset traduzidos antes dos controles, caminhos traduzidos para perguntas e limpeza da consulta ao abrir uma decisão. Os conceitos que misturavam navegação, texto, camada, rolagem e sombra foram separados sem alterar rótulos, descrições, schemas, presets ou temas.
+**Validação:** a primeira execução completa expôs regressões em correspondência genérica; foram corrigidas antes da rodada final. Rodada final: npx vitest run src/features/DesignEngine --maxWorkers=4 --reporter=dot — 181 arquivos, 1.197 testes aprovados. Após a extração para manter token-search.ts abaixo do limite de linhas, os testes focados de busca passaram: 4 arquivos, 104 testes. npm run verify -- --tier=quick terminou verde. A medição pós-execução passou para todos os 162 pares assunto/idioma: os 898 termos declarados não têm token faltante ou externo e todos os grupos estão completos. Os 886 termos distintos da lista legada (982 consultas, com repetições) estão no catálogo atual.
+**Legenda da tabela:** T conta consultas com ajuste faltante; Gq conta consultas com grupo faltante; U registra ajuste faltante/extra na união dos resultados; G registra grupos encontrados/alvo. No pós, T0 e Gq0 indicam que todos os termos daquela linha passaram.
+
+| Assunto | PT | ES | EN | FR | DE | IT |
+|---|---|---|---|---|---|---|
+| scrollbar | T0/7,Gq7/7,U0/+9,G0/2 → T0/7,Gq0/7,U0/+0,G2/2 | T2/5,Gq5/5,U7/+9,G0/2 → T0/5,Gq0/5,U0/+0,G2/2 | T0/7,Gq7/7,U0/+10,G0/2 → T0/5,Gq0/5,U0/+0,G2/2 | T2/5,Gq5/5,U7/+12,G0/2 → T0/5,Gq0/5,U0/+0,G2/2 | T2/5,Gq5/5,U8/+9,G0/2 → T0/5,Gq0/5,U0/+0,G2/2 | T2/5,Gq5/5,U7/+9,G0/2 → T0/5,Gq0/5,U0/+0,G2/2 |
+| sidebar | T3/6,Gq6/6,U38/+95,G0/2 → T0/6,Gq0/6,U0/+0,G2/2 | T2/4,Gq4/4,U38/+90,G0/2 → T0/4,Gq0/4,U0/+0,G2/2 | T4/6,Gq6/6,U38/+91,G0/2 → T0/4,Gq0/4,U0/+0,G2/2 | T3/4,Gq4/4,U38/+90,G0/2 → T0/4,Gq0/4,U0/+0,G2/2 | T3/4,Gq4/4,U38/+90,G0/2 → T0/4,Gq0/4,U0/+0,G2/2 | T1/4,Gq4/4,U36/+90,G0/2 → T0/4,Gq0/4,U0/+0,G2/2 |
+| topbar | T3/8,Gq8/8,U33/+94,G0/2 → T0/8,Gq0/8,U0/+0,G2/2 | T2/6,Gq6/6,U33/+94,G0/2 → T0/6,Gq0/6,U0/+0,G2/2 | T4/8,Gq8/8,U33/+95,G0/2 → T0/6,Gq0/6,U0/+0,G2/2 | T3/6,Gq6/6,U33/+94,G0/2 → T0/6,Gq0/6,U0/+0,G2/2 | T3/6,Gq6/6,U33/+94,G0/2 → T0/6,Gq0/6,U0/+0,G2/2 | T2/6,Gq6/6,U33/+94,G0/2 → T0/6,Gq0/6,U0/+0,G2/2 |
+| bars | T5/7,Gq7/7,U65/+66,G0/3 → T0/8,Gq0/8,U0/+0,G3/3 | T5/7,Gq7/7,U65/+66,G0/3 → T0/8,Gq0/8,U0/+0,G3/3 | T6/8,Gq8/8,U65/+66,G0/3 → T0/5,Gq0/5,U0/+0,G3/3 | T6/7,Gq7/7,U65/+66,G0/3 → T0/8,Gq0/8,U0/+0,G3/3 | T7/8,Gq8/8,U65/+66,G0/3 → T0/9,Gq0/9,U0/+0,G3/3 | T4/7,Gq7/7,U65/+66,G0/3 → T0/8,Gq0/8,U0/+0,G3/3 |
+| cards | T0/6,Gq6/6,U0/+17,G0/2 → T0/4,Gq0/4,U0/+0,G2/2 | T2/4,Gq4/4,U73/+17,G0/2 → T0/4,Gq0/4,U0/+0,G2/2 | T0/4,Gq4/4,U0/+17,G0/2 → T0/2,Gq0/2,U0/+0,G2/2 | T2/4,Gq4/4,U73/+18,G0/2 → T0/4,Gq0/4,U0/+0,G2/2 | T2/4,Gq4/4,U73/+17,G0/2 → T0/4,Gq0/4,U0/+0,G2/2 | T2/4,Gq4/4,U73/+17,G0/2 → T0/4,Gq0/4,U0/+0,G2/2 |
+| fonts | T2/6,Gq6/6,U39/+58,G0/3 → T0/6,Gq0/6,U0/+0,G3/3 | T4/6,Gq6/6,U39/+58,G0/3 → T0/6,Gq0/6,U0/+0,G3/3 | T4/8,Gq8/8,U39/+58,G0/3 → T0/4,Gq0/4,U0/+0,G3/3 | T4/6,Gq6/6,U39/+58,G0/3 → T0/6,Gq0/6,U0/+0,G3/3 | T5/7,Gq7/7,U39/+58,G0/3 → T0/7,Gq0/7,U0/+0,G3/3 | T4/6,Gq6/6,U39/+59,G0/3 → T0/6,Gq0/6,U0/+0,G3/3 |
+| borders | T3/8,Gq3/8,U38/+46,G0/1 → T0/8,Gq0/8,U0/+0,G1/1 | T4/8,Gq5/8,U38/+46,G0/1 → T0/8,Gq0/8,U0/+0,G1/1 | T5/10,Gq6/10,U38/+46,G0/1 → T0/6,Gq0/6,U0/+0,G1/1 | T6/8,Gq6/8,U38/+46,G0/1 → T0/8,Gq0/8,U0/+0,G1/1 | T6/8,Gq6/8,U38/+83,G0/1 → T0/8,Gq0/8,U0/+0,G1/1 | T3/8,Gq5/8,U38/+46,G0/1 → T0/8,Gq0/8,U0/+0,G1/1 |
+| shadows | T0/5,Gq5/5,U0/+23,G1/2 → T0/5,Gq0/5,U0/+0,G2/2 | T0/5,Gq5/5,U0/+23,G1/2 → T0/5,Gq0/5,U0/+0,G2/2 | T0/5,Gq5/5,U0/+23,G1/2 → T0/3,Gq0/3,U0/+0,G2/2 | T2/5,Gq5/5,U23/+23,G0/2 → T0/5,Gq0/5,U0/+0,G2/2 | T1/4,Gq4/4,U23/+23,G0/2 → T0/4,Gq0/4,U0/+0,G2/2 | T2/5,Gq5/5,U23/+23,G0/2 → T0/5,Gq0/5,U0/+0,G2/2 |
+| corners | T1/8,Gq2/8,U30/+19,G0/1 → T0/8,Gq0/8,U0/+0,G1/1 | T3/8,Gq5/8,U30/+19,G0/1 → T0/8,Gq0/8,U0/+0,G1/1 | T2/8,Gq2/8,U30/+19,G0/1 → T0/4,Gq0/4,U0/+0,G1/1 | T5/8,Gq5/8,U30/+19,G0/1 → T0/8,Gq0/8,U0/+0,G1/1 | T4/8,Gq4/8,U30/+19,G0/1 → T0/8,Gq0/8,U0/+0,G1/1 | T5/8,Gq5/8,U30/+19,G0/1 → T0/8,Gq0/8,U0/+0,G1/1 |
+| colors | T0/6,Gq6/6,U0/+69,G0/3 → T0/6,Gq0/6,U0/+0,G3/3 | T1/6,Gq6/6,U94/+54,G0/3 → T0/5,Gq0/5,U0/+0,G3/3 | T0/8,Gq8/8,U0/+55,G0/3 → T0/4,Gq0/4,U0/+0,G3/3 | T2/6,Gq6/6,U94/+55,G0/3 → T0/6,Gq0/6,U0/+0,G3/3 | T2/6,Gq6/6,U95/+54,G0/3 → T0/6,Gq0/6,U0/+0,G3/3 | T2/6,Gq6/6,U94/+55,G0/3 → T0/6,Gq0/6,U0/+0,G3/3 |
+| background | T1/6,Gq6/6,U19/+104,G0/3 → T0/6,Gq0/6,U0/+0,G3/3 | T2/6,Gq6/6,U21/+104,G0/3 → T0/6,Gq0/6,U0/+0,G3/3 | T2/7,Gq7/7,U19/+104,G0/3 → T0/4,Gq0/4,U0/+0,G3/3 | T5/8,Gq8/8,U21/+104,G0/3 → T0/8,Gq0/8,U0/+0,G3/3 | T3/6,Gq6/6,U21/+104,G0/3 → T0/6,Gq0/6,U0/+0,G3/3 | T3/6,Gq6/6,U21/+104,G0/3 → T0/6,Gq0/6,U0/+0,G3/3 |
+| atmosphere | T4/4,Gq4/4,U71/+4,G0/8 → T0/4,Gq0/4,U0/+0,G8/8 | T4/4,Gq4/4,U71/+4,G0/8 → T0/4,Gq0/4,U0/+0,G8/8 | T5/5,Gq5/5,U70/+4,G0/8 → T0/3,Gq0/3,U0/+0,G8/8 | T4/4,Gq4/4,U70/+4,G0/8 → T0/4,Gq0/4,U0/+0,G8/8 | T4/4,Gq4/4,U70/+4,G0/8 → T0/4,Gq0/4,U0/+0,G8/8 | T4/4,Gq4/4,U71/+4,G0/8 → T0/4,Gq0/4,U0/+0,G8/8 |
+| buttons | T0/5,Gq5/5,U0/+26,G0/2 → T0/5,Gq0/5,U0/+0,G2/2 | T2/5,Gq5/5,U18/+26,G0/2 → T0/5,Gq0/5,U0/+0,G2/2 | T0/6,Gq6/6,U0/+26,G0/2 → T0/3,Gq0/3,U0/+0,G2/2 | T2/5,Gq5/5,U18/+26,G0/2 → T0/5,Gq0/5,U0/+0,G2/2 | T2/5,Gq5/5,U17/+26,G0/2 → T0/5,Gq0/5,U0/+0,G2/2 | T2/5,Gq5/5,U19/+26,G0/2 → T0/5,Gq0/5,U0/+0,G2/2 |
+| fields | T4/8,Gq8/8,U14/+26,G0/1 → T0/8,Gq0/8,U0/+0,G1/1 | T2/6,Gq6/6,U13/+22,G0/1 → T0/6,Gq0/6,U0/+0,G1/1 | T4/8,Gq8/8,U13/+22,G0/1 → T0/4,Gq0/4,U0/+0,G1/1 | T4/6,Gq6/6,U14/+22,G0/1 → T0/6,Gq0/6,U0/+0,G1/1 | T4/6,Gq6/6,U14/+22,G0/1 → T0/6,Gq0/6,U0/+0,G1/1 | T2/6,Gq6/6,U13/+22,G0/1 → T0/6,Gq0/6,U0/+0,G1/1 |
+| tables | T0/5,Gq5/5,U0/+31,G0/1 → T0/5,Gq0/5,U0/+0,G1/1 | T0/5,Gq5/5,U0/+31,G0/1 → T0/5,Gq0/5,U0/+0,G1/1 | T1/7,Gq7/7,U5/+31,G0/1 → T0/4,Gq0/4,U0/+0,G1/1 | T2/5,Gq5/5,U7/+31,G0/1 → T0/5,Gq0/5,U0/+0,G1/1 | T2/5,Gq5/5,U7/+31,G0/1 → T0/5,Gq0/5,U0/+0,G1/1 | T1/5,Gq5/5,U7/+31,G0/1 → T0/5,Gq0/5,U0/+0,G1/1 |
+| modals | T2/9,Gq3/9,U12/+20,G0/1 → T0/8,Gq0/8,U0/+0,G1/1 | T3/9,Gq4/9,U12/+20,G0/1 → T0/8,Gq0/8,U0/+0,G1/1 | T2/9,Gq4/9,U10/+20,G0/1 → T0/5,Gq0/5,U0/+0,G1/1 | T3/9,Gq6/9,U12/+20,G0/1 → T0/9,Gq0/9,U0/+0,G1/1 | T1/9,Gq4/9,U10/+20,G0/1 → T0/9,Gq0/9,U0/+0,G1/1 | T2/9,Gq5/9,U12/+21,G0/1 → T0/9,Gq0/9,U0/+0,G1/1 |
+| icons | T0/4,Gq4/4,U0/+39,G0/1 → T0/4,Gq0/4,U0/+0,G1/1 | T1/4,Gq4/4,U16/+39,G0/1 → T0/4,Gq0/4,U0/+0,G1/1 | T0/4,Gq4/4,U0/+39,G0/1 → T0/2,Gq0/2,U0/+0,G1/1 | T0/4,Gq4/4,U0/+39,G0/1 → T0/4,Gq0/4,U0/+0,G1/1 | T2/4,Gq4/4,U17/+39,G0/1 → T0/4,Gq0/4,U0/+0,G1/1 | T1/4,Gq4/4,U17/+39,G0/1 → T0/4,Gq0/4,U0/+0,G1/1 |
+| movement | T2/7,Gq2/7,U21/+6,G0/2 → T0/7,Gq0/7,U0/+0,G2/2 | T2/7,Gq7/7,U21/+6,G0/2 → T0/7,Gq0/7,U0/+0,G2/2 | T3/7,Gq7/7,U21/+6,G0/2 → T0/5,Gq0/5,U0/+0,G2/2 | T4/7,Gq7/7,U21/+6,G0/2 → T0/6,Gq0/6,U0/+0,G2/2 | T3/7,Gq7/7,U21/+6,G0/2 → T0/7,Gq0/7,U0/+0,G2/2 | T1/7,Gq7/7,U19/+6,G0/2 → T0/7,Gq0/7,U0/+0,G2/2 |
+| density | T5/5,Gq5/5,U14/+36,G0/2 → T0/5,Gq0/5,U0/+0,G2/2 | T5/5,Gq5/5,U17/+32,G0/2 → T0/5,Gq0/5,U0/+0,G2/2 | T5/5,Gq5/5,U14/+31,G0/2 → T0/3,Gq0/3,U0/+0,G2/2 | T5/5,Gq5/5,U17/+31,G0/2 → T0/5,Gq0/5,U0/+0,G2/2 | T5/5,Gq5/5,U19/+31,G0/2 → T0/5,Gq0/5,U0/+0,G2/2 | T5/5,Gq5/5,U17/+31,G0/2 → T0/5,Gq0/5,U0/+0,G2/2 |
+| glass | T1/5,Gq2/5,U6/+34,G0/2 → T0/5,Gq0/5,U0/+0,G2/2 | T3/5,Gq3/5,U13/+34,G0/2 → T0/5,Gq0/5,U0/+0,G2/2 | T2/6,Gq2/6,U13/+35,G0/2 → T0/4,Gq0/4,U0/+0,G2/2 | T3/5,Gq3/5,U13/+34,G0/2 → T0/5,Gq0/5,U0/+0,G2/2 | T2/5,Gq3/5,U13/+34,G0/2 → T0/5,Gq0/5,U0/+0,G2/2 | T3/5,Gq3/5,U13/+34,G0/2 → T0/5,Gq0/5,U0/+0,G2/2 |
+| texture | T2/7,Gq5/7,U6/+84,G0/3 → T0/7,Gq0/7,U0/+0,G3/3 | T2/7,Gq5/7,U6/+84,G0/3 → T0/7,Gq0/7,U0/+0,G3/3 | T2/9,Gq7/9,U6/+84,G0/3 → T0/6,Gq0/6,U0/+0,G3/3 | T2/7,Gq5/7,U6/+84,G0/3 → T0/5,Gq0/5,U0/+0,G3/3 | T2/7,Gq7/7,U6/+84,G0/3 → T0/7,Gq0/7,U0/+0,G3/3 | T4/7,Gq7/7,U11/+84,G0/3 → T0/7,Gq0/7,U0/+0,G3/3 |
+| personality | T0/4,Gq4/4,U0/+1,G0/1 → T0/4,Gq0/4,U0/+0,G1/1 | T0/4,Gq4/4,U0/+1,G0/1 → T0/4,Gq0/4,U0/+0,G1/1 | T0/4,Gq4/4,U0/+0,G0/1 → T0/2,Gq0/2,U0/+0,G1/1 | T0/4,Gq4/4,U0/+0,G0/1 → T0/4,Gq0/4,U0/+0,G1/1 | T0/4,Gq4/4,U0/+0,G0/1 → T0/4,Gq0/4,U0/+0,G1/1 | T0/3,Gq3/3,U0/+0,G0/1 → T0/3,Gq0/3,U0/+0,G1/1 |
+| charts | T2/6,Gq6/6,U33/+4,G0/1 → T0/6,Gq0/6,U0/+0,G1/1 | T3/8,Gq8/8,U33/+5,G0/1 → T0/8,Gq0/8,U0/+0,G1/1 | T4/8,Gq8/8,U33/+4,G0/1 → T0/4,Gq0/4,U0/+0,G1/1 | T4/6,Gq6/6,U33/+4,G0/1 → T0/6,Gq0/6,U0/+0,G1/1 | T4/6,Gq6/6,U33/+4,G0/1 → T0/6,Gq0/6,U0/+0,G1/1 | T2/6,Gq6/6,U33/+4,G0/1 → T0/6,Gq0/6,U0/+0,G1/1 |
+| controls | T5/6,Gq6/6,U7/+11,G0/1 → T0/6,Gq0/6,U0/+0,G1/1 | T5/6,Gq6/6,U7/+33,G0/1 → T0/6,Gq0/6,U0/+0,G1/1 | T4/6,Gq6/6,U7/+32,G0/1 → T0/4,Gq0/4,U0/+0,G1/1 | T5/6,Gq6/6,U7/+3,G0/1 → T0/6,Gq0/6,U0/+0,G1/1 | T2/3,Gq3/3,U7/+2,G0/1 → T0/3,Gq0/3,U0/+0,G1/1 | T3/4,Gq4/4,U7/+1,G0/1 → T0/4,Gq0/4,U0/+0,G1/1 |
+| states | T6/6,Gq6/6,U18/+21,G0/2 → T0/5,Gq0/5,U0/+0,G2/2 | T6/6,Gq6/6,U18/+21,G0/2 → T0/5,Gq0/5,U0/+0,G2/2 | T7/7,Gq7/7,U18/+11,G0/2 → T0/5,Gq0/5,U0/+0,G2/2 | T6/6,Gq6/6,U18/+11,G0/2 → T0/6,Gq0/6,U0/+0,G2/2 | T6/6,Gq6/6,U18/+11,G0/2 → T0/6,Gq0/6,U0/+0,G2/2 | T6/6,Gq6/6,U18/+11,G0/2 → T0/5,Gq0/5,U0/+0,G2/2 |
+| notifications | T8/8,Gq8/8,U7/+14,G0/1 → T0/8,Gq0/8,U0/+0,G1/1 | T8/8,Gq8/8,U7/+14,G0/1 → T0/8,Gq0/8,U0/+0,G1/1 | T12/12,Gq12/12,U7/+14,G0/1 → T0/9,Gq0/9,U0/+0,G1/1 | T8/8,Gq8/8,U7/+14,G0/1 → T0/6,Gq0/6,U0/+0,G1/1 | T8/8,Gq8/8,U7/+14,G0/1 → T0/8,Gq0/8,U0/+0,G1/1 | T8/8,Gq8/8,U7/+14,G0/1 → T0/8,Gq0/8,U0/+0,G1/1 |
+| layout | T3/5,Gq5/5,U9/+174,G0/2 → T0/4,Gq0/4,U0/+0,G2/2 | T5/6,Gq6/6,U10/+173,G0/2 → T0/6,Gq0/6,U0/+0,G2/2 | T3/5,Gq5/5,U9/+173,G0/2 → T0/3,Gq0/3,U0/+0,G2/2 | T4/5,Gq5/5,U10/+219,G0/2 → T0/5,Gq0/5,U0/+0,G2/2 | T3/5,Gq5/5,U10/+173,G0/2 → T0/5,Gq0/5,U0/+0,G2/2 | T3/5,Gq5/5,U10/+173,G0/2 → T0/4,Gq0/4,U0/+0,G2/2 |
+
 # 10. Veredito
+
+## Veredito — 2026-11-30 — 🔴 Reprovado
+
+**O que foi verificado e como**
+- Diff da busca:
+  - `utils/searchSubjects.ts` e `config/search-subjects.json` (novos);
+  - plural em `token-index.ts` (`wordVariants`, `wordsMatch`);
+  - os grupos de conceito separados;
+  - os grupos de opções pelo título traduzido;
+  - o índice com nome traduzido de todo ajuste (B7);
+  - `openFromColumn` limpando a consulta sempre (B5) e o caminho com o título da pergunta (B6).
+- Escopo: os demais arquivos modificados em `src/features/DesignEngine/` (`design-decisions.json`, `decisions.ts`, `barScope.ts`, `decisions.test.ts`, `decisionTokenTexts.test.ts` e os de `Canvas/`) são da `plan-195`, que leva a rolagem para Barras. Nenhum rótulo, schema, preset ou tema foi mudado por esta plan.
+- **Busca real em outro idioma** (script fora do repositório): `en` "scrollbars", "sidebar", "shadows", "borders", "fonts" e "top bar", `de` "Schatten", `es` "barras laterales", `fr` "polices" e `it` "bordi".
+  - Em todas, o assunto foi reconhecido e os grupos de opções vieram completos.
+  - "sidebar" não traz `topbar*`, e "top bar" não traz `sidebar*`.
+- **As frases de ouro e de validação pelo caminho do painel.** Os dois testes chamam `searchTokens` direto, mas a tela agora passa antes por `resolveSearchSubject` (`useThemeCustomizationData`). O revisor rodou as frases pelos dois caminhos, com os ajustes do painel em `pt`, no `HEAD` (cópia `git archive`) e no worktree:
+
+  | Painel | Ouro, erro no top 3 | Validação, erro no top 3 | Consultas com lista vazia |
+  |---|---|---|---|
+  | `HEAD` | 39 de 164 | 7 de 48 | 0 |
+  | worktree | 45 de 164 | 12 de 48 | 7 |
+
+  85 das 164 frases de ouro e 36 das 48 de validação já passam pelo caminho do assunto. Nenhum teste cobre esse caminho.
+- **Mutação, em cópia fora do repositório** (`searchSubjects.test.ts` e `ThemeColumn.integration.test.tsx`; sem mutação, 21 de 21 verdes):
+
+  | Mutação | Resultado |
+  |---|---|
+  | tirar o grupo `barTone` do assunto barra lateral | **passa** |
+  | pôr `topbarBlur` no assunto barra lateral | **passa** |
+  | tirar `identityFontFamily` do assunto fontes | **passa** |
+  | desligar o plural | reprova o caso do plural |
+  | voltar `openFromColumn` ao do `HEAD` | reprova os três casos novos do clique |
+
+- `npx tsc --noEmit` com 0 erros, `check-audit-baseline` igual ao baseline e `check-trail-citation` OK. A simulação do Anel 0 sobre as linhas adicionadas e os arquivos novos deu 0 casamento, com a chave `tokenRules` incluída.
+
+**Achados**
+1. `src/features/DesignEngine/utils/searchSubjects.ts` (`resolveSearchSubject`, `searchSubjectTokens`) e `config/search-subjects.json`: uma frase com uma palavra de assunto é sequestrada por ele, mesmo quando o pedido é outro. Hoje sete consultas que achavam o ajuste certo ficam **vazias**:
+   - "largura do modal", "largura do popup", "largura do menu" e "mudar a largura do menu": "largura" é termo do assunto `layout`, e o resto ("modal", "menu") não está entre os membros dele;
+   - "barra de progresso" e "mostrar notificações na barra": "barra" vira o assunto barras;
+   - "tirar sombra": "tirar" não casa com nenhum membro de sombras.
+
+   Há também perdas sem lista vazia:
+   - "esconder a barra lateral" traz só `navbarLayout` (`isNavHidden` não é membro);
+   - "aviso", "toast" e "notificação" abrem com `tooltip*`, porque o assunto de notificações inclui a dica.
+
+   Critério violado: §6 ("as frases de ouro e de validação continuam verdes"). O "continuam verdes" do resumo vale só para a função que a tela deixou de chamar sozinha.
+   - **Correção:**
+     - um assunto é o **objeto** a configurar. Palavra de atributo ou de ação ("largura", "barra" sozinha diante de outro objeto, "dica" dentro de notificações) não é termo de assunto, ou perde para o objeto que vem com ela;
+     - quando o assunto filtrado pelo resto da consulta não acha nada, vale a busca por sentido inteira (spec 06 §2.2), e não uma lista vazia;
+     - com dois assuntos na frase, a escolha é de dados e testada, e não "o mais longo e depois o primeiro".
+   - **Prova:**
+     - os testes de ouro e de validação passam a chamar a mesma função que o painel chama (extraia-a do hook, se preciso);
+     - zero consulta vazia nos dois arquivos;
+     - erro no top 3 menor ou igual ao do `HEAD` (39 e 7);
+     - a tabela das frases que mudaram de resultado, antes e depois, no resumo.
+2. Mesmo arquivo (`searchSubjectTokens`): sem resto na consulta, os membros saem na ordem do catálogo, e não na da busca.
+   - "sombra" abre com `topbarShadow`, quando `token-search.golden.test.ts` exige `shadowIntensity` primeiro.
+   - "fundo" abre com `modalOverlayColor`, "cor" com `sidebarColor`, "fonte" com `bodySize` e "botão" com `cardActionBtnPrimaryBg`.
+
+   O ajuste geral do sistema fica atrás dos de componente, ao contrário da ordem da spec 06 §2.2.
+   - **Correção:** os membros de um assunto seguem a ordem da busca por sentido (o geral antes do específico, a importância e o resto de `compareRanked`).
+   - **Prova:** os quatro casos de "começa por" de `token-search.golden.test.ts` ("cor do botão", "fundo", "sombra" e "espessura da borda") pelo caminho do painel.
+3. `src/features/DesignEngine/utils/__tests__/searchSubjects.test.ts`: a trava do passo 9 não tem dente em três das quatro mutações acima.
+   - A completude compara um termo com outro termo do mesmo assunto, e os dois saem das mesmas regras.
+   - A exclusividade testa só `topbarHeight` e `sidebarWidth`.
+   - Os grupos são conferidos só na união de todos os assuntos.
+   - A família `Font` do passo 9 não é conferida.
+   - **Correção:** a trava compara cada assunto com um gabarito que não sai das regras dele:
+     - grupos esperados por assunto;
+     - nenhum `topbar*` em barra lateral e nenhum `sidebar*` em barra de topo;
+     - todo `*Font*` em fontes;
+     - nenhum `*Radius` em contornos (achado 4).
+   - **Prova:** as três mutações da tabela acima reprovam.
+4. `config/search-subjects.json` (assunto `borders`): "contornos" traz oito ajustes de raio (`borderRadius`, `cardBorderRadius`, `cardActionBtnBorderRadius`, `modalBorderRadius`, `tableBorderRadius`, `btnBorderRadius`, `inputBorderRadius` e `scrollRadius`), e todos também estão em cantos. Na medição da §2, raio é "outro assunto" na busca por borda. A causa é a regra "`Border` no id" do passo 9, escrita pelo revisor de forma ambígua: `borderRadius` tem "Border" no id e é canto.
+   - **Correção:** raio sai de contornos e fica só em cantos. A regra da família passa a ser "`Border` no id, exceto `Radius`", e nenhum `*Radius` fica em contornos.
+5. Resumo (§9), faltam três itens:
+   - as frases de ouro que só passavam pela mistura de conceitos (§5, passo 5), com o motivo;
+   - a prova de que os testes do B5 e do B6 reprovavam antes da mudança (a mutação do revisor confirma o B5, mas o B6 fica sem prova);
+   - o `git diff --stat` limitado aos caminhos desta plan.
+
+**Pendências de processo**
+- Nenhuma.
