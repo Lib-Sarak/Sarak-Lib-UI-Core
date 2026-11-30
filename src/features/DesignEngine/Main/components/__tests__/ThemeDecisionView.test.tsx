@@ -41,7 +41,7 @@ describe('ThemeDecisionView', () => {
         expect(screen.getByRole('button', { name: /Ajuste fino/ })).toHaveAttribute('aria-expanded', 'false');
     });
 
-    it('a decisão Barras responde às cinco perguntas da barra, cada uma com a amostra real', () => {
+    it('a decisão Barras responde às perguntas da barra, cada uma com a amostra real (a da rolagem não leva a da barra)', () => {
         renderView('bars');
 
         ['Onde fica a barra', 'Como é a barra', 'O que aparece na barra', 'Marca', 'Comportamento da barra'].forEach((name) => {
@@ -49,7 +49,8 @@ describe('ThemeDecisionView', () => {
             expect(region.querySelector('[data-testid="bar-sample"]')).not.toBeNull();
             expect(region.querySelector('[data-token-row]')).not.toBeNull();
         });
-        expect(document.querySelectorAll('[data-decision-question]')).toHaveLength(5);
+        expect(document.querySelectorAll('[data-decision-question]')).toHaveLength(6);
+        expect(screen.getByRole('region', { name: 'Barra de rolagem' }).querySelector('[data-testid="bar-sample"]')).toBeNull();
     });
 
     it('a pergunta "O que aparece" põe os controles em linguagem do usuário', () => {

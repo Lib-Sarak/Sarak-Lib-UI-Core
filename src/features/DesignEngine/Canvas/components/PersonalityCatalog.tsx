@@ -1,6 +1,8 @@
-import React, { useMemo, useRef } from 'react';
+import React, { useContext, useMemo, useRef } from 'react';
 import { PERSONALITIES, type Personality } from '../../../../core/Design/presets/components/personalities';
+import { UIContext } from '../../../../core/Provider/context';
 import type { SarakDesignState } from '../../../../core/Provider/types';
+import { useLibraryText } from '../../../../core/i18n/useLibraryText';
 import { usePresetText } from '../../hooks/usePresetText';
 import { PERSONALITY_GRID } from '../panelResponsive.presets';
 import { BAR_WIDGETS_OFF, barToneColors, useFontsOf } from './PresetGroupCatalog';
@@ -8,14 +10,32 @@ import { OptionTile } from './OptionTile';
 import { SampleScope } from './SampleScope';
 import type { PeekHandler } from './peek';
 import { useValueWhileVisible } from '../hooks/useValueWhileVisible';
+import { personalOverrideOf } from '../../utils/tokenNotes';
 
 interface PersonalityCatalogProps {
     /** O rascunho como a prévia o mostra: cada amostra é a Personalidade aplicada por cima dele, com a paleta dele. */
     draft?: Partial<SarakDesignState>;
+    /** O rascunho bruto do tema, usado para saber se ele oferece a preferência de navegação. */
+    preferenceDraft?: Partial<SarakDesignState>;
     currentMode: 'light' | 'dark';
+    selectedPersonality?: Personality;
     onSelect: (personality: Personality) => void;
     onPeek?: PeekHandler;
 }
+
+const PERSONAL_NOTE_CLASS = 'flex flex-col items-start gap-1.5 text-[var(--theme-muted)]';
+const PERSONAL_ACTION_CLASS = 'shrink-0 rounded-md border border-[var(--theme-border)] px-2 py-0.5 font-semibold text-[var(--theme-primary)] hover:bg-theme-tint';
+
+const PersonalityPreferenceNote: React.FC<{ navigationStyle: 'topbar' | 'sidebar'; onClear: () => void }> = ({ navigationStyle, onClear }) => {
+    const text = useLibraryText();
+    const value = text(navigationStyle === 'topbar' ? 'tokenNoteValueTopbar' : 'tokenNoteValueSidebar');
+    return (
+        <div role="status" data-testid="personality-preference-note" className={PERSONAL_NOTE_CLASS}>
+            <span>{text('personalityNavigationPreferenceNote', { value })}</span>
+            <button type="button" className={PERSONAL_ACTION_CLASS} onClick={onClear}>{text('personalityNavigationPreferenceClear')}</button>
+        </div>
+    );
+};
 
 /**
  * O quadrado de uma Personalidade: a barra (lateral ou de topo) e dois blocos de conteúdo, só com as variáveis do escopo. Sem
@@ -60,9 +80,26 @@ const PersonalityTile: React.FC<PersonalityCatalogProps & { personality: Persona
 /** As Personalidades: um quadrado pequeno por opção, com o nome; a espiada mostra a estrutura inteira na prévia. */
 export const PersonalityCatalog: React.FC<PersonalityCatalogProps> = (props) => {
     const text = usePresetText();
+    const sarak = useContext(UIContext);
+    const selectedStyle = props.selectedPersonality?.design.navigationStyle === 'topbar' ? 'topbar' : 'sidebar';
+    const override = props.selectedPersonality && sarak
+        ? personalOverrideOf(
+            'navigationStyle',
+            sarak.storedPreferences ?? sarak.preferences,
+            (props.preferenceDraft ?? props.draft ?? {}) as Parameters<typeof personalOverrideOf>[2],
+        )
+        : undefined;
+    const hasDifferentNavigationPreference = override?.value !== undefined && override.value !== selectedStyle;
+
     return (
         <div data-preset-group="personalities" className="flex flex-col gap-3">
             <p className="text-[length:var(--sarak-type-scale-caption,12px)] text-[var(--theme-muted)]">{text.ui('personalityHint')}</p>
+            {hasDifferentNavigationPreference && sarak && (
+                <PersonalityPreferenceNote
+                    navigationStyle={override.value === 'topbar' ? 'topbar' : 'sidebar'}
+                    onClear={() => sarak.updatePreferences({ navigationStyle: undefined })}
+                />
+            )}
             <div className={`grid ${PERSONALITY_GRID} gap-3`}>
                 {PERSONALITIES.map((personality) => <PersonalityTile key={personality.id} {...props} personality={personality} />)}
             </div>

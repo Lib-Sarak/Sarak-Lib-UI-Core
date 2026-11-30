@@ -24,6 +24,7 @@ import { useLeavePanelGuard, type SarakCustomizationPanelProps } from './hooks/u
 import { dirtyDecisionSet, getDecision, type DecisionId } from '../utils/decisions';
 import { peekWithTones } from '../utils/peekWithTones';
 import { findThemeEntry } from '../../../core/Provider/utils/designChoices';
+import { useLastSelectedPersonality } from './hooks/useLastSelectedPersonality';
 
 /** O que cada clique do inspetor da prévia abre na coluna. */
 const INSPECTED_DECISION: Record<string, DecisionId> = {
@@ -59,10 +60,12 @@ export const ThemeCustomizationTab: React.FC<ThemeCustomizationTabProps> = ({ on
         setDraftThemeId, draftThemeId,
         canUndoLastApply, undoLastApply
     } = useDesignDraft(sarak);
+    const personalityReference = useLastSelectedPersonality(draft, undoLastApply);
     const { peekTokens, peekScreen, onPeek, isPeeking, keepPeekScreen } = usePeekPreview(selectPreviewApp);
     const pendingBranding = usePendingBranding({ branding, updateBranding, dirtyLabel: text('brandDirtyLabel') });
     const themeActions = useThemeCustomizationActions({
         sarak, draft, handleApplyToSystem, handleThemePreview, discardDraft, setDraftThemeId,
+        clearPersonalityReference: personalityReference.clearLastSelectedPersonality,
         showToast, setCurrentThemeName, setIsSaveModalOpen, setIsSaving,
     });
     // Escolher a opção que se espia mantém a tela a que a espiada levou: sair dela não devolve a prévia à tela de antes.
@@ -161,7 +164,9 @@ export const ThemeCustomizationTab: React.FC<ThemeCustomizationTabProps> = ({ on
                     options={{
                         sarak, globalComponent, catalogMap, draft, updateDraft, previewDevice,
                         onApplyPreset, onApplyFullTheme: themeActions.handleApplyFullTheme, onPeek, sampleDraft: previewDraft,
-                        currentMode: previewMode, draftMode, draftThemeId,
+                        currentMode: previewMode, draftMode, draftThemeId, personalityReferenceTheme: themeActions.sourceThemeOverride,
+                        selectedPersonality: personalityReference.lastSelectedPersonality,
+                        setSelectedPersonality: personalityReference.setLastSelectedPersonality,
                     }}
                     decisionContext={decisionContext}
                     tokenIndex={tokenIndex}
@@ -192,7 +197,7 @@ export const ThemeCustomizationTab: React.FC<ThemeCustomizationTabProps> = ({ on
                     onCreateTheme={themeActions.handleCreateTheme}
                     onDeleteTheme={themeActions.handleDeleteTheme}
                     canUndoLastApply={canUndoLastApply}
-                    onUndoLastApply={undoLastApply}
+                    onUndoLastApply={personalityReference.handleUndoLastApply}
                 />
             </div>
             <div className={'relative flex ' + PANEL_STACKED_PREVIEW_MIN_HEIGHT + ' min-w-0 flex-col overflow-hidden bg-[var(--theme-bg)] ' + PANEL_SPLIT_PREVIEW}>

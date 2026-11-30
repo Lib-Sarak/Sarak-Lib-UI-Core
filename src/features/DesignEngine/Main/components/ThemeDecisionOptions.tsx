@@ -11,8 +11,9 @@ import { findThemeEntry } from '../../../../core/Provider/utils/designChoices';
 import { useLibraryText } from '../../../../core/i18n/useLibraryText';
 import type { LibraryTextKey } from '../../../../core/i18n/catalog';
 import type { PeekHandler } from '../../Canvas/components/peek';
-import type { SarakDesignState, SarakUIContextType } from '../../../../core/Provider/types';
+import type { SarakDesignState, SarakThemeEntry, SarakUIContextType } from '../../../../core/Provider/types';
 import type { ComponentSchema } from '../../../../core/Design/types';
+import type { Personality } from '../../../../core/Design/presets/components/personalities';
 import type { ColumnTokenProps } from './DecisionTokenList';
 import type { OptionGroup } from '../../utils/decisions';
 
@@ -31,6 +32,10 @@ export interface DecisionOptionsContext extends ColumnTokenProps {
     omitTokenIds?: ReadonlySet<string>;
     /** O tema escolhido na galeria e ainda não aplicado: a Personalidade não conta o que ele trouxe como ajuste manual. */
     draftThemeId?: string;
+    /** A referência que iniciou um tema novo, enquanto `draftThemeId` permanece vazio. */
+    personalityReferenceTheme?: SarakThemeEntry;
+    selectedPersonality?: Personality;
+    setSelectedPersonality: (personality: Personality | undefined) => void;
 }
 
 const GROUP_TITLE: Partial<Record<OptionGroup, LibraryTextKey>> = {
@@ -49,8 +54,8 @@ const PRESET_GROUP: Partial<Record<OptionGroup, PresetGroup>> = {
 const presetGroupOf = (group: OptionGroup): PresetGroup | undefined => PRESET_GROUP[group] ?? (getPresetGroup(group) ? group : undefined);
 
 const PersonalityBody: React.FC<{ context: DecisionOptionsContext }> = ({ context }) => {
-    const select = usePersonalitySelection({ draft: context.draft, sarak: context.sarak, draftThemeId: context.draftThemeId, onApplyPreset: context.onApplyPreset });
-    return <PersonalityCatalog draft={context.sampleDraft ?? context.draft} currentMode={context.currentMode} onSelect={(personality) => { void select(personality); }} onPeek={context.onPeek} />;
+    const { selectedPersonality, selectPersonality } = usePersonalitySelection({ draft: context.draft, sarak: context.sarak, draftThemeId: context.draftThemeId, personalityReferenceTheme: context.personalityReferenceTheme, onApplyPreset: context.onApplyPreset, selectedPersonality: context.selectedPersonality, setSelectedPersonality: context.setSelectedPersonality });
+    return <PersonalityCatalog draft={context.sampleDraft ?? context.draft} preferenceDraft={context.draft} selectedPersonality={selectedPersonality} currentMode={context.currentMode} onSelect={(personality) => { void selectPersonality(personality); }} onPeek={context.onPeek} />;
 };
 
 const GroupBody: React.FC<{ group: OptionGroup; context: DecisionOptionsContext }> = ({ group, context }) => {
@@ -133,9 +138,18 @@ export const ThemeDecisionOptions: React.FC<{ groups: readonly OptionGroup[]; co
                 const titleKey = GROUP_TITLE[group];
                 const title = titleKey ? text(titleKey) : (getPresetGroup(group) || group === 'personalities' ? presetText.group(group) : undefined);
                 if (!title) return <section key={group} data-option-group={group} className="flex flex-col gap-3"><GroupBody group={group} context={context} /></section>;
+                const groupContext = group === 'themes'
+                    ? {
+                        ...context,
+                        onApplyPreset: (presetDesign: Partial<SarakDesignState>, isPartial?: boolean) => {
+                            context.setSelectedPersonality(undefined);
+                            context.onApplyPreset(presetDesign, isPartial);
+                        },
+                    }
+                    : context;
                 return (
                     <CollapsibleSection key={group} title={title} toggleId={group} sectionProps={{ 'data-option-group': group }} open={openAll || opened.has(group)} onToggle={() => toggle(group)}>
-                        <GroupBody group={group} context={context} />
+                        <GroupBody group={group} context={groupContext} />
                     </CollapsibleSection>
                 );
             })}

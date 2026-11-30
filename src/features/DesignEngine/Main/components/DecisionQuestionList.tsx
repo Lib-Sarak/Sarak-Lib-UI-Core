@@ -22,7 +22,7 @@ export const DecisionQuestionList: React.FC<DecisionQuestionListProps> = ({ ques
         <>
             {questions.map((question) => (
                 <CollapsibleSection key={question.id} title={text(question.textKey)} toggleId={`question-${question.id}`} sectionProps={{ 'data-decision-question': question.id }}>
-                    <BarSample draft={tokenProps.draft} mode={mode} />
+                    {!question.noBarSample && <BarSample draft={tokenProps.draft} mode={mode} />}
                     {question.control === 'navigationSwitch' && <NavigationSwitchControl draft={tokenProps.draft} updateDraft={tokenProps.updateDraft} />}
                     <DecisionTokenList tokens={question.tokens} {...tokenProps} />
                 </CollapsibleSection>

@@ -16,6 +16,18 @@ export const CATALOG_TOKEN_NOTES = {
         pt: 'Apagar minha preferência', en: 'Clear my preference', es: 'Borrar mi preferencia',
         fr: 'Effacer ma préférence', de: 'Meine Einstellung löschen', it: 'Cancella la mia preferenza',
     },
+    personalityNavigationPreferenceNote: {
+        pt: 'Sua preferência pessoal ({value}) está por cima desta personalidade. Apague-a para usar a barra da personalidade.',
+        en: 'Your personal preference ({value}) overrides this personality. Clear it to use the personality’s navigation bar.',
+        es: 'Su preferencia personal ({value}) está por encima de esta personalidad. Bórrela para usar la barra de la personalidad.',
+        fr: 'Votre préférence personnelle ({value}) prime sur cette personnalité. Effacez-la pour utiliser sa barre de navigation.',
+        de: 'Ihre persönliche Einstellung ({value}) hat Vorrang vor dieser Persönlichkeit. Löschen Sie sie, um deren Navigationsleiste zu verwenden.',
+        it: 'La tua preferenza personale ({value}) prevale su questa personalità. Cancellala per usare la sua barra di navigazione.',
+    },
+    personalityNavigationPreferenceClear: {
+        pt: 'Apagar preferência de navegação', en: 'Clear navigation preference', es: 'Borrar preferencia de navegación',
+        fr: 'Effacer la préférence de navigation', de: 'Navigationseinstellung löschen', it: 'Cancella la preferenza di navigazione',
+    },
     tokenNoteOnlyTopbar: {
         pt: 'Só vale com navegação no topo. O tema usa a navegação lateral.',
         en: 'Only applies with top navigation. The theme uses side navigation.',

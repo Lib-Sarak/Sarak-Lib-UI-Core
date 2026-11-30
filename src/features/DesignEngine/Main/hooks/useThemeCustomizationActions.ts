@@ -8,6 +8,7 @@ import type { SarakDesignState, SarakThemeEntry } from '../../../../core/Provide
 import type { useDesignDraft } from '../../hooks/useDesignDraft';
 import type { useThemeEngineState } from './useThemeEngineState';
 import { useThemePersistenceHandlers } from './useThemePersistenceHandlers';
+import { useDraftStructureRewriteActions } from './useDraftStructureRewriteActions';
 import { getThemeCounterpartForMode } from '../utils/exportTheme';
 
 type ThemeEngineState = ReturnType<typeof useThemeEngineState>;
@@ -20,6 +21,7 @@ interface UseThemeCustomizationActionsProps {
     handleApplyToSystem: DraftState['handleApplyToSystem'];
     handleThemePreview: DraftState['handleThemePreview'];
     discardDraft: DraftState['discardDraft'];
+    clearPersonalityReference: () => void;
     setDraftThemeId: DraftState['setDraftThemeId'];
     showToast: DraftState['showToast'];
     setCurrentThemeName: ThemeEngineState['setCurrentThemeName'];
@@ -80,7 +82,7 @@ const useSourceThemeState = (
         [sarak.themeCatalog],
     );
 
-    return { sourceTheme, isImporterTheme, isReadOnlyTheme, existingThemeIds, setSourceThemeId, setSourceThemeOverride };
+    return { sourceTheme, sourceThemeOverride, isImporterTheme, isReadOnlyTheme, existingThemeIds, setSourceThemeId, setSourceThemeOverride };
 };
 
 const useSaveDialogActions = (
@@ -211,13 +213,14 @@ const useThemeDraftActions = (props: UseThemeCustomizationActionsProps, sourceSt
 };
 
 export const useThemeCustomizationActions = (props: UseThemeCustomizationActionsProps) => {
-    const { sarak, draft, handleThemePreview, setDraftThemeId, setCurrentThemeName, setIsSaveModalOpen, showToast } = props;
+    const { sarak, draft, setDraftThemeId, setCurrentThemeName, setIsSaveModalOpen, showToast } = props;
+    const draftActionProps = { ...props, ...useDraftStructureRewriteActions(props) };
     const sourceState = useSourceThemeState(sarak, setCurrentThemeName);
     const modal = useSaveDialogActions(sourceState.isImporterTheme, setIsSaveModalOpen);
     const persistence = useThemePersistenceActions(props, sourceState);
-    const draftActions = useThemeDraftActions(props, sourceState);
+    const draftActions = useThemeDraftActions(draftActionProps, sourceState);
     const handleCreateTheme = useThemeCreationAction({
-        draft, handleThemePreview, setDraftThemeId,
+        draft, handleThemePreview: draftActionProps.handleThemePreview, setDraftThemeId,
         setSourceThemeId: sourceState.setSourceThemeId,
         setSourceThemeOverride: sourceState.setSourceThemeOverride,
         setCurrentThemeName, setIsSaveModalOpen,
@@ -227,7 +230,7 @@ export const useThemeCustomizationActions = (props: UseThemeCustomizationActions
     });
     const handleDeleteTheme = useThemeDeletionAction({
         sarak, sourceTheme: sourceState.sourceTheme, isImporterTheme: sourceState.isImporterTheme,
-        discardDraft: props.discardDraft, setDraftThemeId,
+        discardDraft: draftActionProps.discardDraft, setDraftThemeId,
         setSourceThemeId: sourceState.setSourceThemeId,
         setSourceThemeOverride: sourceState.setSourceThemeOverride,
         setCurrentThemeName, showToast,

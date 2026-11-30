@@ -62,3 +62,30 @@ for (const name of TOPBAR_PERSONALITIES) {
         }
     });
 }
+
+test('avisa quando a preferência pessoal mantém a barra lateral e passa à barra da Personalidade ao apagá-la', async () => {
+    const page = await browser.newPage({ viewport: VIEWPORT });
+    const preferenceUrl = new URL(harnessUrl);
+    preferenceUrl.searchParams.set('seed-navigation-preference', 'sidebar');
+    const navigationY = async (): Promise<number> => (await page.getByRole('link', { name: 'Início' }).first().boundingBox())?.y ?? Number.POSITIVE_INFINITY;
+    const note = page.getByTestId('personality-preference-note');
+
+    try {
+        await page.goto(preferenceUrl.toString());
+        await openPersonalities(page);
+        await page.locator('[data-preset-group="personalities"]').getByRole('button', { name: /Vidro/ }).click();
+        await expect.poll(navigationY).toBeGreaterThanOrEqual(TOPBAR_MAX_Y);
+
+        const observedBeforeClear = { navigationY: await navigationY(), noteVisible: await note.isVisible() };
+        expect(observedBeforeClear).toEqual({ navigationY: expect.any(Number), noteVisible: true });
+        fs.mkdirSync('C:/tmp/sarak-previa-194', { recursive: true });
+        await page.screenshot({ path: 'C:/tmp/sarak-previa-194/antes-de-apagar.png', fullPage: true });
+
+        await page.getByRole('button', { name: 'Apagar preferência de navegação' }).click();
+        await expect(note).toBeHidden();
+        await expect.poll(navigationY).toBeLessThan(TOPBAR_MAX_Y);
+        await page.screenshot({ path: 'C:/tmp/sarak-previa-194/depois-de-apagar.png', fullPage: true });
+    } finally {
+        await page.close();
+    }
+});

@@ -1,16 +1,25 @@
 import { PERSONALITIES, type Personality } from '../../../../core/Design/presets/components/personalities';
 import { resolveThemeForMode } from '../../../../core/Design/presets/themes/color-engine';
 import { composeThemeDesign } from '../../../../core/Design/presets/themes/compose';
-import type { SarakThemePreset } from '../../../../core/Design/presets/themes';
+import type { SarakThemeEntry } from '../../../../core/Provider/types';
 import type { SarakTokenValue } from '../../../../core/Design/types';
 
 type DesignRecord = Readonly<Record<string, unknown>>;
 
 const sameValue = (a: unknown, b: unknown): boolean => a === b || JSON.stringify(a) === JSON.stringify(b);
 
-/** A Personalidade que o rascunho mostra inteira (todos os tokens dela com o valor dela), se houver. */
-export const findAppliedPersonality = (draft: DesignRecord): Personality | undefined =>
-    PERSONALITIES.find((personality) => Object.entries(personality.design).every(([id, value]) => sameValue(draft[id], value)));
+const hasCompletePersonalityDraft = (draft: DesignRecord, personality: Personality): boolean =>
+    Object.keys(personality.design).every((tokenId) => draft[tokenId] !== undefined);
+
+/** Usa uma escolha conhecida sem limite de ajustes; sem ela, só reconhece uma correspondência exata. */
+export const findAppliedPersonality = (draft: DesignRecord, lastSelected?: Personality): Personality | undefined => {
+    const exactMatch = PERSONALITIES.find((personality) =>
+        Object.entries(personality.design).every(([tokenId, value]) => sameValue(draft[tokenId], value)),
+    );
+    if (exactMatch) return exactMatch;
+    if (lastSelected && hasCompletePersonalityDraft(draft, lastSelected)) return lastSelected;
+    return undefined;
+};
 
 /**
  * O que o rascunho teria sem nenhum ajuste de estrutura à mão: o design aplicado, o tema escolhido na galeria (ainda
@@ -28,12 +37,12 @@ export const findStructureAdjustments = (draft: DesignRecord, reference: DesignR
 
 /** O design completo do tema escolhido na galeria e ainda não aplicado, no modo do rascunho. */
 export const resolvePendingThemeDesign = (
-    theme: SarakThemePreset | undefined,
+    theme: SarakThemeEntry | undefined,
     mode: 'light' | 'dark',
     draft: DesignRecord,
     hostConfig?: DesignRecord,
 ): DesignRecord | undefined => {
-    if (!theme) return undefined;
+    if (!theme?.design) return undefined;
     const resolved = resolveThemeForMode({ design: theme.design as Record<string, SarakTokenValue>, contraparte: theme.contraparte }, mode);
     return composeThemeDesign(resolved as Record<string, unknown>, draft, hostConfig) as unknown as DesignRecord;
 };
