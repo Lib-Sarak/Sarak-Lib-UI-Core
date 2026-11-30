@@ -368,17 +368,18 @@ export const kineticFlowTheme: SarakThemePreset = {
             },
             "scrollRadius": {
                 "mob": 8,
-                "tab": 10,
-                "desk": 10
+                "tab": 8,
+                "desk": 8
             },
             "scrollTrackOpacity": 0.05,
-            "scrollThumbOpacity": 0.2,
-            "scrollThumbHoverOpacity": 0.5,
+            "scrollThumbOpacity": 0.5,
+            "scrollThumbHoverOpacity": 0.8,
             "scrollPadding": {
                 "mob": 0,
-                "tab": 2,
+                "tab": 1,
                 "desk": 2
             },
+            "scrollThumbTone": "primary",
             "matrixGap": 12,
             "matrixRadius": 12,
             "matrixBlur": 10,
@@ -428,8 +429,8 @@ export const kineticFlowTheme: SarakThemePreset = {
             "shadowProjectionAlpha": 0.12,
             "vignetteOpacity": 0.12,
             "scrollTrackOpacity": 0.05,
-            "scrollThumbOpacity": 0.25,
-            "scrollThumbHoverOpacity": 0.5,
+            "scrollThumbOpacity": 0.5,
+            "scrollThumbHoverOpacity": 0.8,
             "globalBackgroundImageUrl": "",
             "globalBackgroundOpacity": 1
         }

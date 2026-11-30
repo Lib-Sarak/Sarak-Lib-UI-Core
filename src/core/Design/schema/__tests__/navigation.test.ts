@@ -38,11 +38,9 @@ describe('NavigationSchema — tokens de identidade da barra', () => {
                 'compact', 'comfortable', 'spacious',
             ]);
         }
-        for (const id of ['sidebarBackgroundStyle', 'topbarBackgroundStyle']) {
-            expect(tokensById[id].constraints?.options?.map((option) => option.value)).toEqual([
-                'solid', 'gradient', 'texture',
-            ]);
-        }
+        expect(tokensById.sidebarBackgroundStyle.constraints?.options?.map((option) => option.value)).toEqual(['solid', 'gradient', 'texture']);
+        // O vidro é só da barra de topo: a lateral não ganha a opção.
+        expect(tokensById.topbarBackgroundStyle.constraints?.options?.map((option) => option.value)).toEqual(['solid', 'gradient', 'texture', 'glass']);
         for (const id of ['sidebarBorderStyle', 'topbarBorderStyle']) {
             expect(tokensById[id].constraints?.options?.map((option) => option.value)).toContain('none');
         }

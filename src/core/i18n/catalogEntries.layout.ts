@@ -27,6 +27,10 @@ export const CATALOG_LAYOUT = {
         pt: 'Comportamento da barra', en: 'How the bar behaves', es: 'Comportamiento de la barra',
         fr: 'Comportement de la barre', de: 'Verhalten der Leiste', it: 'Comportamento della barra',
     },
+    barQuestionScroll: {
+        pt: 'Barra de rolagem', en: 'Scroll bar', es: 'Barra de desplazamiento',
+        fr: 'Barre de défilement', de: 'Bildlaufleiste', it: 'Barra di scorrimento',
+    },
     barSwitchLabel: {
         pt: 'O usuário pode trocar entre lateral e topo', en: 'The user can switch between side and top', es: 'El usuario puede alternar entre lateral y superior',
         fr: 'L’utilisateur peut basculer entre latérale et en haut', de: 'Der Benutzer kann zwischen seitlich und oben wechseln', it: 'L’utente può passare tra laterale e in alto',

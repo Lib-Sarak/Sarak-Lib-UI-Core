@@ -367,18 +367,19 @@ export const minimalistAiry: SarakThemePreset = {
                 "desk": 6
             },
             "scrollRadius": {
-                "mob": 8,
-                "tab": 10,
-                "desk": 10
+                "mob": 4,
+                "tab": 4,
+                "desk": 4
             },
-            "scrollTrackOpacity": 0.05,
-            "scrollThumbOpacity": 0.25,
-            "scrollThumbHoverOpacity": 0.5,
+            "scrollTrackOpacity": 0.03,
+            "scrollThumbOpacity": 0.3,
+            "scrollThumbHoverOpacity": 0.6,
             "scrollPadding": {
-                "mob": 0,
-                "tab": 2,
-                "desk": 2
+                "mob": 1,
+                "tab": 1,
+                "desk": 1
             },
+            "scrollThumbTone": "text",
             "matrixGap": 12,
             "matrixRadius": 12,
             "matrixBlur": 10,
@@ -427,9 +428,9 @@ export const minimalistAiry: SarakThemePreset = {
             "shadowAmbientAlpha": 0.4,
             "shadowProjectionAlpha": 0.2,
             "vignetteOpacity": 0.3,
-            "scrollTrackOpacity": 0.05,
-            "scrollThumbOpacity": 0.2,
-            "scrollThumbHoverOpacity": 0.5,
+            "scrollTrackOpacity": 0.03,
+            "scrollThumbOpacity": 0.3,
+            "scrollThumbHoverOpacity": 0.6,
             "globalBackgroundImageUrl": "",
             "globalBackgroundOpacity": 1
         }

@@ -8,7 +8,7 @@ import { CORNER_PRESETS, DENSITY_PRESETS } from './shapeGeometry';
 import { BORDER_PRESETS, GLASS_PRESETS, MATERIAL_PRESETS, SHADOW_DIRECTION_PRESETS, SHADOW_PRESETS } from './shapeSurface';
 import { CHART_PRESETS, TABLE_PRESETS } from './dataPresets';
 import { MODAL_PRESETS, NOTICE_PRESETS, SWITCH_PRESETS } from './overlayPresets';
-import { BADGE_PRESETS, EMPTY_STATE_PRESETS, SCROLL_PRESETS } from './feedbackPresets';
+import { BADGE_PRESETS, EMPTY_STATE_PRESETS, SCROLL_PRESETS, SCROLL_TONE_PRESETS } from './feedbackPresets';
 import { ICON_PRESETS, MOTION_PRESETS, PAGE_TRANSITION_PRESETS } from './motionIcons';
 import { FEATURED_FONTS, FONT_PAIR_PRESETS, TYPE_SCALE_PRESETS } from './typographyKits';
 import { FEATURED_TEXTURES } from './textureFamilies';
@@ -18,7 +18,7 @@ export type PresetDecisionId = 'fonts' | 'shape' | 'components' | 'bars' | 'layo
 /** O desenho que a galeria usa para mostrar a opção: sempre o componente real, nunca uma imagem. */
 export type PresetSampleKind =
     | 'bar' | 'width' | 'card' | 'cardTexture' | 'surface' | 'glass' | 'atmosphere' | 'texture' | 'button' | 'input' | 'table' | 'chart'
-    | 'shadowCorner' | 'shadowDirection' | 'borderCorner' | 'gradient' | 'modal' | 'notice' | 'switch' | 'scroll' | 'badge' | 'empty' | 'motion' | 'page' | 'icons' | 'fontPair' | 'typeScale' | 'font';
+    | 'shadowCorner' | 'shadowDirection' | 'borderCorner' | 'gradient' | 'modal' | 'notice' | 'switch' | 'scroll' | 'scrollTone' | 'badge' | 'empty' | 'motion' | 'page' | 'icons' | 'fontPair' | 'typeScale' | 'font';
 
 export interface PresetGroupDef {
     id: string;
@@ -75,7 +75,8 @@ export const PRESET_GROUPS: readonly PresetGroupDef[] = [
     { id: 'modal', decision: 'components', sample: 'modal', presets: MODAL_PRESETS, featured: idsOf(MODAL_PRESETS), areas: ['overlays'], owns: /^modal/ },
     { id: 'notice', decision: 'components', sample: 'notice', presets: NOTICE_PRESETS, featured: idsOf(NOTICE_PRESETS), areas: ['overlays'], owns: /^(tooltip|toast)/ },
     { id: 'switch', decision: 'components', sample: 'switch', presets: SWITCH_PRESETS, featured: except(idsOf(SWITCH_PRESETS), ['switch-pulsing']), areas: ['switches'], owns: /^switch/, optionsOfOneToken: true },
-    { id: 'scroll', decision: 'components', sample: 'scroll', presets: SCROLL_PRESETS, featured: idsOf(SCROLL_PRESETS), areas: ['scrollbars'] },
+    { id: 'scroll', decision: 'bars', sample: 'scroll', presets: SCROLL_PRESETS, featured: idsOf(SCROLL_PRESETS), areas: ['scrollbars'], owns: /^scroll(Width|Radius|TrackOpacity|Thumb(Hover)?Opacity|Padding)$/ },
+    { id: 'scrollTone', decision: 'bars', sample: 'scrollTone', presets: SCROLL_TONE_PRESETS, featured: idsOf(SCROLL_TONE_PRESETS), areas: ['scrollbars'], owns: /^scrollThumbTone$/, optionsOfOneToken: true },
     { id: 'badge', decision: 'components', sample: 'badge', presets: BADGE_PRESETS, featured: idsOf(BADGE_PRESETS), areas: ['status'] },
     { id: 'emptyState', decision: 'components', sample: 'empty', presets: EMPTY_STATE_PRESETS, featured: idsOf(EMPTY_STATE_PRESETS), areas: ['specialized'], owns: /^(emptyState|skeleton)/ },
     { id: 'motion', decision: 'components', sample: 'motion', presets: MOTION_PRESETS, featured: idsOf(MOTION_PRESETS), areas: ['motion'] },

@@ -4,7 +4,7 @@ import { sarakIsSafeLinkHref, shouldHandleSameTabNavigation } from './linkNaviga
 import { SarakIcon } from '../Icon/SarakIcon';
 import { useNavigationAppearance } from '../../../core/Provider/useNavigationAppearance';
 import { HORIZONTAL_MENU_ITEM_CLASSES, MENU_ITEM_TEXT_CLASS, VERTICAL_NAV_GAP, resolveVerticalMenuItemClasses } from './menuItemMetrics';
-
+import { resolveGlassPillStyle } from './menuItemGlassPill';
 export type SarakMenuItemOrientation = 'vertical' | 'horizontal';
 
 /**
@@ -97,7 +97,6 @@ export const SarakMenuItem: React.FC<SarakMenuItemProps> = ({
     const base = isVertical
         ? `relative flex items-center w-full min-w-0 rounded-[var(--sarak-nav-item-radius,12px)] font-normal normal-case tracking-normal transition-colors ${densityClasses}`
         : `relative inline-flex items-center justify-center shrink-0 min-w-0 rounded-[var(--sarak-nav-item-radius,12px)] text-sm font-light normal-case tracking-normal transition-colors ${densityClasses}`;
-
     const collapsedClass = collapsed ? (isVertical ? 'justify-center' : 'w-8 h-8 p-0') : '';
 
     // Cor de ativo/hover do CROMO — cada ramo lê o token do seu PRÓPRIO papel: o fundo
@@ -137,6 +136,7 @@ export const SarakMenuItem: React.FC<SarakMenuItemProps> = ({
             ? 'var(--sarak-border-width, 1px) solid var(--sarak-nav-active-color, #19e3f0)'
             : undefined,
         boxShadow: glass ? ACTIVE_GLASS_SHADOW : undefined,
+        ...resolveGlassPillStyle(active, !isVertical, activeItemStyle, appearance.topbarBackgroundStyle, activeBackground),
         ...props.style,
     };
     const tone = active

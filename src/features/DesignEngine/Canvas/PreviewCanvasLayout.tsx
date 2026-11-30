@@ -21,24 +21,29 @@ export interface PreviewCanvasLayoutProps {
     layoutPreset: PreviewLayoutPreset;
 }
 
-const PREVIEW_SCROLLBAR_CSS = `
+/**
+ * A rolagem da prévia lê as MESMAS variáveis da regra global (`_base.css`): o polegar com a opacidade do tema, o trilho pelo texto
+ * e o tom escolhido. A lista da prévia as refaz a partir das variáveis do escopo (`SCROLL_VARS`, em `ComponentsMock`); fora dela,
+ * valem as `--sarak-scroll-*` do escopo.
+ */
+export const PREVIEW_SCROLLBAR_CSS = `
 .custom-scrollbar::-webkit-scrollbar {
-    width: var(--sarak-scroll-width, 6px);
-    height: var(--sarak-scroll-width, 6px);
+    width: var(--scroll-w, var(--sarak-scroll-width, 6px));
+    height: var(--scroll-w, var(--sarak-scroll-width, 6px));
 }
 .custom-scrollbar::-webkit-scrollbar-track {
-    background: transparent;
+    background: var(--scroll-track, transparent);
+    border-radius: var(--scroll-r, var(--sarak-scroll-radius, 10px));
 }
 .custom-scrollbar::-webkit-scrollbar-thumb {
-    background: var(--sarak-scroll-thumb-color, #ffffff);
-    border-radius: var(--sarak-scroll-radius, 10px);
+    background: color-mix(in srgb, var(--scroll-thumb-picked, var(--sarak-scroll-thumb-color, #ffffff)), transparent calc(100% - (var(--scroll-thumb-op, var(--sarak-scroll-thumb-opacity, 0.2)) * 100%)));
+    border-radius: var(--scroll-r, var(--sarak-scroll-radius, 10px));
     border: var(--sarak-scroll-padding, 2px) solid transparent;
-    background-clip: padding-box;
+    background-clip: content-box;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: var(--theme-primary, #19e3f0);
-    background-clip: padding-box;
-    opacity: var(--sarak-scroll-thumb-hover-opacity, 0.5);
+    background: color-mix(in srgb, var(--scroll-thumb-picked, var(--sarak-scroll-thumb-color, #ffffff)), transparent calc(100% - (var(--scroll-thumb-hover, var(--sarak-scroll-thumb-hover-opacity, 0.5)) * 100%)));
+    background-clip: content-box;
 }`;
 
 const PreviewCanvasContent = (props: PreviewCanvasLayoutProps): React.ReactElement => (

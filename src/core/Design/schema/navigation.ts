@@ -111,6 +111,12 @@ const CHROME_BACKGROUND_STYLE_OPTIONS = [
     { id: 'texture', value: 'texture', label: 'Textura local' },
 ];
 
+/** A barra de topo ganha o fundo de vidro; a lateral não. */
+const TOPBAR_BACKGROUND_STYLE_OPTIONS = [
+    ...CHROME_BACKGROUND_STYLE_OPTIONS,
+    { id: 'glass', value: 'glass', label: 'Vidro' },
+];
+
 const CHROME_BORDER_SIDE_OPTIONS = [
     { id: 'edge', value: 'edge', label: 'Borda externa' },
     { id: 'top', value: 'top', label: 'Superior' },
@@ -688,9 +694,9 @@ export const NavigationSchema: ComponentSchema = {
         createChromeSelectToken(
             'topbarBackgroundStyle',
             'Tratamento do Fundo (Topbar)',
-            'Fundo sólido, gradiente CSS ou textura local sem dependência de rede.',
+            'Fundo sólido, gradiente CSS, textura local sem dependência de rede ou vidro (cor da barra translúcida, que deixa ver o que está por trás).',
             'Tratamento de fundo da Topbar.',
-            CHROME_BACKGROUND_STYLE_OPTIONS,
+            TOPBAR_BACKGROUND_STYLE_OPTIONS,
             'solid',
             ['ChromeTopbarBody', 'ChromeBottomNav'],
             ['topbarColor', 'topbarNoiseOpacity'],

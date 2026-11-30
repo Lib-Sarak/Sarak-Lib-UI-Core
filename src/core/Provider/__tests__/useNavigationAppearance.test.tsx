@@ -84,6 +84,14 @@ describe('useNavigationAppearance', () => {
         });
     });
 
+    it('o fundo de vidro vale só para a barra de topo: na lateral cai no padrão', () => {
+        const { result } = renderHook(() => useNavigationAppearance(), {
+            wrapper: wrapperWithDesign({ topbarBackgroundStyle: 'glass', sidebarBackgroundStyle: 'glass' }),
+        });
+        expect(result.current.topbarBackgroundStyle).toBe('glass');
+        expect(result.current.sidebarBackgroundStyle).toBe('solid');
+    });
+
     it('lê o que a marca mostra e o estilo do avatar, e ignora valor fora do contrato', () => {
         const { result } = renderHook(() => useNavigationAppearance(), {
             wrapper: wrapperWithDesign({ brandDisplay: 'logo', userAvatarStyle: 'icon' }),

@@ -362,23 +362,24 @@ export const corporateLedgerTheme: SarakThemePreset = {
     "motionDurationSlow": 0.15,
     "motionStaggerDelay": 0.05,
     "scrollWidth": {
-      "mob": 4,
-      "tab": 4,
-      "desk": 6
+        "mob": 4,
+        "tab": 4,
+        "desk": 6
     },
     "scrollRadius": {
-      "mob": 8,
-      "tab": 10,
-      "desk": 10
+        "mob": 3,
+        "tab": 3,
+        "desk": 3
     },
-    "scrollTrackOpacity": 0.08,
-    "scrollThumbOpacity": 0.35,
+    "scrollTrackOpacity": 0.05,
+    "scrollThumbOpacity": 0.3,
     "scrollThumbHoverOpacity": 0.6,
     "scrollPadding": {
-      "mob": 0,
-      "tab": 2,
-      "desk": 2
+        "mob": 0,
+        "tab": 1,
+        "desk": 2
     },
+    "scrollThumbTone": "text",
     "matrixGap": 12,
     "matrixRadius": 12,
     "matrixBlur": 10,
@@ -427,8 +428,8 @@ export const corporateLedgerTheme: SarakThemePreset = {
     "shadowAmbientAlpha": 0.12,
     "shadowProjectionAlpha": 0.08,
     "vignetteOpacity": 0,
-    "scrollTrackOpacity": 0.08,
-    "scrollThumbOpacity": 0.35,
+    "scrollTrackOpacity": 0.05,
+    "scrollThumbOpacity": 0.3,
     "scrollThumbHoverOpacity": 0.6,
     "globalBackgroundImageUrl": "",
     "globalBackgroundOpacity": 1

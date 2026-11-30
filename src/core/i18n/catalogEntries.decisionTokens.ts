@@ -39,6 +39,7 @@ const LABELS: Record<string, Omit<Entry, 'pt'>> = {
     navbarLayout: { en: 'Topbar behavior', es: 'Comportamiento de la Topbar', fr: 'Comportement de Topbar', de: 'Verhalten der Topbar', it: 'Comportamento della Topbar' },
     sidebarTone: { en: 'Sidebar color role', es: 'Rol de color de la Sidebar', fr: 'Rôle de couleur de Sidebar', de: 'Farbrolle der Sidebar', it: 'Ruolo colore della Sidebar' },
     topbarTone: { en: 'Topbar color role', es: 'Rol de color de la Topbar', fr: 'Rôle de couleur de Topbar', de: 'Farbrolle der Topbar', it: 'Ruolo colore della Topbar' },
+    scrollThumbTone: { en: 'Scroll bar thumb tone', es: 'Tono del control de desplazamiento', fr: 'Ton du curseur de défilement', de: 'Ton des Bildlaufgriffs', it: 'Tono del cursore di scorrimento' },
     sidebarActiveItemStyle: { en: 'Active Sidebar item style', es: 'Estilo del elemento activo en Sidebar', fr: 'Style de l’élément actif dans Sidebar', de: 'Stil des aktiven Eintrags in der Sidebar', it: 'Stile dell’elemento attivo in Sidebar' },
     sidebarActiveGlass: { en: 'Active item glass effect', es: 'Efecto de vidrio del elemento activo', fr: 'Effet de verre de l’élément actif', de: 'Glaseffekt des aktiven Eintrags', it: 'Effetto vetro dell’elemento attivo' },
     topbarActiveItemStyle: { en: 'Active Topbar item style', es: 'Estilo del elemento activo en Topbar', fr: 'Style de l’élément actif dans Topbar', de: 'Stil des aktiven Eintrags in der Topbar', it: 'Stile dell’elemento attivo in Topbar' },

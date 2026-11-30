@@ -55,6 +55,24 @@ describe('cobertura das decisões: nenhum token se perde', () => {
     });
 });
 
+describe('a barra de rolagem mora só na decisão Barras', () => {
+    const scrollIds = [...tokensTheCompleteModeShowed(ctx)].filter((id) => id.startsWith('scroll'));
+    const reachedBy = (decisionId: string): Set<string> => reachableIn(ctx, DECISIONS.filter((decision) => decision.id === decisionId));
+
+    it('todo token scroll* é alcançado em Barras', () => {
+        expect(scrollIds.length).toBeGreaterThanOrEqual(8);
+        const bars = reachedBy('bars');
+        expect(scrollIds.filter((id) => !bars.has(id))).toEqual([]);
+    });
+
+    it('nenhuma outra decisão mostra token scroll*', () => {
+        DECISIONS.filter((decision) => decision.id !== 'bars' && !decision.menuOnly).forEach((decision) => {
+            const reached = reachedBy(decision.id);
+            expect(scrollIds.filter((id) => reached.has(id)), decision.id).toEqual([]);
+        });
+    });
+});
+
 describe('camadas de uma decisão', () => {
     it('cada token aparece uma vez só dentro da decisão, e o ajuste fino separa por importância', () => {
         DECISIONS.forEach((decision) => {
@@ -101,9 +119,9 @@ describe('camadas de uma decisão', () => {
 describe('a decisão Barras por pergunta (nível 2)', () => {
     const layout = getDecision('bars')!;
     const layers = decisionLayers(layout, ctx);
-    const QUESTION_IDS = ['where', 'how', 'what', 'brand', 'behavior'];
+    const QUESTION_IDS = ['where', 'how', 'what', 'brand', 'behavior', 'scroll'];
 
-    it('responde às cinco perguntas, na ordem, cada uma com ao menos um controle', () => {
+    it('responde às seis perguntas, na ordem, cada uma com ao menos um controle', () => {
         expect(layers.questions.map((question) => question.id)).toEqual(QUESTION_IDS);
         layers.questions.forEach((question) => expect(question.tokens.length, question.id).toBeGreaterThan(0));
     });
@@ -166,7 +184,7 @@ describe('a decisão Barras: ajuste fino sob a pergunta certa', () => {
 describe('peekScreenOf — a tela em que as opções de um grupo aparecem', () => {
     it.each([
         ['tables', 'tabela'], ['charts', 'graficos'], ['switch', 'components'], ['badge', 'components'],
-        ['notice', 'components'], ['modal', 'components'], ['scroll', 'components'], ['emptyState', 'components'],
+        ['notice', 'components'], ['modal', 'components'], ['scroll', 'components'], ['scrollTone', 'components'], ['emptyState', 'components'],
     ])('%s leva a prévia à tela %s', (group, screen) => {
         expect(peekScreenOf(group)).toBe(screen);
     });

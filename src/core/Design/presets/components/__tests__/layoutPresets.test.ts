@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { SIDEBAR_PRESETS } from '../layout';
+import { SIDEBAR_PRESETS, TOPBAR_PRESETS } from '../layout';
 import { sarakLoadThemePreset } from '../../themes/registry';
 import { findThemeEntry, replaceDesignChoice, recomposeDesignChoices } from '../../../../Provider/utils/designChoices';
 
@@ -25,5 +25,32 @@ describe('presets da barra lateral', () => {
         expect(applied.sidebarTone).toBe('surface');
         expect(applied.sidebarColor).toBeDefined();
         expect(applied.sidebarColor).not.toBe(neutral.sidebarColor);
+    });
+});
+
+describe('presets da barra de topo que se distinguem pela aparência', () => {
+    const topbar = (id: string) => TOPBAR_PRESETS.find((entry) => entry.id === id)!.design as Record<string, unknown>;
+
+    it('a Texturizada mostra o grão e uma linha tracejada grossa o bastante para se separar do fundo, sem escrever cor (a paleta decide)', () => {
+        const textured = topbar('topbar-textured');
+        expect(textured.topbarBackgroundStyle).toBe('texture');
+        expect(Number(textured.topbarNoiseOpacity)).toBeGreaterThanOrEqual(0.5);
+        expect(textured.topbarBorderStyle).toBe('dashed');
+        expect(Number(textured.topbarBorderWidth)).toBeGreaterThanOrEqual(3);
+        expect(Object.keys(textured).filter((key) => /Color$/.test(key))).toEqual([]);
+    });
+
+    it('o Vidro usa o fundo de vidro (a cor da paleta, translúcida) com o desfoque, e não escreve cor: reprova se voltar a `solid`', () => {
+        const glass = topbar('topbar-glass');
+        expect(glass.topbarBackgroundStyle).toBe('glass');
+        expect(Number(glass.topbarBlur)).toBeGreaterThan(0);
+        expect(Object.keys(glass).filter((key) => /Color$/.test(key))).toEqual([]);
+    });
+
+    it('a Texturizada e o Vidro se distinguem pelos tokens: grão, espessura e traço da borda diferem', () => {
+        const [textured, glass] = [topbar('topbar-textured'), topbar('topbar-glass')];
+        expect(textured.topbarNoiseOpacity).not.toBe(glass.topbarNoiseOpacity);
+        expect(textured.topbarBorderStyle).not.toBe(glass.topbarBorderStyle);
+        expect(Number(textured.topbarBorderWidth)).toBeGreaterThan(Number(glass.topbarBorderWidth));
     });
 });

@@ -4,7 +4,7 @@ import { DesignOverrideContext, UIContext } from './context';
 
 export type ChromeBorderStyle = 'solid' | 'dashed' | 'dotted' | 'double' | 'none';
 export type ChromeBorderSide = 'edge' | 'top' | 'right' | 'bottom' | 'left' | 'all' | 'none';
-export type ChromeBackgroundStyle = 'solid' | 'gradient' | 'texture';
+export type ChromeBackgroundStyle = 'solid' | 'gradient' | 'texture' | 'glass';
 export type NavigationActiveItemStyle = 'bar' | 'pill' | 'underline' | 'filled' | 'outline';
 export type NavigationItemDensity = 'compact' | 'comfortable' | 'spacious';
 export type NavigationBarTone = 'neutral' | 'surface' | 'primary' | 'secondary' | 'inverse';
@@ -48,7 +48,8 @@ const validValues: Record<keyof NavigationAppearance, readonly string[]> = {
     topbarTone: enumValues(['neutral', 'surface', 'primary', 'secondary', 'inverse']),
     topbarBorderStyle: enumValues(['solid', 'dashed', 'dotted', 'double', 'none']),
     topbarBorderSide: enumValues(['edge', 'top', 'right', 'bottom', 'left', 'all', 'none']),
-    topbarBackgroundStyle: enumValues(['solid', 'gradient', 'texture']),
+    // O vidro é só da barra de topo: a lateral não o aceita.
+    topbarBackgroundStyle: enumValues(['solid', 'gradient', 'texture', 'glass']),
     topbarActiveItemStyle: enumValues(['bar', 'pill', 'underline', 'filled', 'outline']),
     topbarItemDensity: enumValues(['compact', 'comfortable', 'spacious']),
 };

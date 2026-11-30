@@ -380,22 +380,23 @@ export const cyberRetroWaveTheme: SarakThemePreset = {
             "motionStaggerDelay": 0.05,
             "scrollWidth": {
                 "mob": 4,
-                "tab": 4,
-                "desk": 6
+                "tab": 6,
+                "desk": 8
             },
             "scrollRadius": {
-                "mob": 8,
+                "mob": 10,
                 "tab": 10,
                 "desk": 10
             },
-            "scrollTrackOpacity": 0.05,
-            "scrollThumbOpacity": 0.25,
-            "scrollThumbHoverOpacity": 0.5,
+            "scrollTrackOpacity": 0.08,
+            "scrollThumbOpacity": 0.45,
+            "scrollThumbHoverOpacity": 0.75,
             "scrollPadding": {
                 "mob": 0,
-                "tab": 2,
+                "tab": 1,
                 "desk": 2
             },
+            "scrollThumbTone": "primary",
             "matrixGap": 12,
             "matrixRadius": 12,
             "matrixBlur": 10,
@@ -461,9 +462,9 @@ export const cyberRetroWaveTheme: SarakThemePreset = {
             "shadowAmbientAlpha": 0.4,
             "shadowProjectionAlpha": 0.2,
             "vignetteOpacity": 0.3,
-            "scrollTrackOpacity": 0.05,
-            "scrollThumbOpacity": 0.2,
-            "scrollThumbHoverOpacity": 0.5,
+            "scrollTrackOpacity": 0.08,
+            "scrollThumbOpacity": 0.45,
+            "scrollThumbHoverOpacity": 0.75,
             "globalBackgroundImageUrl": "",
             "globalBackgroundOpacity": 1
         }

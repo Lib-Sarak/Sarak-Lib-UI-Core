@@ -1,5 +1,12 @@
 import { ComponentSchema } from '../types';
 
+/** Os três tons do cursor; `neutral` é a cor de sempre (`scrollThumbColor`, da escala neutra da paleta). */
+const SCROLL_THUMB_TONE_OPTIONS = [
+    { id: 'neutral', value: 'neutral', label: 'Neutro' },
+    { id: 'primary', value: 'primary', label: 'Da marca' },
+    { id: 'text', value: 'text', label: 'Discreto' },
+];
+
 /**
  * SCROLLBARS SCHEMA (v13.0)
  * Define a estética da navegação vertical e horizontal.
@@ -46,7 +53,7 @@ export const ScrollbarsSchema: ComponentSchema = {
             id: 'scrollTrackOpacity',
             kind: 'aesthetic',
             modeDependent: true,
-            usage: "Opacidade do trilho da barra de rolagem, branco sobre o fundo; valores baixos deixam só o cursor aparecer.",
+            usage: "Opacidade do trilho da barra de rolagem, na cor do texto do tema; valores baixos deixam só o cursor aparecer.",
             label: 'Opacidade do Trilho',
             type: 'slider',
             description: 'Opacidade do trilho (fundo) da barra de rolagem — valores baixos deixam o trilho quase invisível (só o cursor aparece), valores altos tornam o trilho inteiro visível como uma faixa de fundo.',
@@ -67,6 +74,19 @@ export const ScrollbarsSchema: ComponentSchema = {
             axis: 'color',
             defaultValue: '#ffffff',
             cssVars: ['--sarak-scroll-thumb-color']
+        },
+        {
+            id: 'scrollThumbTone',
+            kind: 'aesthetic',
+            modeDependent: false,
+            usage: "De qual cor do tema vem o cursor da barra de rolagem: neutra (a de sempre), da marca ou discreta (a cor do texto). Opacidade e hover seguem os outros tokens.",
+            interactsWith: ['scrollThumbColor', 'scrollThumbOpacity'],
+            label: 'Tom do Cursor (Thumb)',
+            type: 'select',
+            description: 'Escolhe o tom do cursor da barra de rolagem: neutro (a cor neutra da paleta, o padrão), da marca (a cor primária do tema) ou discreto (a cor do texto do tema). É uma escolha de papel, não uma cor solta: a cor segue o tema nos dois modos.',
+            axis: 'color',
+            constraints: { options: SCROLL_THUMB_TONE_OPTIONS },
+            defaultValue: 'neutral',
         },
         {
             id: 'scrollThumbOpacity',
@@ -110,7 +130,7 @@ export const ScrollbarsSchema: ComponentSchema = {
             isResponsive: true,
             unit: 'px',
             constraints: { min: 0, max: 4, step: 1 },
-            defaultValue: { mob: 0, tab: 2, desk: 2 },
+            defaultValue: { mob: 0, tab: 1, desk: 2 },
             cssVars: ['--sarak-scroll-padding']
         }
     ]

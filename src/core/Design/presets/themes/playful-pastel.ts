@@ -361,23 +361,24 @@ export const playfulPastelTheme: SarakThemePreset = {
     "motionDurationSlow": 0.35,
     "motionStaggerDelay": 0.05,
     "scrollWidth": {
-      "mob": 4,
-      "tab": 4,
-      "desk": 6
+        "mob": 4,
+        "tab": 6,
+        "desk": 8
     },
     "scrollRadius": {
-      "mob": 8,
-      "tab": 10,
-      "desk": 10
+        "mob": 10,
+        "tab": 10,
+        "desk": 10
     },
     "scrollTrackOpacity": 0.08,
-    "scrollThumbOpacity": 0.35,
-    "scrollThumbHoverOpacity": 0.6,
+    "scrollThumbOpacity": 0.45,
+    "scrollThumbHoverOpacity": 0.75,
     "scrollPadding": {
-      "mob": 0,
-      "tab": 2,
-      "desk": 2
+        "mob": 0,
+        "tab": 1,
+        "desk": 2
     },
+    "scrollThumbTone": "primary",
     "matrixGap": 12,
     "matrixRadius": 12,
     "matrixBlur": 10,
@@ -426,8 +427,8 @@ export const playfulPastelTheme: SarakThemePreset = {
     "shadowProjectionAlpha": 0.08,
     "vignetteOpacity": 0,
     "scrollTrackOpacity": 0.08,
-    "scrollThumbOpacity": 0.35,
-    "scrollThumbHoverOpacity": 0.6,
+    "scrollThumbOpacity": 0.45,
+    "scrollThumbHoverOpacity": 0.75,
     "globalBackgroundImageUrl": "",
     "globalBackgroundOpacity": 1
   }

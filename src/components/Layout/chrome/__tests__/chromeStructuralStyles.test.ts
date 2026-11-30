@@ -61,5 +61,8 @@ describe('moldura e fundo das barras', () => {
         expect(noBorder).toMatchObject({ borderTopWidth: '0px', borderRightWidth: '0px', borderBottomWidth: '0px', borderLeftWidth: '0px' });
         expect(resolveChromeBackground('gradient', '--topbar-bg', '#101010')).toContain('linear-gradient(135deg, var(--topbar-bg, #101010)');
         expect(resolveChromeBackground('texture', '--topbar-bg', '#101010')).toBe('var(--topbar-bg, #101010)');
+        expect(resolveChromeBackground('solid', '--topbar-bg', '#101010')).toBe('var(--topbar-bg, #101010)');
+        // O vidro deixa translúcida a cor que a barra já recebe (a da paleta e do tom): a mistura com transparente é o que deixa o fundo aparecer.
+        expect(resolveChromeBackground('glass', '--topbar-bg', '#101010')).toMatch(/^color-mix\(in srgb, var\(--topbar-bg, #101010\) \d+%, transparent\)$/);
     });
 });

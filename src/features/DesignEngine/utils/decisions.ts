@@ -17,6 +17,8 @@ export interface DecisionQuestionDef {
     fineMatch?: string;
     /** Um controle próprio que abre a pergunta, além dos tokens (hoje: o interruptor da troca lateral/topo pelo usuário). */
     control?: 'navigationSwitch';
+    /** A pergunta não é sobre a barra de navegação e não leva a amostra dela (a rolagem). */
+    noBarSample?: boolean;
 }
 
 export interface DecisionDef {
@@ -34,6 +36,8 @@ export interface DecisionDef {
      * reclamam (citado ou por `fineMatch`), `notBars` com o resto. Cada token aparece numa só das duas.
      */
     tokenScope?: 'bars' | 'notBars';
+    /** Regex (id do token) do que a decisão cede a Barras: o token mora numa decisão só (a rolagem). */
+    excludeMatch?: string;
     /** Perguntas do nível 2, cada uma com amostra real; um token citado aqui sai do ajuste fino e do bloco global. */
     questions?: DecisionQuestionDef[];
     /** Fica fora da coluna: só o menu Avançado abre. */
@@ -84,11 +88,8 @@ export interface DecisionSection {
     tokens: SarakDesignToken[];
 }
 
-export interface DecisionQuestion {
-    id: string;
-    textKey: LibraryTextKey;
+export interface DecisionQuestion extends Pick<DecisionQuestionDef, 'id' | 'textKey' | 'control' | 'noBarSample'> {
     tokens: SarakDesignToken[];
-    control?: DecisionQuestionDef['control'];
 }
 
 export interface DecisionLayers {
@@ -176,7 +177,7 @@ const resolveQuestions = (def: DecisionDef, sections: DecisionSection[], ctx: De
             shown.add(id);
             return [token];
         });
-        return tokens.length > 0 ? [{ id: question.id, textKey: question.textKey, tokens, control: question.control }] : [];
+        return tokens.length > 0 ? [{ id: question.id, textKey: question.textKey, tokens, control: question.control, noBarSample: question.noBarSample }] : [];
     });
 };
 

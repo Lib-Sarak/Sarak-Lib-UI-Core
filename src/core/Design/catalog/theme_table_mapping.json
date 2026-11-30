@@ -167,6 +167,7 @@
     "scrollRadius",
     "scrollTrackOpacity",
     "scrollThumbColor",
+    "scrollThumbTone",
     "scrollThumbOpacity",
     "scrollThumbHoverOpacity",
     "scrollPadding",

@@ -3,7 +3,7 @@ tipo: "plan"
 titulo: "Barra de rolagem na decisão Barras, com o trilho e a cor do tema"
 objetivo: "Levar a barra de rolagem para a decisão Barras, fazer o trilho seguir o tema nos dois modos e oferecer a cor do polegar em três tons (neutra, da marca, discreta), com a neutra como padrão"
 dominio: "Painel / Design Engine"
-status: "🔵 Aguarda decisão do dono"
+status: "🟢 Aceito pelo dono (2026-11-30)"
 prioridade: "Média"
 tags: ["plan", "painel", "rolagem", "tokens", "presets"]
 relacionados: ["[[06-painel-de-customizacao-e-preview]]", "[[09-temas-e-presets]]", "[[00-regras-e-invariantes]]"]
@@ -940,3 +940,5 @@ O `topbar-glass` declara desfoque (`topbarBlur: 30`) sobre fundo opaco, e o desf
 
 **Pendências de processo**
 - A prévia da fase 2 (`C:\tmp\sarak-previa-195\fase2\`) vai ao dono, com o desvio de `neumorphic-mobile`. Com o ok dele, a plan vai a 🟢 e sai com os comandos de commit.
+
+**Decisão do dono (2026-11-30): aprovado.** A prévia da fase 2 está aprovada, e o desvio de `neumorphic-mobile` (Neutra → Discreta) foi aceito. A plan está 🟢. O `boot:measure` segue no backlog (#5), para decidir antes do `npm version` da rc.

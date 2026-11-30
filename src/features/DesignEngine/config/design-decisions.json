@@ -23,6 +23,7 @@
             "palettes"
         ],
         "optionSections": [],
+        "excludeMatch": "^scroll",
         "screen": "dashboard",
         "screens": [
             "dashboard",
@@ -67,6 +68,7 @@
             "textures"
         ],
         "optionSections": [],
+        "excludeMatch": "^scroll",
         "screen": "dashboard",
         "screens": [
             "dashboard",
@@ -93,7 +95,6 @@
             "modal",
             "notice",
             "switch",
-            "scroll",
             "badge",
             "emptyState",
             "motion",
@@ -101,6 +102,7 @@
             "icons"
         ],
         "optionSections": [],
+        "excludeMatch": "^scroll",
         "screen": "caixas-texto",
         "screens": [
             "caixas-texto",
@@ -115,7 +117,6 @@
             "modal": "components",
             "notice": "components",
             "switch": "components",
-            "scroll": "components",
             "badge": "components",
             "emptyState": "components"
         }
@@ -129,7 +130,9 @@
         "groups": [
             "barTone",
             "sidebar",
-            "topbar"
+            "topbar",
+            "scroll",
+            "scrollTone"
         ],
         "optionSections": [
             "Composição da Barra"
@@ -207,12 +210,25 @@
                     "isAutoHideEnabled"
                 ],
                 "fineMatch": "^(isSplitViewEnabled|zIndexSidebar)$"
+            },
+            {
+                "id": "scroll",
+                "textKey": "barQuestionScroll",
+                "noBarSample": true,
+                "tokens": [
+                    "scrollThumbTone"
+                ],
+                "fineMatch": "^scroll"
             }
         ],
         "screen": "dashboard",
         "screens": [
             "dashboard"
-        ]
+        ],
+        "groupScreens": {
+            "scroll": "components",
+            "scrollTone": "components"
+        }
     },
     {
         "id": "layout",

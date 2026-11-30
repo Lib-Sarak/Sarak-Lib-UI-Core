@@ -102,8 +102,14 @@ const SCROLL_ZOOM = 6;
 const SCROLL_TRACK_HEIGHT = 168;
 const scrollPx = (variable: string, fallback: number): string => `calc(var(${variable}, ${fallback}px) * ${SCROLL_ZOOM})`;
 
-/** A barra de rolagem ampliada: o trilho com a opacidade dele e o polegar no meio, com a largura, o raio e o recuo da opção. */
-export const ScrollBarSample: React.FC = () => (
+/** O polegar da amostra de tom: opacidade fixa e alta, para a cor aparecer sem depender da opacidade que a opção de forma escolhe. */
+const TONE_SAMPLE_OPACITY = 0.75;
+
+/**
+ * A barra de rolagem ampliada: o trilho com a opacidade dele e o polegar no meio, com a largura, o raio e o recuo da opção.
+ * Com `tone`, o polegar fica forte e pega a cor do tom escolhido (`--scroll-thumb-picked`, que o CSS da lib resolve pelo atributo do escopo).
+ */
+export const ScrollBarSample: React.FC<{ tone?: boolean }> = ({ tone = false }) => (
     <Frame>
         <div
             data-sample-scrollbar=""
@@ -123,7 +129,7 @@ export const ScrollBarSample: React.FC = () => (
                     top: '30%',
                     height: '40%',
                     borderRadius: scrollPx('--sarak-scroll-radius', 8),
-                    backgroundColor: 'color-mix(in srgb, var(--sarak-text-main) calc(var(--sarak-scroll-thumb-opacity, 0.2) * 100%), transparent)',
+                    backgroundColor: `color-mix(in srgb, var(--scroll-thumb-picked, var(--sarak-scroll-thumb-color, var(--sarak-text-main))) calc(${tone ? TONE_SAMPLE_OPACITY : 'var(--sarak-scroll-thumb-opacity, 0.2)'} * 100%), transparent)`,
                 }}
             />
         </div>

@@ -85,12 +85,16 @@ export const resolveChromeSurfaceBorderStyle = (options: ChromeBorderOptions): C
     };
 };
 
+/** A parte da cor da barra que o vidro mantém opaca; o resto é transparente, e o que está por trás aparece (e é desfocado por `topbarBlur`). */
+const GLASS_BACKGROUND_SHARE = '55%';
+
 export const resolveChromeBackground = (
     style: ChromeBackgroundStyle,
     backgroundVariable: string,
     fallback: string,
 ): string => {
     const background = `var(${backgroundVariable}, ${fallback})`;
+    if (style === 'glass') return `color-mix(in srgb, ${background} ${GLASS_BACKGROUND_SHARE}, transparent)`;
     if (style !== 'gradient') return background;
     return `linear-gradient(135deg, ${background}, color-mix(in srgb, ${background} 84%, white))`;
 };

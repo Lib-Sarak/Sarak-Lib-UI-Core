@@ -85,7 +85,7 @@ type ExceptionKind = 'applied' | 'animation' | 'other-mode' | 'computed';
  * a valer o que a opção escreve. Prova o leitor (a variável chega e o elemento a usa), não o pixel.
  */
 const COMPUTED_PROOFS: Record<string, { selector: string; property: string; after: string }> = {
-    'components/scroll/Fina': { selector: '[data-testid="live-preview-frame"] [data-peek-group~="scroll"] .custom-scrollbar', property: '--scroll-w', after: '3px' },
+    'bars/scroll/Fina': { selector: '[data-testid="live-preview-frame"] [data-peek-group~="scroll"] .custom-scrollbar', property: '--scroll-w', after: '3px' },
 };
 
 /** Chave `decisão/grupo/opção`. Cada item prova o próprio motivo (ver o cabeçalho). */
@@ -108,7 +108,7 @@ const PERMANENT_EXCEPTIONS: Record<string, { kind: ExceptionKind; reason: string
     'components/tables/Padrão': { kind: 'applied', reason: 'densidade, listras, raio e respiro que o tema do harness já tem (os quatro tokens valem o mesmo): espiar o que já está aplicado não muda nada' },
     'components/modal/Clássica': { kind: 'applied', reason: 'cabeçalho, alinhamento, desfoque e raio de desktop que o tema do harness já tem; é a única opção destacada do grupo' },
     'shape/glass/Facetado': { kind: 'other-mode', reason: 'o brilho de quina e a saturação do vidro só aparecem no claro; no escuro o spec mede 0, no claro a prévia muda' },
-    'components/scroll/Fina': { kind: 'computed', reason: 'a barra de 3 px chega ao elemento da lista (--scroll-w de 6 para 3 px); reduzida a 0,61 de escala a diferença de pixel fica no limiar (ora acima, ora abaixo de 30), então a prova é o estilo computado e a trava de pixel não vale para ela' },
+    'bars/scroll/Fina': { kind: 'computed', reason: 'a barra de 3 px chega ao elemento da lista (--scroll-w de 6 para 3 px); reduzida a 0,61 de escala a diferença de pixel fica no limiar (ora acima, ora abaixo de 30), então a prova é o estilo computado e a trava de pixel não vale para ela' },
     'components/motion/Instantâneo': { kind: 'animation', reason: 'escreve só tokens motion*: durações e atraso, que a foto sem animação não vê' },
     'components/pageTransition/Esmaecer': { kind: 'animation', reason: 'escreve só pageTransitionType, que só atua na troca de tela (fade já é o valor do harness)' },
 };

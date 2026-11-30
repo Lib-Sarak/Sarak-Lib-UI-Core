@@ -286,12 +286,13 @@ export const industrialTerminalTheme: SarakThemePreset = {
         motionDurationSlow: 0.2,
         motionStaggerDelay: 0.02,
         // --- Barras de Rolagem ---
-        scrollWidth: { mob: 6, tab: 8, desk: 10 },
+        scrollWidth: { mob: 8, tab: 10, desk: 12 },
         scrollRadius: { mob: 0, tab: 0, desk: 0 },
-        scrollTrackOpacity: 0.08,
-        scrollThumbOpacity: 0.55,
+        scrollTrackOpacity: 0.12,
+        scrollThumbOpacity: 0.6,
         scrollThumbHoverOpacity: 0.9,
-        scrollPadding: { mob: 0, tab: 2, desk: 2 },
+        scrollPadding: { mob: 1, tab: 2, desk: 2 },
+        scrollThumbTone: 'text',
 
         // --- Componentes Avançados ---
         matrixGap: 12,
@@ -337,9 +338,9 @@ export const industrialTerminalTheme: SarakThemePreset = {
         shadowAmbientAlpha: 0,
         shadowProjectionAlpha: 0,
         vignetteOpacity: 0,
-        scrollTrackOpacity: 0.08,
-        scrollThumbOpacity: 0.3,
-        scrollThumbHoverOpacity: 0.6,
+        scrollTrackOpacity: 0.12,
+        scrollThumbOpacity: 0.6,
+        scrollThumbHoverOpacity: 0.9,
         globalBackgroundImageUrl: '',
         globalBackgroundOpacity: 1,
     }

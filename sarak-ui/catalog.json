@@ -8303,6 +8303,7 @@
       "--sarak-scroll-thumb-color",
       "--sarak-scroll-thumb-hover-opacity",
       "--sarak-scroll-thumb-opacity",
+      "--sarak-scroll-thumb-tone",
       "--sarak-scroll-track-opacity",
       "--sarak-scroll-width",
       "--sarak-search-backdrop-blur",
@@ -8691,7 +8692,7 @@
   },
   "designTokens": {
     "note": "Chaves válidas de `design` num SarakThemePreset. Chave/valor fora do contrato é descartado com console.warn pelo Design Engine — nunca vira CSS cru.",
-    "count": 430,
+    "count": 431,
     "groups": {
       "global": "0. Configurações Globais",
       "branding": "Identidade Visual",
@@ -12343,6 +12344,20 @@
         ]
       },
       {
+        "id": "scrollThumbTone",
+        "type": "string",
+        "responsive": false,
+        "group": "scrollbars",
+        "label": "Tom do Cursor (Thumb)",
+        "kind": "aesthetic",
+        "modeDependent": false,
+        "usage": "De qual cor do tema vem o cursor da barra de rolagem: neutra (a de sempre), da marca ou discreta (a cor do texto). Opacidade e hover seguem os outros tokens.",
+        "interactsWith": [
+          "scrollThumbColor",
+          "scrollThumbOpacity"
+        ]
+      },
+      {
         "id": "scrollTrackOpacity",
         "type": "number",
         "responsive": false,
@@ -12350,7 +12365,7 @@
         "label": "Opacidade do Trilho",
         "kind": "aesthetic",
         "modeDependent": true,
-        "usage": "Opacidade do trilho da barra de rolagem, branco sobre o fundo; valores baixos deixam só o cursor aparecer."
+        "usage": "Opacidade do trilho da barra de rolagem, na cor do texto do tema; valores baixos deixam só o cursor aparecer."
       },
       {
         "id": "scrollWidth",
@@ -14347,6 +14362,6 @@
   "kitStamp": {
     "libVersion": "9.0.0-rc.1",
     "kitSchemaVersion": 1,
-    "kitHash": "f24f47f4fa70"
+    "kitHash": "fe8743736d7c"
   }
 }

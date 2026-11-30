@@ -1,6 +1,6 @@
 import type { ComponentPreset } from './cards';
 
-/** Barra de rolagem: largura, cantos e a opacidade do trilho e do polegar (a cor vem do texto do tema). */
+/** Barra de rolagem: largura, cantos e a opacidade do trilho e do polegar. O trilho segue o texto do tema; a cor do polegar é o grupo `SCROLL_TONE_PRESETS`. */
 export const SCROLL_PRESETS: ComponentPreset[] = [
     {
         id: 'scroll-thin',
@@ -30,6 +30,21 @@ export const SCROLL_PRESETS: ComponentPreset[] = [
         keywords: ['capsula', 'pill', 'redonda', 'pilula'],
         design: { scrollWidth: 8, scrollRadius: 10, scrollTrackOpacity: 0.08, scrollThumbOpacity: 0.35, scrollThumbHoverOpacity: 0.7, scrollPadding: 3 },
     },
+];
+
+const scrollTonePreset = (tone: 'neutral' | 'primary' | 'text', name: string, description: string, keywords: string[]): ComponentPreset => ({
+    id: `scroll-tone-${tone}`,
+    name,
+    description,
+    keywords,
+    design: { scrollThumbTone: tone },
+});
+
+/** A cor do polegar da barra de rolagem, uma opção por tom: escolha de papel do tema, nunca uma cor solta. */
+export const SCROLL_TONE_PRESETS: ComponentPreset[] = [
+    scrollTonePreset('neutral', 'Neutra', 'O polegar na cor neutra da paleta, como sempre foi.', ['neutra', 'neutral', 'padrao', 'cinza']),
+    scrollTonePreset('primary', 'Da marca', 'O polegar na cor primária do tema, que acompanha a marca.', ['marca', 'brand', 'primaria', 'colorida']),
+    scrollTonePreset('text', 'Discreta', 'O polegar na cor do texto do tema: claro no escuro, escuro no claro.', ['discreta', 'sutil', 'subtle', 'sobria']),
 ];
 
 /** Selos e barras de progresso: cantos, brilho do estado e altura da barra. */

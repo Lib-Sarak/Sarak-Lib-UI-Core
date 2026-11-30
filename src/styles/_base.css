@@ -76,16 +76,31 @@ body {
   border-radius: var(--scroll-r);
 }
 
+/* Tom do polegar (`scrollThumbTone`), uma regra por opção: `neutral` é a cor da paleta (`--scroll-thumb`, a de sempre), `primary` a
+   primária do tema e `text` o texto dele. O polegar (e a amostra do painel) leem `--scroll-thumb-picked` antes da cor neutra. */
+[data-sx-scroll-thumb-tone="neutral"] { --scroll-thumb-picked: var(--scroll-thumb); }
+[data-sx-scroll-thumb-tone="primary"] { --scroll-thumb-picked: var(--sarak-color-primary, var(--theme-primary, #19e3f0)); }
+[data-sx-scroll-thumb-tone="text"] { --scroll-thumb-picked: var(--text-main, var(--sarak-text-main, #f2f6fb)); }
+
 ::-webkit-scrollbar-thumb {
-  background: color-mix(in srgb, var(--scroll-thumb), transparent calc(100% - (var(--scroll-thumb-op) * 100%)));
+  background: color-mix(in srgb, var(--scroll-thumb-picked, var(--scroll-thumb)), transparent calc(100% - (var(--scroll-thumb-op) * 100%)));
   border-radius: var(--scroll-r);
   border: var(--sarak-scroll-padding, 2px) solid transparent;
   background-clip: content-box;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: color-mix(in srgb, var(--scroll-thumb), transparent calc(100% - (var(--scroll-thumb-hover) * 100%)));
+  background: color-mix(in srgb, var(--scroll-thumb-picked, var(--scroll-thumb)), transparent calc(100% - (var(--scroll-thumb-hover) * 100%)));
   background-clip: content-box;
+}
+
+/* Firefox não lê `::-webkit-scrollbar`: lê `scrollbar-color`, ligado aos mesmos tokens. Só no Firefox (`-moz-appearance` só ele entende),
+   porque o Chromium ignora todo o `::-webkit-scrollbar` quando `scrollbar-color` está declarado. */
+@supports (-moz-appearance: none) {
+  :root {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--scroll-thumb-picked, var(--scroll-thumb)), transparent calc(100% - (var(--scroll-thumb-op) * 100%))) var(--scroll-track);
+  }
 }
 
 /* Sidebar Specific Scrollbar (High Visibility) */

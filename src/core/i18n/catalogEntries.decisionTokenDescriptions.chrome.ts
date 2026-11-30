@@ -59,11 +59,11 @@ export const DECISION_TOKEN_DESCRIPTIONS_CHROME: Record<string, Omit<Record<Sara
         it: 'Sfondo pieno, gradiente CSS o trama locale senza dipendenza dalla rete (Sidebar).',
     },
     topbarBackgroundStyle: {
-        en: 'Solid background, CSS gradient or local texture with no network dependency (Topbar).',
-        es: 'Fondo sólido, degradado CSS o textura local sin dependencia de red (Topbar).',
-        fr: 'Fond uni, dégradé CSS ou texture locale sans dépendance réseau (Topbar).',
-        de: 'Einfarbiger Hintergrund, CSS-Verlauf oder lokale Textur ohne Netzwerkabhängigkeit (Topbar).',
-        it: 'Sfondo pieno, gradiente CSS o trama locale senza dipendenza dalla rete (Topbar).',
+        en: 'Solid background, CSS gradient, local texture with no network dependency or glass: the bar colour turns translucent and shows what is behind it (Topbar).',
+        es: 'Fondo sólido, degradado CSS, textura local sin dependencia de red o vidrio: el color de la barra se vuelve translúcido y deja ver lo que hay detrás (Topbar).',
+        fr: 'Fond uni, dégradé CSS, texture locale sans dépendance réseau ou verre : la couleur de la barre devient translucide et laisse voir ce qu’il y a derrière (Topbar).',
+        de: 'Einfarbiger Hintergrund, CSS-Verlauf, lokale Textur ohne Netzwerkabhängigkeit oder Glas: Die Farbe der Leiste wird durchscheinend und lässt sehen, was dahinter liegt (Topbar).',
+        it: 'Sfondo pieno, gradiente CSS, trama locale senza dipendenza dalla rete o vetro: il colore della barra diventa traslucido e lascia vedere ciò che c’è dietro (Topbar).',
     },
     sidebarItemDensity: {
         en: 'Vertical spacing of the items in the side navigation.',
@@ -169,6 +169,13 @@ export const DECISION_TOKEN_DESCRIPTIONS_CHROME: Record<string, Omit<Record<Sara
         fr: 'À quel endroit de la Sidebar apparaît la marque : en haut, avant la navigation, ou en bas, juste au-dessus du pied de page.',
         de: 'An welcher Stelle der Sidebar die Marke erscheint: oben, vor der Navigation, oder unten, direkt über der Fußzeile.',
         it: 'In quale punto della Sidebar compare il marchio: in alto, prima della navigazione, o in basso, subito sopra il piè di pagina.',
+    },
+    scrollThumbTone: {
+        en: 'Which theme color the scroll bar thumb takes: neutral (as always), the brand color or a subtle text tone.',
+        es: 'De qué color del tema toma el control de la barra de desplazamiento: neutro (como siempre), el de la marca o un tono discreto del texto.',
+        fr: 'De quelle couleur du thème le curseur de la barre de défilement tire sa teinte : neutre (comme toujours), celle de la marque ou un ton discret du texte.',
+        de: 'Aus welcher Themenfarbe der Griff der Bildlaufleiste kommt: neutral (wie immer), die Markenfarbe oder ein dezenter Textton.',
+        it: 'Da quale colore del tema prende il cursore della barra di scorrimento: neutro (come sempre), quello del marchio o un tono discreto del testo.',
     },
     brandDisplay: {
         en: 'What the brand shows on the bars: the logo and the name, only the logo, or only the name.',

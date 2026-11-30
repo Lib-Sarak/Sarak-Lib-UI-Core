@@ -286,10 +286,11 @@ export const nebulaSpaceTheme: SarakThemePreset = {
         // --- Barras de Rolagem ---
         scrollWidth: { mob: 4, tab: 4, desk: 6 },
         scrollRadius: { mob: 10, tab: 10, desk: 10 },
-        scrollTrackOpacity: 0.08,
+        scrollTrackOpacity: 0.03,
         scrollThumbOpacity: 0.5,
         scrollThumbHoverOpacity: 0.8,
-        scrollPadding: { mob: 0, tab: 2, desk: 2 },
+        scrollPadding: { mob: 1, tab: 1, desk: 1 },
+        scrollThumbTone: 'primary',
 
         // --- Componentes Avançados ---
         matrixGap: 12,
@@ -336,9 +337,9 @@ export const nebulaSpaceTheme: SarakThemePreset = {
         shadowAmbientAlpha: 0.2,
         shadowProjectionAlpha: 0.12,
         vignetteOpacity: 0.1,
-        scrollTrackOpacity: 0.08,
-        scrollThumbOpacity: 0.3,
-        scrollThumbHoverOpacity: 0.6,
+        scrollTrackOpacity: 0.03,
+        scrollThumbOpacity: 0.5,
+        scrollThumbHoverOpacity: 0.8,
         globalBackgroundImageUrl: '',
         globalBackgroundOpacity: 1,
     }

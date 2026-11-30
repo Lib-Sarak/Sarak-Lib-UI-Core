@@ -579,4 +579,31 @@ describe('SarakMenuItem — raio do item pelo token `navItemRadius`', () => {
         const theme = SARAK_ALL_THEMES.find((entry) => entry.id === id);
         expect((theme?.design as Record<string, unknown>).navItemRadius).toBeTypeOf('number');
     });
+
+    describe('pílula do item ativo na barra de topo', () => {
+        const renderTopbar = (override: object) => render(
+            <DesignOverrideContext.Provider value={override as never}>
+                <SarakMenuItem label="Módulo" active orientation="horizontal" />
+            </DesignOverrideContext.Provider>,
+        );
+
+        it('com fundo de vidro a pílula é camada sobre a cor sólida da barra, sem transparência por baixo', () => {
+            renderTopbar({ topbarActiveItemStyle: 'pill', topbarBackgroundStyle: 'glass' });
+            const item = screen.getByRole('button', { name: 'Módulo' });
+            expect(item.style.backgroundColor).toContain('--sarak-topbar-bg');
+            expect(item.style.backgroundImage).toContain('--sarak-topbar-active-color');
+        });
+
+        it('com fundo sólido a pílula é a de sempre: só a cor do ativo, sem camada', () => {
+            renderTopbar({ topbarActiveItemStyle: 'pill', topbarBackgroundStyle: 'solid' });
+            const item = screen.getByRole('button', { name: 'Módulo' });
+            expect(item.style.backgroundColor).toContain('--sarak-topbar-active-color');
+            expect(item.style.backgroundImage).toBe('');
+        });
+
+        it('o vidro só afeta a pílula: sublinhado segue sem camada', () => {
+            renderTopbar({ topbarActiveItemStyle: 'underline', topbarBackgroundStyle: 'glass' });
+            expect(screen.getByRole('button', { name: 'Módulo' }).style.backgroundImage).toBe('');
+        });
+    });
 });

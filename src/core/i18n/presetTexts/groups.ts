@@ -27,6 +27,7 @@ export const PRESET_GROUP_TITLES: Readonly<Record<string, SixTuple>> = {
     modal: ['Janelas', 'Windows', 'Ventanas', 'Fenêtres', 'Fenster', 'Finestre'],
     notice: ['Dicas e avisos', 'Tips and notices', 'Consejos y avisos', 'Astuces et avis', 'Tipps und Hinweise', 'Suggerimenti e avvisi'],
     switch: ['Interruptores', 'Switches', 'Interruptores', 'Interrupteurs', 'Schalter', 'Interruttori'],
+    scrollTone: ['Cor da rolagem', 'Scroll color', 'Color del desplazamiento', 'Couleur du défilement', 'Farbe der Bildlaufleiste', 'Colore dello scorrimento'],
     scroll: ['Barra de rolagem', 'Scroll bar', 'Barra de desplazamiento', 'Barre de défilement', 'Bildlaufleiste', 'Barra di scorrimento'],
     badge: ['Selos e progresso', 'Badges and progress', 'Sellos y progreso', 'Badges et progression', 'Marken und Fortschritt', 'Etichette e avanzamento'],
     emptyState: ['Estados vazios', 'Empty states', 'Estados vacíos', 'États vides', 'Leere Zustände', 'Stati vuoti'],

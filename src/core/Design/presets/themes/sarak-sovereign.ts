@@ -301,11 +301,12 @@ export const sarakSovereignTheme: SarakThemePreset = {
 
         // --- Barras de Rolagem ---
         scrollWidth: { mob: 4, tab: 4, desk: 6 },
-        scrollRadius: { mob: 8, tab: 10, desk: 10 },
-        scrollTrackOpacity: 0.05,
-        scrollThumbOpacity: 0.2,
-        scrollThumbHoverOpacity: 0.5,
-        scrollPadding: { mob: 0, tab: 2, desk: 2 },
+        scrollRadius: { mob: 4, tab: 4, desk: 4 },
+        scrollTrackOpacity: 0.03,
+        scrollThumbOpacity: 0.5,
+        scrollThumbHoverOpacity: 0.8,
+        scrollPadding: { mob: 1, tab: 1, desk: 1 },
+        scrollThumbTone: 'primary',
 
         // --- Componentes Avançados ---
         matrixGap: 12,
@@ -352,9 +353,9 @@ export const sarakSovereignTheme: SarakThemePreset = {
         shadowAmbientAlpha: 0.2,
         shadowProjectionAlpha: 0.12,
         vignetteOpacity: 0.12,
-        scrollTrackOpacity: 0.05,
-        scrollThumbOpacity: 0.25,
-        scrollThumbHoverOpacity: 0.5,
+        scrollTrackOpacity: 0.03,
+        scrollThumbOpacity: 0.5,
+        scrollThumbHoverOpacity: 0.8,
         globalBackgroundImageUrl: '',
         globalBackgroundOpacity: 1,
     }

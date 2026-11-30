@@ -88,6 +88,7 @@ const SAMPLES: Record<PresetSampleKind, (props: { preset: ComponentPreset }) => 
     notice: () => <NoticeSample />,
     switch: () => <Frame><SwitchStage /></Frame>,
     scroll: () => <ScrollBarSample />,
+    scrollTone: () => <ScrollBarSample tone />,
     badge: () => <Real><RealProgress /></Real>,
     empty: () => <Real><RealEmpty /></Real>,
     motion: ({ preset }) => <MotionCurveSample preset={preset} />,

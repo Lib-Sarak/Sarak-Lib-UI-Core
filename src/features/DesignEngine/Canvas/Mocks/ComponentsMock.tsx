@@ -15,10 +15,10 @@ const BADGES: ReadonlyArray<{ variant: SarakBadgeVariant; label: string }> = [
     { variant: 'muted', label: 'Arquivado' },
 ];
 /** A barra de rolagem lê `--scroll-*`, que o tema resolve na raiz: a lista as refaz a partir das variáveis do escopo, para a prévia ver a opção. */
-const SCROLL_VARS = {
+export const SCROLL_VARS = {
     '--scroll-w': 'var(--sarak-scroll-width, 6px)',
     '--scroll-r': 'var(--sarak-scroll-radius, 10px)',
-    '--scroll-track': 'rgba(255, 255, 255, var(--sarak-scroll-track-opacity, 0.05))',
+    '--scroll-track': 'color-mix(in srgb, var(--sarak-text-main, #f2f6fb) calc(var(--sarak-scroll-track-opacity, 0.05) * 100%), transparent)',
     '--scroll-thumb-op': 'var(--sarak-scroll-thumb-opacity, 0.2)',
     '--scroll-thumb-hover': 'var(--sarak-scroll-thumb-hover-opacity, 0.5)',
 } as React.CSSProperties;
@@ -149,7 +149,7 @@ export const MockComponents: React.FC<{ tokens?: unknown }> = () => (
                 <div className={SECTION_TITLE}>Diálogo</div>
                 <ModalSurface />
             </div>
-            <div className="space-y-4" data-peek-group="scroll">
+            <div className="space-y-4" data-peek-group="scroll scrollTone">
                 <div className={SECTION_TITLE}>Lista com rolagem</div>
                 <div className="custom-scrollbar h-44 overflow-y-auto rounded-[var(--sarak-card-radius,10px)] border border-[var(--theme-border)] bg-[var(--theme-card)] p-3" style={SCROLL_VARS}>
                     {SCROLL_ROWS.map((row) => <div key={row} className="border-b border-[var(--theme-border)] py-3 text-xs text-[var(--theme-title)] last:border-b-0">{row}</div>)}

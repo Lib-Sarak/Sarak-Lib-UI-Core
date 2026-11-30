@@ -389,23 +389,24 @@ export const organicClayTheme: SarakThemePreset = {
     "motionDurationSlow": 0.4,
     "motionStaggerDelay": 0.05,
     "scrollWidth": {
-      "mob": 4,
-      "tab": 4,
-      "desk": 6
+        "mob": 4,
+        "tab": 6,
+        "desk": 8
     },
     "scrollRadius": {
-      "mob": 8,
-      "tab": 10,
-      "desk": 10
+        "mob": 10,
+        "tab": 10,
+        "desk": 10
     },
     "scrollTrackOpacity": 0.08,
     "scrollThumbOpacity": 0.35,
-    "scrollThumbHoverOpacity": 0.6,
+    "scrollThumbHoverOpacity": 0.65,
     "scrollPadding": {
-      "mob": 0,
-      "tab": 2,
-      "desk": 2
+        "mob": 0,
+        "tab": 1,
+        "desk": 2
     },
+    "scrollThumbTone": "text",
     "matrixGap": 12,
     "matrixRadius": 12,
     "matrixBlur": 10,
@@ -483,7 +484,7 @@ export const organicClayTheme: SarakThemePreset = {
     "statusErrorColor": "#ff8a80",
     "scrollTrackOpacity": 0.08,
     "scrollThumbOpacity": 0.35,
-    "scrollThumbHoverOpacity": 0.6,
+    "scrollThumbHoverOpacity": 0.65,
     "globalBackgroundImageUrl": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAgMTYwIj48ZyBmaWxsPSJub25lIiBzdHJva2U9IiNjNGE5NzUiIHN0cm9rZS13aWR0aD0iMS4yIiBzdHJva2Utb3BhY2l0eT0iLjIyIj48cGF0aCBkPSJNLTMwIDIzYzI0LTIwIDU2LTIwIDgwIDBzNTYgMjAgODAgMCA1Ni0yMCA4MCAwTS0zMCA0OWMyNC0yMCA1Ni0yMCA4MCAwczU2IDIwIDgwIDAgNTYtMjAgODAgME0tMzAgNzVjMjQtMjAgNTYtMjAgODAgMHM1NiAyMCA4MCAwIDU2LTIwIDgwIDBNLTMwIDEwMWMyNC0yMCA1Ni0yMCA4MCAwczU2IDIwIDgwIDAgNTYtMjAgODAgME0tMzAgMTI3YzI0LTIwIDU2LTIwIDgwIDBzNTYgMjAgODAgMCA1Ni0yMCA4MCAwIi8+PC9nPjxwYXRoIGZpbGw9IiMzNDJhMWYiIGZpbGwtb3BhY2l0eT0iLjA4IiBkPSJNMCAwaDE2MHYxNjBIMHoiLz48L3N2Zz4=",
     "globalBackgroundOpacity": 0.3
   }

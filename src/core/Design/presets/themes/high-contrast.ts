@@ -390,23 +390,24 @@ export const highContrastTheme: SarakThemePreset = {
     "motionDurationSlow": 0,
     "motionStaggerDelay": 0,
     "scrollWidth": {
-      "mob": 4,
-      "tab": 4,
-      "desk": 6
+        "mob": 8,
+        "tab": 10,
+        "desk": 12
     },
     "scrollRadius": {
-      "mob": 8,
-      "tab": 10,
-      "desk": 10
+        "mob": 3,
+        "tab": 3,
+        "desk": 3
     },
-    "scrollTrackOpacity": 0.08,
-    "scrollThumbOpacity": 0.35,
-    "scrollThumbHoverOpacity": 0.6,
+    "scrollTrackOpacity": 0.12,
+    "scrollThumbOpacity": 0.7,
+    "scrollThumbHoverOpacity": 1,
     "scrollPadding": {
-      "mob": 0,
-      "tab": 2,
-      "desk": 2
+        "mob": 1,
+        "tab": 2,
+        "desk": 2
     },
+    "scrollThumbTone": "text",
     "matrixGap": 12,
     "matrixRadius": 12,
     "matrixBlur": 10,
@@ -483,9 +484,9 @@ export const highContrastTheme: SarakThemePreset = {
     "shadowAmbientAlpha": 0,
     "shadowProjectionAlpha": 0,
     "vignetteOpacity": 0,
-    "scrollTrackOpacity": 0.08,
-    "scrollThumbOpacity": 0.35,
-    "scrollThumbHoverOpacity": 0.6,
+    "scrollTrackOpacity": 0.12,
+    "scrollThumbOpacity": 0.7,
+    "scrollThumbHoverOpacity": 1,
     "globalBackgroundImageUrl": "",
     "globalBackgroundOpacity": 1
   }

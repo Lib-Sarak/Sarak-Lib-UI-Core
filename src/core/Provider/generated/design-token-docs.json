@@ -2733,12 +2733,24 @@
    ]
   },
   {
+   "id": "scrollThumbTone",
+   "group": "scrollbars",
+   "label": "Tom do Cursor (Thumb)",
+   "kind": "aesthetic",
+   "modeDependent": false,
+   "usage": "De qual cor do tema vem o cursor da barra de rolagem: neutra (a de sempre), da marca ou discreta (a cor do texto). Opacidade e hover seguem os outros tokens.",
+   "interactsWith": [
+    "scrollThumbColor",
+    "scrollThumbOpacity"
+   ]
+  },
+  {
    "id": "scrollTrackOpacity",
    "group": "scrollbars",
    "label": "Opacidade do Trilho",
    "kind": "aesthetic",
    "modeDependent": true,
-   "usage": "Opacidade do trilho da barra de rolagem, branco sobre o fundo; valores baixos deixam só o cursor aparecer."
+   "usage": "Opacidade do trilho da barra de rolagem, na cor do texto do tema; valores baixos deixam só o cursor aparecer."
   },
   {
    "id": "scrollWidth",

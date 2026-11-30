@@ -1293,6 +1293,38 @@
     ]
   },
   {
+    "tokenId": "scrollThumbTone",
+    "name": "Tom do Cursor (Thumb)",
+    "description": "Escolhe o tom do cursor da barra de rolagem: neutro (a cor neutra da paleta, o padrão), da marca (a cor primária do tema) ou discreto (a cor do texto do tema).",
+    "type": "select",
+    "importance": 80,
+    "categories": [
+      "cores",
+      "layout",
+      "layout_and_navigation"
+    ],
+    "tags": [
+      "scroll",
+      "thumb",
+      "color"
+    ],
+    "databaseColumn": "layout_and_navigation",
+    "schemaOrigin": "scrollbars.ts",
+    "digitalTwins": [
+      "DesignInjector"
+    ],
+    "cssVariables": [],
+    "allowedValues": [
+      "neutral",
+      "primary",
+      "text"
+    ],
+    "relatedTokens": [
+      "scrollThumbColor",
+      "scrollThumbOpacity"
+    ]
+  },
+  {
     "tokenId": "scrollThumbOpacity",
     "name": "Opacidade (Thumb)",
     "description": "Opacidade padrão da barra de rolagem quando não interativa.",
@@ -2354,7 +2386,7 @@
   {
     "tokenId": "topbarBackgroundStyle",
     "name": "Tratamento do Fundo (Topbar)",
-    "description": "Fundo sólido, gradiente CSS ou textura local sem dependência de rede.",
+    "description": "Fundo sólido, gradiente CSS, textura local sem dependência de rede ou vidro (cor da barra translúcida, que deixa ver o que está por trás).",
     "type": "select",
     "importance": 80,
     "categories": [
@@ -2376,7 +2408,8 @@
     "allowedValues": [
       "solid",
       "gradient",
-      "texture"
+      "texture",
+      "glass"
     ],
     "relatedTokens": [
       "topbarColor",

@@ -85,6 +85,10 @@ export const SIDEBAR_PRESETS: ComponentPreset[] = [
     },
 ];
 
+/** A texturizada mostra o grão a sério e traça a linha da base mais grossa: sem cor própria (a paleta decide), é a espessura que a separa do fundo. */
+const TEXTURED_TOPBAR_GRAIN = 0.9;
+const TEXTURED_TOPBAR_EDGE_WIDTH = 4;
+
 export const TOPBAR_PRESETS: ComponentPreset[] = [
     {
         id: 'topbar-flat',
@@ -110,9 +114,9 @@ export const TOPBAR_PRESETS: ComponentPreset[] = [
     {
         id: 'topbar-glass',
         name: 'Vidro',
-        description: 'Desfoque forte por trás e itens em pílula: o conteúdo passa por baixo.',
+        description: 'Fundo translúcido com desfoque forte e itens em pílula: o fundo do aplicativo aparece, desfocado, por trás da barra.',
         keywords: ['vidro', 'glass', 'desfoque', 'blur'],
-        design: { topbarBlur: 30, topbarBorderSide: 'edge', topbarBorderWidth: 1, topbarActiveItemStyle: 'pill', topbarBackgroundStyle: 'solid' },
+        design: { topbarBlur: 30, topbarBorderSide: 'edge', topbarBorderWidth: 1, topbarActiveItemStyle: 'pill', topbarBackgroundStyle: 'glass' },
     },
     {
         id: 'topbar-compact',
@@ -131,9 +135,11 @@ export const TOPBAR_PRESETS: ComponentPreset[] = [
     {
         id: 'topbar-textured',
         name: 'Texturizada',
-        description: 'Fundo com textura, grão discreto e uma linha tracejada na base.',
+        description: 'Fundo com textura, grão visível e uma linha tracejada na base.',
         keywords: ['textura', 'texture', 'grao'],
-        design: { topbarBackgroundStyle: 'texture', topbarNoiseOpacity: 0.1, topbarBorderSide: 'edge', topbarBorderStyle: 'dashed', topbarBorderWidth: 1, },
+        design: {
+            topbarBackgroundStyle: 'texture', topbarNoiseOpacity: TEXTURED_TOPBAR_GRAIN, topbarBorderSide: 'edge', topbarBorderStyle: 'dashed', topbarBorderWidth: TEXTURED_TOPBAR_EDGE_WIDTH,
+        },
     },
 ];
 
