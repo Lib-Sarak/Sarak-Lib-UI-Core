@@ -1,20 +1,18 @@
 import { describe, it, expect } from 'vitest';
-import { MASTER_DESIGN_MAP } from '../../../../core/Design/master-map';
 import { TokenCatalog } from '../../../../core/Design/catalog';
-import { searchTokens, suggestQuery, buildCatalogMap, type SearchableToken } from '../token-search';
+import { suggestQuery, buildCatalogMap } from '../token-search';
+import { buildSearchableTokens } from '../../Main/hooks/searchableTokens';
+import { searchPanelTokens } from '../searchSubjects';
 import golden from './token-search.golden.json';
 
 const TOP = 3;
-const MIN_HIT_RATE = 0.9;
 const MAX_SEARCH_MS = 50;
 const MIN_GOLDEN_TERMS = 120;
 
 const catalogMap = buildCatalogMap(TokenCatalog);
-const buildTokens = (): SearchableToken[] => MASTER_DESIGN_MAP.components.flatMap((component) =>
-    component.tokens.map((token) => ({ ...token, componentLabel: component.label })),
-);
-const allTokens = buildTokens();
-const ids = (query: string): string[] => searchTokens(query, allTokens, catalogMap).map((token) => token.id);
+const catalogEntries = new Map(TokenCatalog.map((entry) => [entry.tokenId, entry]));
+const allTokens = buildSearchableTokens('pt', catalogEntries);
+const ids = (query: string): string[] => searchPanelTokens(query, 'pt', allTokens, catalogMap).map((token) => token.id);
 
 describe('termos de ouro da busca', () => {
     it(`tem ao menos ${MIN_GOLDEN_TERMS} termos, sem repetição`, () => {
@@ -32,10 +30,9 @@ describe('termos de ouro da busca', () => {
         expect(empty).toEqual([]);
     });
 
-    it(`ao menos ${MIN_HIT_RATE * 100}% dos termos trazem o token esperado entre os ${TOP} primeiros`, () => {
+    it(`nenhuma frase de ouro fica fora do top ${TOP}`, () => {
         const missed = golden.filter((entry) => !ids(entry.q).slice(0, TOP).some((id) => entry.expect.includes(id)));
         expect(missed.map((entry) => entry.q)).toEqual([]);
-        expect(1 - missed.length / golden.length).toBeGreaterThanOrEqual(MIN_HIT_RATE);
     });
 
     it.each([
@@ -45,6 +42,14 @@ describe('termos de ouro da busca', () => {
         ['espessura da borda', 'borderWidth'],
     ])('`%s` começa por %s', (query, first) => {
         expect(ids(query)[0]).toBe(first);
+    });
+
+    it.each([
+        ['sombra da barra de topo', 'pt'],
+        ['sombra de la barra superior', 'es'],
+    ] as const)('intersecta os assuntos da consulta `%s` pelo caminho do painel', (query, language) => {
+        const tokens = buildSearchableTokens(language, catalogEntries);
+        expect(searchPanelTokens(query, language, tokens, catalogMap)[0]?.id).toBe('topbarShadow');
     });
 
     it('o verbo de ação leva ao valor: `esconder claro escuro` abre a posição da escolha de modo', () => {
@@ -63,10 +68,10 @@ describe('termos de ouro da busca', () => {
     });
 
     it(`com ${allTokens.length} tokens, uma busca responde em menos de ${MAX_SEARCH_MS} ms, a fria e a morna`, () => {
-        const fresh = buildTokens();
+        const fresh = buildSearchableTokens('pt', catalogEntries);
         const timed = (): number => {
             const start = performance.now();
-            searchTokens('cor do botão', fresh, catalogMap);
+            searchPanelTokens('cor do botão', 'pt', fresh, catalogMap);
             return performance.now() - start;
         };
         expect(timed()).toBeLessThan(MAX_SEARCH_MS);

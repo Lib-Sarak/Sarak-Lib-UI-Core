@@ -137,6 +137,44 @@ describe('coluna de decisões — a busca leva ao token', () => {
         expect(screen.getByRole('button', { name: /Ajuste fino/ })).toHaveAttribute('aria-expanded', 'true');
         expect(screen.getByRole('button', { name: 'Mostrar só os principais' })).toBeInTheDocument();
     });
+
+    it('abrir uma opção de busca encerra a consulta e abre a decisão correspondente', async () => {
+        const { user } = renderPanel();
+        const search = screen.getByPlaceholderText('Buscar token...');
+        await user.type(search, 'forma');
+        const option = await waitFor(() => {
+            const found = document.querySelector<HTMLElement>('[data-search-option]');
+            expect(found).not.toBeNull();
+            return found as HTMLElement;
+        });
+        await user.click(option);
+
+        await screen.findByRole('heading', { level: 2, name: 'Forma' });
+        expect(screen.queryByPlaceholderText('Buscar token...')).toBeNull();
+    });
+
+    it('abrir um grupo de assunto encerra a busca e abre o grupo de presets', async () => {
+        const { user } = renderPanel();
+        const search = screen.getByPlaceholderText('Buscar token...');
+        await user.type(search, 'sombras');
+
+        const group = document.querySelector<HTMLElement>('[data-search-option-group="shadow"]');
+        expect(group).not.toBeNull();
+        if (!group) return;
+        await user.click(group);
+
+        await screen.findByRole('heading', { level: 2, name: 'Forma' });
+        expect(screen.queryByPlaceholderText('Buscar token...')).toBeNull();
+    });
+
+    it('abrir uma decisão sugerida no estado vazio encerra a busca', async () => {
+        const { user } = renderPanel();
+        await user.type(screen.getByPlaceholderText('Buscar token...'), 'qqzxxz');
+        await user.click(await screen.findByRole('button', { name: 'Cores' }));
+
+        await screen.findByRole('heading', { level: 2, name: 'Cores' });
+        expect(screen.queryByPlaceholderText('Buscar token...')).toBeNull();
+    });
 });
 
 describe('coluna de decisões — "Usar minha marca"', () => {

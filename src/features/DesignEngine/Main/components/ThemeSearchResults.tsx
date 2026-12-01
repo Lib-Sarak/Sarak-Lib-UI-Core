@@ -4,9 +4,10 @@ import { DecisionTokenList, enhanceToken, type ColumnTokenProps } from './Decisi
 import { useLibraryLanguage, useLibraryText } from '../../../../core/i18n/useLibraryText';
 import { COLUMN_DECISIONS, getDecision, type DecisionId, type TokenLocation } from '../../utils/decisions';
 import {
-    AREAS_FIRST_THRESHOLD, MAX_PER_GROUP, findOptionEntries, findPresetHits, groupByDecision, type LocatedResult, type ResultGroup,
+    AREAS_FIRST_THRESHOLD, MAX_PER_GROUP, findOptionEntries, findPresetGroupHits, findPresetGroupHitsByIds, findPresetHits, groupByDecision, type LocatedResult, type ResultGroup,
 } from '../../utils/searchGroups';
 import { suggestQuery } from '../../utils/token-search';
+import { resolveSearchSubject, resolveSearchSubjectGroups, searchSubjectHasTokenTargets } from '../../utils/searchSubjects';
 import { usePresetText } from '../../hooks/usePresetText';
 import type { SarakDesignToken } from '../../../../core/Design/types';
 
@@ -104,19 +105,28 @@ interface OptionsProps {
     tokenIndex: ReadonlyMap<string, TokenLocation>;
     text: Translate;
     onOpen: ThemeSearchResultsProps['onOpenToken'];
+    subjectGroupIds?: readonly string[];
 }
 
-const OptionEntries: React.FC<OptionsProps> = ({ query, tokenIndex, text, onOpen }) => {
+const OptionEntries: React.FC<OptionsProps> = ({ query, tokenIndex, text, onOpen, subjectGroupIds }) => {
     const presetText = usePresetText();
-    const entries = findOptionEntries(query, tokenIndex, (id) => decisionName(text, id));
-    const presetHits = findPresetHits(query, (preset) => presetText.preset(preset).name);
-    if (entries.length === 0 && presetHits.length === 0) return null;
+    const subjectGroups = subjectGroupIds ? findPresetGroupHitsByIds(subjectGroupIds, presetText.group) : [];
+    const groupHits = subjectGroupIds ? subjectGroups : findPresetGroupHits(query, presetText.group);
+    const entries = subjectGroupIds ? [] : findOptionEntries(query, tokenIndex, (id) => decisionName(text, id), (location) => sectionTitle(text, location) ?? '');
+    const excludedGroupIds = new Set(groupHits.map((group) => group.groupId));
+    const presetHits = subjectGroupIds ? [] : findPresetHits(query, (preset) => presetText.preset(preset).name, undefined, excludedGroupIds);
+    if (entries.length === 0 && presetHits.length === 0 && groupHits.length === 0) return null;
     return (
         <section aria-label={text('searchOptionsTitle')} className="flex flex-col gap-1">
             <h3 className="px-3 text-[length:var(--sarak-type-scale-tiny,11px)] font-black uppercase tracking-widest text-[var(--theme-muted)]">{text('searchOptionsTitle')}</h3>
             <ul className="flex flex-wrap gap-2">
+                {groupHits.map((group) => (
+                    <li key={`group:${group.groupId}`}>
+                        <button type="button" data-search-option-group={group.groupId} aria-label={text('searchOptionOpen', { place: group.name })} onClick={() => onOpen(group.decisionId)} className={`${pillClass} ${captionClass} border border-[var(--theme-border)] text-[var(--theme-title)]`}>{group.name}</button>
+                    </li>
+                ))}
                 {entries.map((entry) => {
-                    const place = [decisionName(text, entry.decisionId), entry.section].filter(Boolean).join(PATH_SEPARATOR);
+                    const place = [decisionName(text, entry.decisionId), sectionTitle(text, entry)].filter(Boolean).join(PATH_SEPARATOR);
                     return (
                         <li key={`${entry.decisionId}|${entry.section}`}>
                             <button type="button" data-search-option={place} aria-label={text('searchOptionOpen', { place })} onClick={() => onOpen(entry.decisionId)} className={`${pillClass} ${captionClass} border border-[var(--theme-border)] text-[var(--theme-title)]`}>{place}</button>
@@ -158,6 +168,10 @@ export const ThemeSearchResults: React.FC<ThemeSearchResultsProps> = ({ query, r
     const language = useLibraryLanguage();
     const [area, setArea] = useState<DecisionId | null>(null);
     const [expanded, setExpanded] = useState<ReadonlySet<DecisionId>>(new Set());
+    const subjectMatch = resolveSearchSubject(query, language);
+    const subjectIds = subjectMatch?.subjectIds ?? [];
+    const subjectGroupIds = subjectMatch ? [...new Set(subjectIds.flatMap(resolveSearchSubjectGroups))] : undefined;
+    const showEmptyState = results.length === 0 && (!subjectMatch || subjectIds.some(searchSubjectHasTokenTargets));
     useEffect(() => { setArea(null); setExpanded(new Set()); }, [query]);
 
     const located = results.flatMap((token) => {
@@ -166,7 +180,7 @@ export const ThemeSearchResults: React.FC<ThemeSearchResultsProps> = ({ query, r
     });
     const orphans = results.filter((token) => !tokenIndex.has(token.id));
     const groups = groupByDecision(located);
-    const areasFirst = located.length > AREAS_FIRST_THRESHOLD && area === null;
+    const areasFirst = !subjectMatch && located.length > AREAS_FIRST_THRESHOLD && area === null;
     const shown = area === null ? groups : groups.filter((group) => group.decisionId === area);
     const toggle = (id: DecisionId) => setExpanded((current) => {
         const next = new Set(current);
@@ -177,8 +191,14 @@ export const ThemeSearchResults: React.FC<ThemeSearchResultsProps> = ({ query, r
     return (
         <div className="flex flex-col gap-[var(--sarak-layout-gap-sm,12px)] p-[var(--sarak-layout-gap-sm,12px)]">
             <div className={`mb-2 ${captionClass} font-black uppercase tracking-widest text-[var(--theme-muted)]`}>{text('searchResultsTitle', { count: results.length })}</div>
-            {results.length === 0 && <EmptyState query={query} suggestion={suggestQuery(query, tokenProps.catalogMap)} text={text} onOpen={onOpenToken} />}
-            <OptionEntries query={query} tokenIndex={tokenIndex} text={text} onOpen={onOpenToken} />
+            {showEmptyState && <EmptyState query={query} suggestion={suggestQuery(query, tokenProps.catalogMap)} text={text} onOpen={onOpenToken} />}
+            <OptionEntries
+                query={query}
+                tokenIndex={tokenIndex}
+                text={text}
+                onOpen={onOpenToken}
+                subjectGroupIds={subjectGroupIds}
+            />
             {areasFirst && <AreaList groups={groups} text={text} onPick={(id) => { setArea(id); setExpanded(new Set([id])); }} />}
             {area !== null && located.length > AREAS_FIRST_THRESHOLD && (
                 <button type="button" onClick={() => setArea(null)} className={`${pillClass} ${captionClass} self-start font-semibold text-[var(--theme-primary)]`}>{text('searchAllAreas')}</button>

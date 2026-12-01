@@ -1,0 +1,1801 @@
+{
+  "subjects": [
+    {
+      "id": "scrollbar",
+      "terms": {
+        "pt": [
+          "barra de rolagem",
+          "barras de rolagem",
+          "rolagem",
+          "rolagens",
+          "scroll",
+          "scrollbar",
+          "scrollbars"
+        ],
+        "en": [
+          "scroll bar",
+          "scroll bars",
+          "scrollbar",
+          "scrollbars",
+          "scroll"
+        ],
+        "es": [
+          "barra de desplazamiento",
+          "barras de desplazamiento",
+          "scroll",
+          "scrollbar",
+          "scrollbars"
+        ],
+        "fr": [
+          "barre de défilement",
+          "barres de défilement",
+          "scroll",
+          "scrollbar",
+          "scrollbars"
+        ],
+        "de": [
+          "Bildlaufleiste",
+          "Bildlaufleisten",
+          "scroll",
+          "scrollbar",
+          "scrollbars"
+        ],
+        "it": [
+          "barra di scorrimento",
+          "barre di scorrimento",
+          "scroll",
+          "scrollbar",
+          "scrollbars"
+        ]
+      },
+      "tokenRules": [
+        {
+          "prefixes": [
+            "scroll"
+          ]
+        }
+      ],
+      "groups": [
+        "scroll",
+        "scrollTone"
+      ]
+    },
+    {
+      "id": "sidebar",
+      "terms": {
+        "pt": [
+          "barra lateral",
+          "barras laterais",
+          "lateral",
+          "laterais",
+          "sidebar",
+          "sidebars"
+        ],
+        "en": [
+          "sidebar",
+          "sidebars",
+          "side bar",
+          "side bars"
+        ],
+        "es": [
+          "barra lateral",
+          "barras laterales",
+          "sidebar",
+          "sidebars"
+        ],
+        "fr": [
+          "barre latérale",
+          "barres latérales",
+          "sidebar",
+          "sidebars"
+        ],
+        "de": [
+          "Seitenleiste",
+          "Seitenleisten",
+          "sidebar",
+          "sidebars"
+        ],
+        "it": [
+          "barra laterale",
+          "barre laterali",
+          "sidebar",
+          "sidebars"
+        ]
+      },
+      "tokenRules": [
+        {
+          "prefixes": [
+            "sidebar",
+            "nav",
+            "searchPositionSidebar"
+          ]
+        },
+        {
+          "exact": [
+            "isNavHidden"
+          ]
+        }
+      ],
+      "groups": [
+        "sidebar",
+        "barTone"
+      ]
+    },
+    {
+      "id": "topbar",
+      "terms": {
+        "pt": [
+          "barra de topo",
+          "barras de topo",
+          "barra de cima",
+          "barra superior",
+          "barras superiores",
+          "topbar",
+          "topbars",
+          "navbar",
+          "navbars"
+        ],
+        "en": [
+          "top bar",
+          "top bars",
+          "topbar",
+          "topbars",
+          "navbar",
+          "navbars"
+        ],
+        "es": [
+          "barra superior",
+          "barras superiores",
+          "topbar",
+          "topbars",
+          "navbar",
+          "navbars"
+        ],
+        "fr": [
+          "barre supérieure",
+          "barres supérieures",
+          "topbar",
+          "topbars",
+          "navbar",
+          "navbars"
+        ],
+        "de": [
+          "obere Leiste",
+          "obere Leisten",
+          "topbar",
+          "topbars",
+          "navbar",
+          "navbars"
+        ],
+        "it": [
+          "barra superiore",
+          "barre superiori",
+          "topbar",
+          "topbars",
+          "navbar",
+          "navbars"
+        ]
+      },
+      "tokenRules": [
+        {
+          "prefixes": [
+            "topbar",
+            "searchPositionTopbar"
+          ]
+        },
+        {
+          "exact": [
+            "navigationStyle",
+            "navbarLayout",
+            "isNavHidden",
+            "navItemActiveColor",
+            "navActiveMarkerColor",
+            "navActiveMarkerGlow",
+            "navItemRadius"
+          ]
+        }
+      ],
+      "groups": [
+        "topbar",
+        "barTone"
+      ]
+    },
+    {
+      "id": "bars",
+      "resolutionPriority": 10,
+      "terms": {
+        "pt": [
+          "barras de navegação",
+          "navigation bar",
+          "navigation bars",
+          "menu",
+          "menus",
+          "menu de navegação",
+          "menus de navegação",
+          "campo de busca",
+          "campo de pesquisa",
+          "chrome"
+        ],
+        "en": [
+          "navigation bar",
+          "navigation bars",
+          "menu",
+          "menus",
+          "navigation menu",
+          "search field",
+          "search box",
+          "chrome"
+        ],
+        "es": [
+          "barras de navegación",
+          "navigation bar",
+          "navigation bars",
+          "menú",
+          "menús",
+          "menu",
+          "menus",
+          "campo de búsqueda",
+          "campos de búsqueda",
+          "chrome"
+        ],
+        "fr": [
+          "barres de navigation",
+          "navigation bar",
+          "navigation bars",
+          "menu",
+          "menus",
+          "champ de recherche",
+          "chrome"
+        ],
+        "de": [
+          "Navigationsleiste",
+          "Navigationsleisten",
+          "navigation bar",
+          "navigation bars",
+          "Menü",
+          "Menüs",
+          "Suchfeld",
+          "chrome"
+        ],
+        "it": [
+          "barre di navigazione",
+          "navigation bar",
+          "navigation bars",
+          "menu",
+          "menu di navigazione",
+          "campo di ricerca",
+          "chrome"
+        ]
+      },
+      "tokenRules": [{ "categories": ["chrome-composition"] }],
+      "groups": [],
+      "composes": [
+        "sidebar",
+        "topbar"
+      ]
+    },
+    {
+      "id": "cards",
+      "terms": {
+        "pt": [
+          "cartão",
+          "cartões",
+          "card",
+          "cards"
+        ],
+        "en": [
+          "card",
+          "cards"
+        ],
+        "es": [
+          "tarjeta",
+          "tarjetas",
+          "card",
+          "cards"
+        ],
+        "fr": [
+          "carte",
+          "cartes",
+          "card",
+          "cards"
+        ],
+        "de": [
+          "Karte",
+          "Karten",
+          "card",
+          "cards"
+        ],
+        "it": [
+          "scheda",
+          "schede",
+          "card",
+          "cards"
+        ]
+      },
+      "tokenRules": [
+        {
+          "categories": [
+            "cards",
+            "cards-engine"
+          ]
+        }
+      ],
+      "groups": [
+        "cards",
+        "cardTextures"
+      ]
+    },
+    {
+      "id": "fonts",
+      "terms": {
+        "pt": [
+          "fonte",
+          "fontes",
+          "font",
+          "fonts",
+          "typeface",
+          "typefaces"
+        ],
+        "en": [
+          "font",
+          "fonts",
+          "typeface",
+          "typefaces"
+        ],
+        "es": [
+          "fuente",
+          "fuentes",
+          "font",
+          "fonts",
+          "typeface",
+          "typefaces"
+        ],
+        "fr": [
+          "police",
+          "polices",
+          "font",
+          "fonts",
+          "typeface",
+          "typefaces"
+        ],
+        "de": [
+          "Schriftart",
+          "Schriftarten",
+          "Schriften",
+          "font",
+          "fonts",
+          "typeface",
+          "typefaces"
+        ],
+        "it": [
+          "carattere",
+          "caratteri",
+          "font",
+          "fonts",
+          "typeface",
+          "typefaces"
+        ]
+      },
+      "tokenRules": [
+        {
+          "categories": [
+            "tipografia",
+            "typography"
+          ],
+          "excludeExact": [
+            "cardTitleColor",
+            "cardActionBtnText",
+            "cardSearchPlaceholderColor",
+            "cardSearchTextFocusColor",
+            "textColorMaster",
+            "textColorSecondary",
+            "textColorMuted",
+            "btnPrimaryText",
+            "inputTextColor",
+            "titleColor",
+            "subtitleColor",
+            "emphasisColor"
+          ]
+        },
+        {
+          "includes": [
+            "Font"
+          ]
+        }
+      ],
+      "groups": [
+        "fontPairs",
+        "typeScale",
+        "fonts"
+      ]
+    },
+    {
+      "id": "borders",
+      "terms": {
+        "pt": [
+          "contorno",
+          "contornos",
+          "borda",
+          "bordas",
+          "border",
+          "borders",
+          "outline",
+          "stroke"
+        ],
+        "en": [
+          "border",
+          "borders",
+          "outline",
+          "outlines",
+          "stroke",
+          "strokes"
+        ],
+        "es": [
+          "contorno",
+          "contornos",
+          "borde",
+          "bordes",
+          "border",
+          "borders",
+          "outline",
+          "stroke"
+        ],
+        "fr": [
+          "contour",
+          "contours",
+          "bordure",
+          "bordures",
+          "border",
+          "borders",
+          "outline",
+          "stroke"
+        ],
+        "de": [
+          "Kontur",
+          "Konturen",
+          "Rand",
+          "Ränder",
+          "border",
+          "borders",
+          "outline",
+          "stroke"
+        ],
+        "it": [
+          "contorno",
+          "contorni",
+          "bordo",
+          "bordi",
+          "border",
+          "borders",
+          "outline",
+          "stroke"
+        ]
+      },
+      "tokenRules": [
+        {
+          "prefixes": [
+            "border"
+          ],
+          "excludeIncludes": [
+            "Radius"
+          ]
+        },
+        {
+          "includes": [
+            "Border"
+          ],
+          "excludeIncludes": [
+            "Radius"
+          ]
+        },
+        {
+          "exact": [
+            "focusRingWidth"
+          ]
+        }
+      ],
+      "groups": [
+        "border"
+      ]
+    },
+    {
+      "id": "shadows",
+      "terms": {
+        "pt": [
+          "sombra",
+          "sombras",
+          "shadow",
+          "shadows",
+          "elevation"
+        ],
+        "en": [
+          "shadow",
+          "shadows",
+          "elevation"
+        ],
+        "es": [
+          "sombra",
+          "sombras",
+          "shadow",
+          "shadows",
+          "elevation"
+        ],
+        "fr": [
+          "ombre",
+          "ombres",
+          "shadow",
+          "shadows",
+          "elevation"
+        ],
+        "de": [
+          "Schatten",
+          "shadow",
+          "shadows",
+          "elevation"
+        ],
+        "it": [
+          "ombra",
+          "ombre",
+          "shadow",
+          "shadows",
+          "elevation"
+        ]
+      },
+      "tokenRules": [
+        {
+          "prefixes": [
+            "shadow"
+          ]
+        },
+        {
+          "includes": [
+            "Shadow"
+          ]
+        }
+      ],
+      "groups": [
+        "shadow",
+        "shadowDirection"
+      ]
+    },
+    {
+      "id": "corners",
+      "terms": {
+        "pt": [
+          "canto",
+          "cantos",
+          "raio",
+          "raios",
+          "corner",
+          "corners",
+          "radius",
+          "radii"
+        ],
+        "en": [
+          "corner",
+          "corners",
+          "radius",
+          "radii"
+        ],
+        "es": [
+          "esquina",
+          "esquinas",
+          "radio",
+          "radios",
+          "corner",
+          "corners",
+          "radius",
+          "radii"
+        ],
+        "fr": [
+          "coin",
+          "coins",
+          "rayon",
+          "rayons",
+          "corner",
+          "corners",
+          "radius",
+          "radii"
+        ],
+        "de": [
+          "Ecke",
+          "Ecken",
+          "Radius",
+          "Radien",
+          "corner",
+          "corners",
+          "radius",
+          "radii"
+        ],
+        "it": [
+          "angolo",
+          "angoli",
+          "raggio",
+          "raggi",
+          "corner",
+          "corners",
+          "radius",
+          "radii"
+        ]
+      },
+      "tokenRules": [
+        {
+          "includes": [
+            "Radius"
+          ]
+        }
+      ],
+      "groups": [
+        "corners"
+      ]
+    },
+    {
+      "id": "colors",
+      "resolutionPriority": 1,
+      "terms": {
+        "pt": [
+          "cor",
+          "cores",
+          "color",
+          "colors",
+          "colour",
+          "colours"
+        ],
+        "en": [
+          "color",
+          "colors",
+          "colour",
+          "colours"
+        ],
+        "es": [
+          "color",
+          "colores",
+          "colors",
+          "colour",
+          "colours"
+        ],
+        "fr": [
+          "couleur",
+          "couleurs",
+          "color",
+          "colors",
+          "colour",
+          "colours"
+        ],
+        "de": [
+          "Farbe",
+          "Farben",
+          "color",
+          "colors",
+          "colour",
+          "colours"
+        ],
+        "it": [
+          "colore",
+          "colori",
+          "color",
+          "colors",
+          "colour",
+          "colours"
+        ]
+      },
+      "tokenRules": [
+        {
+          "categories": [
+            "cores"
+          ]
+        },
+        {
+          "patterns": [
+            "(Color|Bg)$",
+            "^color",
+            "^status.*Color$"
+          ]
+        }
+      ],
+      "groups": [
+        "charts",
+        "badge",
+        "barTone"
+      ]
+    },
+    {
+      "id": "background",
+      "terms": {
+        "pt": [
+          "fundo",
+          "fundos",
+          "background",
+          "backgrounds",
+          "bg"
+        ],
+        "en": [
+          "background",
+          "backgrounds",
+          "bg"
+        ],
+        "es": [
+          "fondo",
+          "fondos",
+          "background",
+          "backgrounds",
+          "bg"
+        ],
+        "fr": [
+          "fond",
+          "fonds",
+          "arrière-plan",
+          "arrière-plans",
+          "background",
+          "backgrounds",
+          "bg"
+        ],
+        "de": [
+          "Hintergrund",
+          "Hintergründe",
+          "background",
+          "backgrounds",
+          "bg"
+        ],
+        "it": [
+          "sfondo",
+          "sfondi",
+          "background",
+          "backgrounds",
+          "bg"
+        ]
+      },
+      "tokenRules": [
+        {
+          "categories": [
+            "background"
+          ]
+        },
+        {
+          "prefixes": [
+            "bg",
+            "globalBackground",
+            "colorBg"
+          ]
+        },
+        {
+          "exact": [
+            "surfaceColor",
+            "cardBackgroundColor",
+            "modalOverlayBlur"
+          ]
+        }
+      ],
+      "groups": [
+        "atmosphere",
+        "gradient",
+        "textures"
+      ]
+    },
+    {
+      "id": "atmosphere",
+      "terms": {
+        "pt": [
+          "atmosfera",
+          "atmosferas",
+          "atmosphere",
+          "ambience"
+        ],
+        "en": [
+          "atmosphere",
+          "atmospheres",
+          "ambience"
+        ],
+        "es": [
+          "atmósfera",
+          "atmósferas",
+          "atmosphere",
+          "ambience"
+        ],
+        "fr": [
+          "atmosphère",
+          "atmosphères",
+          "atmosphere",
+          "ambience"
+        ],
+        "de": [
+          "Atmosphäre",
+          "Atmosphären",
+          "atmosphere",
+          "ambience"
+        ],
+        "it": [
+          "atmosfera",
+          "atmosfere",
+          "atmosphere",
+          "ambience"
+        ]
+      },
+      "tokenRules": [
+        {
+          "categories": [
+            "colors-and-atmosphere",
+            "sombra-luz",
+            "glassmorphism"
+          ]
+        }
+      ],
+      "groups": [
+        "atmosphere",
+        "gradient",
+        "material",
+        "glass",
+        "shadow",
+        "shadowDirection",
+        "border",
+        "textures"
+      ]
+    },
+    {
+      "id": "buttons",
+      "resolutionPriority": 10,
+      "terms": {
+        "pt": [
+          "botão",
+          "botões",
+          "button",
+          "buttons",
+          "cta"
+        ],
+        "en": [
+          "button",
+          "buttons",
+          "cta"
+        ],
+        "es": [
+          "botón",
+          "botones",
+          "button",
+          "buttons",
+          "cta"
+        ],
+        "fr": [
+          "bouton",
+          "boutons",
+          "button",
+          "buttons",
+          "cta"
+        ],
+        "de": [
+          "Schaltfläche",
+          "Schaltflächen",
+          "button",
+          "buttons",
+          "cta"
+        ],
+        "it": [
+          "pulsante",
+          "pulsanti",
+          "button",
+          "buttons",
+          "cta"
+        ]
+      },
+      "tokenRules": [
+        {
+          "prefixes": [
+            "btn",
+            "button"
+          ]
+        },
+        {
+          "categories": [
+            "botoes"
+          ]
+        }
+      ],
+      "groups": [
+        "buttons",
+        "buttonStyles"
+      ]
+    },
+    {
+      "id": "fields",
+      "terms": {
+        "pt": [
+          "campo",
+          "campos",
+          "entrada",
+          "entradas",
+          "field",
+          "fields",
+          "input",
+          "inputs"
+        ],
+        "en": [
+          "field",
+          "fields",
+          "input",
+          "inputs"
+        ],
+        "es": [
+          "campo",
+          "campos",
+          "field",
+          "fields",
+          "input",
+          "inputs"
+        ],
+        "fr": [
+          "champ",
+          "champs",
+          "field",
+          "fields",
+          "input",
+          "inputs"
+        ],
+        "de": [
+          "Feld",
+          "Felder",
+          "field",
+          "fields",
+          "input",
+          "inputs"
+        ],
+        "it": [
+          "campo",
+          "campi",
+          "field",
+          "fields",
+          "input",
+          "inputs"
+        ]
+      },
+      "tokenRules": [
+        {
+          "prefixes": [
+            "input",
+            "formField"
+          ]
+        },
+        {
+          "categories": [
+            "inputs",
+            "forms"
+          ]
+        }
+      ],
+      "groups": [
+        "inputs"
+      ]
+    },
+    {
+      "id": "tables",
+      "terms": {
+        "pt": [
+          "tabela",
+          "tabelas",
+          "table",
+          "tables",
+          "grid"
+        ],
+        "en": [
+          "table",
+          "tables",
+          "grid",
+          "grids"
+        ],
+        "es": [
+          "tabla",
+          "tablas",
+          "table",
+          "tables",
+          "grid"
+        ],
+        "fr": [
+          "tableau",
+          "tableaux",
+          "table",
+          "tables",
+          "grid"
+        ],
+        "de": [
+          "Tabelle",
+          "Tabellen",
+          "table",
+          "tables",
+          "grid"
+        ],
+        "it": [
+          "tabella",
+          "tabelle",
+          "table",
+          "tables",
+          "grid"
+        ]
+      },
+      "tokenRules": [
+        {
+          "prefixes": [
+            "table"
+          ]
+        }
+      ],
+      "groups": [
+        "tables"
+      ]
+    },
+    {
+      "id": "modals",
+      "terms": {
+        "pt": [
+          "modal",
+          "modais",
+          "diálogo",
+          "diálogos",
+          "modals",
+          "dialog",
+          "dialogs",
+          "overlay"
+        ],
+        "en": [
+          "modal",
+          "modals",
+          "dialog",
+          "dialogs",
+          "overlay"
+        ],
+        "es": [
+          "modal",
+          "modales",
+          "diálogo",
+          "diálogos",
+          "modals",
+          "dialog",
+          "dialogs",
+          "overlay"
+        ],
+        "fr": [
+          "modale",
+          "modales",
+          "dialogue",
+          "dialogues",
+          "modal",
+          "modals",
+          "dialog",
+          "dialogs",
+          "overlay"
+        ],
+        "de": [
+          "Modal",
+          "Modale",
+          "Dialog",
+          "Dialoge",
+          "modal",
+          "modals",
+          "dialog",
+          "dialogs",
+          "overlay"
+        ],
+        "it": [
+          "modale",
+          "modali",
+          "dialogo",
+          "dialoghi",
+          "modal",
+          "modals",
+          "dialog",
+          "dialogs",
+          "overlay"
+        ]
+      },
+      "tokenRules": [
+        {
+          "prefixes": [
+            "modal"
+          ]
+        },
+        {
+          "exact": [
+            "colorBgModal",
+            "zIndexModal"
+          ]
+        }
+      ],
+      "groups": [
+        "modal"
+      ]
+    },
+    {
+      "id": "icons",
+      "terms": {
+        "pt": [
+          "ícone",
+          "ícones",
+          "icon",
+          "icons"
+        ],
+        "en": [
+          "icon",
+          "icons"
+        ],
+        "es": [
+          "icono",
+          "iconos",
+          "icon",
+          "icons"
+        ],
+        "fr": [
+          "icône",
+          "icônes",
+          "icon",
+          "icons"
+        ],
+        "de": [
+          "Symbol",
+          "Symbole",
+          "icon",
+          "icons"
+        ],
+        "it": [
+          "icona",
+          "icone",
+          "icon",
+          "icons"
+        ]
+      },
+      "tokenRules": [
+        {
+          "includes": [
+            "Icon"
+          ]
+        },
+        {
+          "prefixes": [
+            "icon"
+          ]
+        }
+      ],
+      "groups": [
+        "icons"
+      ]
+    },
+    {
+      "id": "movement",
+      "terms": {
+        "pt": [
+          "movimento",
+          "movimentos",
+          "animação",
+          "animações",
+          "motion",
+          "animation",
+          "transition"
+        ],
+        "en": [
+          "motion",
+          "motions",
+          "animation",
+          "animations",
+          "transition"
+        ],
+        "es": [
+          "movimiento",
+          "movimientos",
+          "animación",
+          "animaciones",
+          "motion",
+          "animation",
+          "transition"
+        ],
+        "fr": [
+          "mouvement",
+          "mouvements",
+          "animation",
+          "animations",
+          "motion",
+          "transition"
+        ],
+        "de": [
+          "Bewegung",
+          "Bewegungen",
+          "Animation",
+          "Animationen",
+          "motion",
+          "animation",
+          "transition"
+        ],
+        "it": [
+          "movimento",
+          "movimenti",
+          "animazione",
+          "animazioni",
+          "motion",
+          "animation",
+          "transition"
+        ]
+      },
+      "tokenRules": [
+        {
+          "categories": [
+            "motion-and-animation",
+            "animacao",
+            "animações",
+            "timing"
+          ]
+        },
+        {
+          "prefixes": [
+            "motion",
+            "anim",
+            "pageTransition"
+          ]
+        }
+      ],
+      "groups": [
+        "motion",
+        "pageTransition"
+      ]
+    },
+    {
+      "id": "density",
+      "terms": {
+        "pt": [
+          "densidade",
+          "espaçamento",
+          "density",
+          "spacing",
+          "gap"
+        ],
+        "en": [
+          "density",
+          "spacing",
+          "gap"
+        ],
+        "es": [
+          "densidad",
+          "espaciado",
+          "density",
+          "spacing",
+          "gap"
+        ],
+        "fr": [
+          "densité",
+          "espacement",
+          "density",
+          "spacing",
+          "gap"
+        ],
+        "de": [
+          "Dichte",
+          "Abstand",
+          "density",
+          "spacing",
+          "gap"
+        ],
+        "it": [
+          "densità",
+          "spaziatura",
+          "density",
+          "spacing",
+          "gap"
+        ]
+      },
+      "tokenRules": [
+        {
+          "categories": [
+            "espacamento",
+            "espaçamento"
+          ]
+        },
+        {
+          "prefixes": [
+            "inputPadding"
+          ]
+        },
+        {
+          "patterns": [
+            "Density$",
+            "^layout(Gap|Padding)",
+            "^contentWidth$"
+          ]
+        }
+      ],
+      "groups": [
+        "density",
+        "contentWidth"
+      ]
+    },
+    {
+      "id": "glass",
+      "terms": {
+        "pt": [
+          "vidro",
+          "vidros",
+          "glass",
+          "glassmorphism",
+          "backdrop blur"
+        ],
+        "en": [
+          "glass",
+          "glasses",
+          "glassmorphism",
+          "backdrop blur"
+        ],
+        "es": [
+          "vidrio",
+          "vidrios",
+          "glass",
+          "glassmorphism",
+          "backdrop blur"
+        ],
+        "fr": [
+          "verre",
+          "verres",
+          "glass",
+          "glassmorphism",
+          "backdrop blur"
+        ],
+        "de": [
+          "Glas",
+          "Gläser",
+          "glass",
+          "glassmorphism",
+          "backdrop blur"
+        ],
+        "it": [
+          "vetro",
+          "vetri",
+          "glass",
+          "glassmorphism",
+          "backdrop blur"
+        ]
+      },
+      "tokenRules": [
+        {
+          "categories": [
+            "glassmorphism"
+          ]
+        },
+        {
+          "includes": [
+            "Glass"
+          ]
+        }
+      ],
+      "groups": [
+        "glass",
+        "material"
+      ]
+    },
+    {
+      "id": "texture",
+      "terms": {
+        "pt": [
+          "textura",
+          "texturas",
+          "texture",
+          "textures",
+          "grain",
+          "noise",
+          "pattern"
+        ],
+        "en": [
+          "texture",
+          "textures",
+          "pattern",
+          "patterns",
+          "grain",
+          "noise"
+        ],
+        "es": [
+          "textura",
+          "texturas",
+          "texture",
+          "textures",
+          "grain",
+          "noise",
+          "pattern"
+        ],
+        "fr": [
+          "texture",
+          "textures",
+          "grain",
+          "noise",
+          "pattern"
+        ],
+        "de": [
+          "Textur",
+          "Texturen",
+          "texture",
+          "textures",
+          "grain",
+          "noise",
+          "pattern"
+        ],
+        "it": [
+          "trama",
+          "trame",
+          "texture",
+          "textures",
+          "grain",
+          "noise",
+          "pattern"
+        ]
+      },
+      "tokenRules": [
+        {
+          "categories": [
+            "texturas",
+            "ruído"
+          ]
+        },
+        {
+          "includes": [
+            "Texture",
+            "Noise",
+            "Grain"
+          ]
+        },
+        {
+          "prefixes": [
+            "texture"
+          ]
+        }
+      ],
+      "groups": [
+        "textures",
+        "cardTextures",
+        "atmosphere"
+      ]
+    },
+    {
+      "id": "personality",
+      "terms": {
+        "pt": [
+          "personalidade",
+          "personalidades",
+          "personality",
+          "personalities"
+        ],
+        "en": [
+          "personality",
+          "personalities"
+        ],
+        "es": [
+          "personalidad",
+          "personalidades",
+          "personality",
+          "personalities"
+        ],
+        "fr": [
+          "personnalité",
+          "personnalités",
+          "personality",
+          "personalities"
+        ],
+        "de": [
+          "Persönlichkeit",
+          "Persönlichkeiten",
+          "personality",
+          "personalities"
+        ],
+        "it": [
+          "personalità",
+          "personality",
+          "personalities"
+        ]
+      },
+      "tokenRules": [],
+      "groups": [
+        "personalities"
+      ]
+    },
+    {
+      "id": "charts",
+      "terms": {
+        "pt": [
+          "gráfico",
+          "gráficos",
+          "chart",
+          "charts",
+          "graph",
+          "graphs"
+        ],
+        "en": [
+          "chart",
+          "charts",
+          "graph",
+          "graphs"
+        ],
+        "es": [
+          "gráfico",
+          "gráficos",
+          "gráfica",
+          "gráficas",
+          "chart",
+          "charts",
+          "graph",
+          "graphs"
+        ],
+        "fr": [
+          "graphique",
+          "graphiques",
+          "chart",
+          "charts",
+          "graph",
+          "graphs"
+        ],
+        "de": [
+          "Diagramm",
+          "Diagramme",
+          "chart",
+          "charts",
+          "graph",
+          "graphs"
+        ],
+        "it": [
+          "grafico",
+          "grafici",
+          "chart",
+          "charts",
+          "graph",
+          "graphs"
+        ]
+      },
+      "tokenRules": [
+        {
+          "prefixes": [
+            "chart"
+          ]
+        },
+        {
+          "categories": [
+            "gráficos",
+            "data-and-charts"
+          ]
+        }
+      ],
+      "groups": [
+        "charts"
+      ]
+    },
+    {
+      "id": "controls",
+      "terms": {
+        "pt": [
+          "controle",
+          "controles",
+          "interruptor",
+          "interruptores",
+          "switch",
+          "switches"
+        ],
+        "en": [
+          "control",
+          "controls",
+          "switch",
+          "switches"
+        ],
+        "es": [
+          "control",
+          "controles",
+          "interruptor",
+          "interruptores",
+          "switch",
+          "switches"
+        ],
+        "fr": [
+          "commande",
+          "commandes",
+          "interrupteur",
+          "interrupteurs",
+          "switch",
+          "switches"
+        ],
+        "de": [
+          "Schalter",
+          "switch",
+          "switches"
+        ],
+        "it": [
+          "interruttore",
+          "interruttori",
+          "switch",
+          "switches"
+        ]
+      },
+      "tokenRules": [
+        {
+          "prefixes": [
+            "switch",
+            "checkbox",
+            "radio"
+          ]
+        }
+      ],
+      "groups": [
+        "switch"
+      ]
+    },
+    {
+      "id": "states",
+      "terms": {
+        "pt": [
+          "estado",
+          "estados",
+          "status",
+          "badge",
+          "empty state"
+        ],
+        "en": [
+          "state",
+          "states",
+          "status",
+          "badge",
+          "empty state"
+        ],
+        "es": [
+          "estado",
+          "estados",
+          "status",
+          "badge",
+          "empty state"
+        ],
+        "fr": [
+          "état",
+          "états",
+          "statut",
+          "status",
+          "badge",
+          "empty state"
+        ],
+        "de": [
+          "Status",
+          "Zustand",
+          "Zustände",
+          "status",
+          "badge",
+          "empty state"
+        ],
+        "it": [
+          "stato",
+          "stati",
+          "badge",
+          "status",
+          "empty state"
+        ]
+      },
+      "tokenRules": [
+        {
+          "prefixes": [
+            "status",
+            "badge",
+            "emptyState",
+            "skeleton",
+            "progressBar"
+          ]
+        }
+      ],
+      "groups": [
+        "badge",
+        "emptyState"
+      ]
+    },
+    {
+      "id": "notifications",
+      "terms": {
+        "pt": [
+          "notificação",
+          "notificações",
+          "aviso",
+          "avisos",
+          "notification",
+          "notifications",
+          "toast"
+        ],
+        "en": [
+          "notification",
+          "notifications",
+          "notice",
+          "notices",
+          "alert",
+          "alerts",
+          "toast",
+          "toasts"
+        ],
+        "es": [
+          "notificación",
+          "notificaciones",
+          "aviso",
+          "avisos",
+          "notification",
+          "notifications",
+          "toast"
+        ],
+        "fr": [
+          "notification",
+          "notifications",
+          "alerte",
+          "alertes",
+          "toast"
+        ],
+        "de": [
+          "Benachrichtigung",
+          "Benachrichtigungen",
+          "Hinweis",
+          "Hinweise",
+          "notification",
+          "notifications",
+          "toast"
+        ],
+        "it": [
+          "notifica",
+          "notifiche",
+          "avviso",
+          "avvisi",
+          "notification",
+          "notifications",
+          "toast"
+        ]
+      },
+      "tokenRules": [
+        {
+          "prefixes": [
+            "toast"
+          ]
+        },
+        {
+          "exact": [
+            "chromeNotificationsPosition"
+          ]
+        }
+      ],
+      "groups": [
+        "notice"
+      ]
+    },
+    {
+      "id": "layout",
+      "terms": {
+        "pt": [
+          "layout"
+        ],
+        "en": [
+          "layout",
+          "layouts"
+        ],
+        "es": [
+          "diseño",
+          "diseños",
+          "layout",
+          "layouts"
+        ],
+        "fr": [
+          "mise en page",
+          "layout",
+          "layouts"
+        ],
+        "de": [
+          "Layout",
+          "Layouts"
+        ],
+        "it": [
+          "layout",
+          "layouts"
+        ]
+      },
+      "tokenRules": [
+        {
+          "prefixes": [
+            "layout"
+          ]
+        },
+        {
+          "exact": [
+            "maxContentWidth"
+          ]
+        }
+      ],
+      "groups": [
+        "contentWidth",
+        "density"
+      ]
+    }
+  ]
+}

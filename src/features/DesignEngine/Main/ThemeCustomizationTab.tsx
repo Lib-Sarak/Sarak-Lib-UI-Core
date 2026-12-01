@@ -116,7 +116,7 @@ export const ThemeCustomizationTab: React.FC<ThemeCustomizationTabProps> = ({ on
     }, [decisionIds, dirtyIds, resetToken]);
     // Abrir um resultado da busca sai dela: a coluna mostra a decisão com o token, não a lista de resultados.
     const openFromColumn = useCallback((decisionId: DecisionId, tokenId?: string) => {
-        if (tokenId) setSearchQuery('');
+        setSearchQuery('');
         openDecision(decisionId, tokenId);
     }, [openDecision, setSearchQuery]);
     const handleBrandGenerated = useCallback(() => {

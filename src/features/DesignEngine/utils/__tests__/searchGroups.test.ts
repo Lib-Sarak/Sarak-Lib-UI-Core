@@ -30,12 +30,12 @@ describe('searchGroups', () => {
         ]);
 
         it('acha a seção pelo nome e a lista uma vez só', () => {
-            expect(findOptionEntries('cantos', index, label)).toEqual([{ decisionId: 'shape', section: 'Cantos' }]);
-            expect(findOptionEntries('barra lateral', index, label)).toEqual([{ decisionId: 'layout', section: 'Barra lateral' }]);
+            expect(findOptionEntries('cantos', index, label)).toEqual([{ decisionId: 'shape', layer: 'rest', section: 'Cantos' }]);
+            expect(findOptionEntries('barra lateral', index, label)).toEqual([{ decisionId: 'layout', layer: 'bar', section: 'Barra lateral' }]);
         });
 
         it('acha a decisão inteira quando o token mora na raiz dela', () => {
-            expect(findOptionEntries('fontes', index, label)).toEqual([{ decisionId: 'fonts', section: '' }]);
+            expect(findOptionEntries('fontes', index, label)).toEqual([{ decisionId: 'fonts', layer: 'main', section: '' }]);
         });
 
         it('consulta que não casa com nenhum nome não traz opção', () => {

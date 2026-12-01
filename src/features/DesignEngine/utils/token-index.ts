@@ -30,6 +30,10 @@ export interface TokenIndex {
     names: Set<string>[];
     /** Categorias do catálogo: classificação curada; numa consulta de vários termos, a palavra (ou seu plural) nela vale como no nome. */
     category: Set<string>;
+    /** Configured option labels used to rank action requests. */
+    options: Set<string>;
+    /** Token identifiers, kept separate so action words in IDs rank predictably. */
+    identifier: Set<string>;
     other: Set<string>;
 }
 
@@ -46,6 +50,45 @@ export const tokenizeText = (text: string): string[] =>
         .split(/[^a-z0-9]+/)
         .filter((word) => word.length > 1 && !STOP_WORDS.has(word));
 
+const PLURAL_SUFFIXES: readonly { suffix: string; replacements: readonly string[] }[] = [
+    { suffix: 'ies', replacements: ['y'] },
+    { suffix: 'eaux', replacements: ['eau'] },
+    { suffix: 'aux', replacements: ['al'] },
+    { suffix: 'ais', replacements: ['al'] },
+    { suffix: 'eis', replacements: ['el'] },
+    { suffix: 'ois', replacements: ['ol'] },
+    { suffix: 'oes', replacements: ['ao'] },
+    { suffix: 'aes', replacements: ['ao'] },
+    { suffix: 'ens', replacements: ['em'] },
+    { suffix: 'ces', replacements: ['z'] },
+    { suffix: 'ten', replacements: ['t'] },
+    { suffix: 'en', replacements: ['e'] },
+    { suffix: 'es', replacements: [''] },
+    { suffix: 's', replacements: [''] },
+    { suffix: 'i', replacements: ['o', 'e'] },
+    { suffix: 'e', replacements: ['', 'a', 'o'] },
+];
+
+/**
+ * Mantém a palavra original e acrescenta radicais de plurais regulares em PT, EN, ES, FR, DE e IT.
+ * Cobre terminações previsíveis (incluindo -ens→-em e -ais→-al em português); plurais irregulares e
+ * mudanças internas específicas de idioma continuam dependendo dos termos explícitos do catálogo.
+ */
+export const wordVariants = (word: string): Set<string> => {
+    const normalized = normalizeText(word);
+    const variants = new Set([normalized]);
+    PLURAL_SUFFIXES.filter(({ suffix }) => normalized.length > suffix.length && normalized.endsWith(suffix)).forEach((rule) =>
+        rule.replacements.forEach((replacement) => variants.add(normalized.slice(0, -rule.suffix.length) + replacement)));
+    return variants;
+};
+
+export const wordsMatch = (left: string, right: string): boolean => {
+    const rightVariants = wordVariants(right);
+    return [...wordVariants(left)].some((variant) => rightVariants.has(variant));
+};
+
+const indexedWords = (text: string): string[] => tokenizeText(text).flatMap((word) => [...wordVariants(word)]);
+
 const buildIndex = (token: SearchableToken, entry: CatalogSearchEntry | undefined): TokenIndex => {
     const idWords = token.id.replace(/([a-z0-9])([A-Z])/g, '$1 $2');
     const optionLabels = (token.options ?? token.constraints?.options ?? []).map((option) => option.label ?? '');
@@ -55,10 +98,12 @@ const buildIndex = (token: SearchableToken, entry: CatalogSearchEntry | undefine
     ];
     const names = [token.label, entry?.name ?? '', token.localizedLabel ?? ''].map((name) => new Set(tokenizeText(name)));
     return {
-        title: new Set(names.flatMap((name) => [...name])),
+        title: new Set(names.flatMap((name) => [...name].flatMap((word) => [...wordVariants(word)]))),
         names,
-        category: new Set((entry?.categories ?? []).flatMap(tokenizeText)),
-        other: new Set([normalizeText(token.id), ...otherTexts.flatMap(tokenizeText)])
+        category: new Set((entry?.categories ?? []).flatMap(indexedWords)),
+        options: new Set([...optionLabels, ...(token.localizedOptions ?? [])].flatMap(indexedWords)),
+        identifier: new Set(indexedWords(idWords)),
+        other: new Set([normalizeText(token.id), ...otherTexts.flatMap(indexedWords)])
     };
 };
 
@@ -79,5 +124,18 @@ export const indexOf = (token: SearchableToken, entry: CatalogSearchEntry | unde
     const index = buildIndex(token, entry);
     indexCache.set(token.id, { label: token.label, localized, entry, index });
     return index;
+};
+
+export const buildTokenVocabulary = <T extends SearchableToken>(
+    tokens: readonly T[],
+    catalogMap: ReadonlyMap<string, CatalogSearchEntry>,
+    initialWords: Iterable<string> = [],
+): Set<string> => {
+    const vocabulary = new Set(initialWords);
+    tokens.forEach((token) => {
+        const index = indexOf(token, catalogMap.get(token.id));
+        [index.title, index.other, index.category].forEach((words) => words.forEach((word) => vocabulary.add(word)));
+    });
+    return vocabulary;
 };
 

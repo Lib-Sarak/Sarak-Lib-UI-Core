@@ -64,7 +64,7 @@ describe('ThemeSearchResults', () => {
 
         it('mostra cada decisão com a contagem, até 5 por grupo, e o resto sob "Ver todos"', async () => {
             const entries = [...manyIn('layout', 'lay', 8), ...manyIn('shape', 'shp', 3)];
-            renderResults(entries.map((e) => e.token), vi.fn(), indexOf(entries));
+            renderResults(entries.map((e) => e.token), vi.fn(), indexOf(entries), 'lay0');
 
             const layout = screen.getByRole('region', { name: 'Layout (8)' });
             expect(screen.getByRole('region', { name: 'Forma (3)' })).toBeInTheDocument();
@@ -77,7 +77,7 @@ describe('ThemeSearchResults', () => {
 
         it('com mais de 20 resultados abre primeiro as áreas, e a área escolhida abre inteira', async () => {
             const entries = [...manyIn('layout', 'lay', 14), ...manyIn('shape', 'shp', 9)];
-            renderResults(entries.map((e) => e.token), vi.fn(), indexOf(entries));
+            renderResults(entries.map((e) => e.token), vi.fn(), indexOf(entries), 'lay0');
 
             expect(screen.queryByTestId('search-result-path')).toBeNull();
             await userEvent.click(screen.getByRole('button', { name: 'Layout (14)' }));
@@ -90,7 +90,7 @@ describe('ThemeSearchResults', () => {
         it('só com o teclado: Tab chega ao resultado e Enter abre o token', async () => {
             const onOpenToken = vi.fn();
             const entries = manyIn('layout', 'lay', 2);
-            renderResults(entries.map((e) => e.token), onOpenToken, indexOf(entries));
+            renderResults(entries.map((e) => e.token), onOpenToken, indexOf(entries), 'lay0');
 
             await userEvent.tab();
             expect(screen.getByRole('button', { name: /Abrir lay 0/ })).toHaveFocus();
@@ -100,10 +100,12 @@ describe('ThemeSearchResults', () => {
 
         it('acha o lugar das opções: a seção cujo nome casa com a consulta leva à decisão', async () => {
             const onOpenToken = vi.fn();
-            const entries = [{ token: token('a', 'A'), location: { decisionId: 'shape', layer: 'rest', section: 'Cantos' } as TokenLocation }];
-            renderResults([], onOpenToken, indexOf(entries), 'cantos');
+            const entries = [{ token: token('a', 'A'), location: { decisionId: 'shape', layer: 'rest', section: 'Geometria e Bordas' } as TokenLocation }];
+            renderResults([], onOpenToken, indexOf(entries), 'geometria');
 
-            await userEvent.click(screen.getByRole('button', { name: 'Abrir Forma › Cantos' }));
+            const option = document.querySelector<HTMLElement>('[data-search-option]');
+            expect(option).not.toBeNull();
+            if (option) await userEvent.click(option);
             expect(onOpenToken).toHaveBeenCalledWith('shape');
         });
     });
@@ -152,5 +154,60 @@ describe('ThemeSearchResults — a linha de caminho da área Barras', () => {
             expect(QUESTIONS as readonly string[]).not.toContain(section);
             expect(section.length).toBeGreaterThan(0);
         });
+    });
+});
+
+describe('ThemeSearchResults — caminho de grupo por pergunta', () => {
+    const LANGUAGES = ['pt', 'en', 'es', 'fr', 'de', 'it'] as const;
+
+    it.each(LANGUAGES)('%s: mostra o título traduzido da pergunta no grupo de opções', (language) => {
+        const questionIndex = new Map<string, TokenLocation>([
+            ['token-in-question', { decisionId: 'bars', layer: 'question', section: 'where' }],
+        ]);
+        render(
+            <SarakUIProvider options={{ i18n: { languages: [language], language } }}>
+                <ThemeSearchResults
+                    query="where"
+                    results={[]}
+                    tokenIndex={questionIndex}
+                    onOpenToken={vi.fn()}
+                    catalogMap={new Map()}
+                    draft={{} as never}
+                    updateDraft={vi.fn()}
+                    previewDevice="desktop"
+                />
+            </SarakUIProvider>,
+        );
+
+        const option = document.querySelector<HTMLElement>('[data-search-option]');
+        expect(option).not.toBeNull();
+        expect(option?.dataset.searchOption).toContain(' › ');
+        expect(option?.dataset.searchOption).not.toMatch(/ › where$/);
+    });
+});
+
+describe('ThemeSearchResults — grupo de assunto', () => {
+    const LANGUAGES = ['pt', 'en', 'es', 'fr', 'de', 'it'] as const;
+
+    it.each(LANGUAGES)('%s: mostra os grupos do assunto pelo título traduzido', (language) => {
+        render(
+            <SarakUIProvider options={{ i18n: { languages: [language], language } }}>
+                <ThemeSearchResults
+                    query="shadow"
+                    results={[]}
+                    tokenIndex={new Map()}
+                    onOpenToken={vi.fn()}
+                    catalogMap={new Map()}
+                    draft={{} as never}
+                    updateDraft={vi.fn()}
+                    previewDevice="desktop"
+                />
+            </SarakUIProvider>,
+        );
+
+        const group = document.querySelector<HTMLElement>('[data-search-option-group="shadow"]');
+        expect(group).not.toBeNull();
+        expect(group?.textContent?.trim()).not.toBe('shadow');
+        expect(document.querySelector('[data-search-option-group="shadowDirection"]')).not.toBeNull();
     });
 });

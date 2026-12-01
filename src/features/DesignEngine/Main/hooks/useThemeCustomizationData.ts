@@ -1,9 +1,10 @@
 import { useMemo } from 'react';
 import { MASTER_DESIGN_MAP } from '../../../../core/Design/master-map';
 import { TokenCatalog } from '../../../../core/Design/catalog';
-import { searchTokens, buildCatalogMap } from '../../utils/token-search';
+import { buildCatalogMap } from '../../utils/token-search';
 import { useLibraryLanguage } from '../../../../core/i18n/useLibraryText';
 import { buildSearchableTokens } from './searchableTokens';
+import { searchPanelTokens } from '../../utils/searchSubjects';
 import { buildDecisionContext } from '../../utils/decisionContext';
 import { buildTokenIndex, decisionTokenIds, DECISIONS, type DecisionId } from '../../utils/decisions';
 
@@ -40,7 +41,8 @@ export function useThemeCustomizationData(searchQuery: string) {
 
     const filteredResults = useMemo(() => {
         if (!searchQuery) return null;
-        return searchTokens(searchQuery, buildSearchableTokens(language, catalogMap), searchCatalog);
+        const searchableTokens = buildSearchableTokens(language, catalogMap);
+        return searchPanelTokens(searchQuery, language, searchableTokens, searchCatalog);
     }, [searchQuery, searchCatalog, language, catalogMap]);
 
     return {

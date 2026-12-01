@@ -17,6 +17,7 @@ export interface ResultGroup {
 
 export interface OptionEntry {
     decisionId: DecisionId;
+    layer: TokenLocation['layer'];
     /** Vazio quando a consulta aponta para a decisão inteira, não para uma seção dela. */
     section: string;
 }
@@ -42,16 +43,20 @@ export const findOptionEntries = (
     query: string,
     tokenIndex: ReadonlyMap<string, TokenLocation>,
     decisionLabel: (id: DecisionId) => string,
+    sectionLabel: (location: TokenLocation) => string = (location) => location.section ?? '',
 ): OptionEntry[] => {
     const seen = new Set<string>();
     const entries: OptionEntry[] = [];
     tokenIndex.forEach((location) => {
-        const section = location.section ?? '';
-        const matched = section ? matchesText(query, section) : matchesText(query, decisionLabel(location.decisionId));
-        const key = `${location.decisionId}|${section}`;
+        const section = sectionLabel(location);
+        const rawSection = location.section ?? '';
+        const matched = section || rawSection
+            ? matchesText(query, section) || matchesText(query, rawSection)
+            : matchesText(query, decisionLabel(location.decisionId));
+        const key = `${location.decisionId}|${section || rawSection}`;
         if (!matched || seen.has(key)) return;
         seen.add(key);
-        entries.push({ decisionId: location.decisionId, section });
+        entries.push({ decisionId: location.decisionId, layer: location.layer, section: location.section ?? '' });
     });
     return entries.slice(0, MAX_OPTION_ENTRIES);
 };
@@ -63,6 +68,37 @@ export interface PresetHit {
     name: string;
 }
 
+export interface PresetGroupHit {
+    groupId: string;
+    decisionId: DecisionId;
+    name: string;
+}
+
+interface SearchablePresetGroup {
+    id: string;
+    decisionId: DecisionId;
+}
+
+const SEARCHABLE_PRESET_GROUPS: readonly SearchablePresetGroup[] = [
+    { id: 'personalities', decisionId: 'theme' },
+    ...PRESET_GROUPS.map((group) => ({ id: group.id, decisionId: group.decision as DecisionId })),
+];
+
+export const findPresetGroupHitsByIds = (
+    groupIds: readonly string[],
+    resolveName: (groupId: string) => string,
+): PresetGroupHit[] => SEARCHABLE_PRESET_GROUPS.flatMap((group) => groupIds.includes(group.id)
+    ? [{ groupId: group.id, decisionId: group.decisionId, name: resolveName(group.id) }]
+    : []);
+
+export const findPresetGroupHits = (
+    query: string,
+    resolveName: (groupId: string) => string,
+): PresetGroupHit[] => SEARCHABLE_PRESET_GROUPS.flatMap((group) => {
+    const name = resolveName(group.id);
+    return matchesText(query, name) ? [{ groupId: group.id, decisionId: group.decisionId, name }] : [];
+});
+
 const MAX_PRESET_HITS = 8;
 
 /**
@@ -70,13 +106,18 @@ const MAX_PRESET_HITS = 8;
  * decisão do grupo do preset. Os grupos por opção de um token só (texturas, fontes) ficam de fora quando a consulta
  * casaria com dezenas deles: a busca devolve o grupo, não as quarenta texturas.
  */
-export const findPresetHits = (query: string, resolveName: (preset: ComponentPreset) => string, limit = MAX_PRESET_HITS): PresetHit[] => {
+export const findPresetHits = (
+    query: string,
+    resolveName: (preset: ComponentPreset) => string,
+    limit = MAX_PRESET_HITS,
+    excludedGroupIds: ReadonlySet<string> = new Set(),
+): PresetHit[] => {
     const hits: PresetHit[] = [];
     const searchable = [
         { id: 'personalities', decision: 'theme' as DecisionId, presets: PERSONALITIES as readonly ComponentPreset[] },
         ...PRESET_GROUPS.map((group) => ({ id: group.id, decision: group.decision as DecisionId, presets: group.presets })),
     ];
-    searchable.forEach((group) => group.presets.forEach((preset) => {
+    searchable.filter((group) => !excludedGroupIds.has(group.id)).forEach((group) => group.presets.forEach((preset) => {
         const name = resolveName(preset);
         const matched = matchesText(query, name) || (preset.keywords ?? []).some((word) => matchesText(query, word));
         if (matched && !hits.some((hit) => hit.presetId === preset.id)) hits.push({ presetId: preset.id, groupId: group.id, decisionId: group.decision, name });
