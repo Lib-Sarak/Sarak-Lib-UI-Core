@@ -3,7 +3,7 @@ tipo: "plan"
 titulo: "Lote de quatro temas nas lacunas medidas e paleta própria do corporate-ledger"
 objetivo: "Criar quatro temas onde o catálogo tem lacuna medida (claro amarelo, claro neutro, escuro de fundo médio, escuro contido) e dar ao corporate-ledger uma paleta que não seja a do aurora-veil"
 dominio: "Temas"
-status: "🔴 Reprovado"
+status: "🔵 Aguarda decisão do dono"
 prioridade: "Média"
 tags: ["plan", "temas", "catalogo", "diversidade"]
 relacionados: ["[[09-temas-e-presets]]", "[[06-painel-de-customizacao-e-preview]]", "[[11-testes-e-cobertura]]"]
@@ -314,6 +314,53 @@ Fora do repositório: `C:\tmp\sarak-previa-196\proposta.md` e `amostras.html`, r
 - `boot:measure` segue o backlog #5 (472,4 KB, teto 470,5 KB); não mexi.
 - Não rodei de novo as nove specs de navegador inteiras (só as quatro ligadas ao cromo, à rolagem e à grade); as demais não leem a barra lateral da Ardósia.
 
+## Resumo da execução (correção 4: achado 1 do veredito de 2026-12-01 sobre Mostarda e Musgo em `presetsReadable`) — 2026-12-01
+
+**Resultado:** Concluído. O veredito indicava ajustar o rodapé; a medição mostrou que o rodapé não é a causa (ver Decisões), e a correção foi outra, dentro do mesmo escopo (só `mostarda.ts` e `musgo.ts`).
+
+**Estado do worktree ao iniciar** (`git status --short`, sem as linhas de `dist/`; 37 linhas)
+Os quatro temas novos e o `ardosiaPrimaria.test.ts` como não rastreados; `corporate-ledger.ts`, `all.ts`, `index.ts`, `loaders.ts`, os testes de tema, as specs de navegador, `sarak-ui/*`, os snapshots, `themeDescriptions.ts`, `cardsThemes.generated.ts`, `catalog.generated.ts`, `buildInfo.ts` (dois), `TypographyCatalog.tsx` e o teste dele, `specs/00-indice.md` e esta plan como modificados. Ao entregar, a lista de arquivos é a mesma, mais arquivos de **outra tarefa** que apareceram depois da fotografia e que não toquei: `bin/scaffold/*`, `src/verify/*`, `.agents/skills/ui-integra-consumidor/SKILL.md` (e o espelho em `.claude/`), `docs/migracoes.md`, `sarak-ui/docs/migracoes.md` e `sarak-ui/skill/SKILL.md`.
+
+**O que foi feito**
+- `mostarda.ts` e `musgo.ts`: a cor da barra lateral (`sidebarColor`) passa a ser fixada junto com o `sidebarItemTextColor` que já estava fixado, nos dois modos, com a justificativa em comentário. Valores: o que a paleta já calculava para a barra (Mostarda `#efefe8` claro e `#1b1b14` escuro; Musgo `#edf0e9` claro e `#191c15` escuro). O texto segue como estava (Mostarda `#5c5c51` / `#87877c`; Musgo `#84887e` / `#5a5e54`). Por isso a cor da barra de cada tema não muda na tela; o que muda é que os presets de tom de barra deixam de pôr texto escuro sobre barra escura (a barra fica a que o tema declara).
+- Os arquivos voltaram ao estado da rodada anterior com essa única inclusão (`sidebarColor`, 2 linhas por tema, uma em cada modo).
+
+**Arquivos alterados**
+| Arquivo | Natureza | O que mudou |
+|---|---|---|
+| `src/core/Design/presets/themes/mostarda.ts` | alterado | `sidebarColor` fixada nos dois modos, com o texto de item que já era fixo |
+| `src/core/Design/presets/themes/musgo.ts` | alterado | idem |
+| `dist/`, `src/buildInfo.ts`, `src/core/Provider/buildInfo.ts`, `sarak-ui/*` | regenerados | `npm run build` e `npm run guide`; o catálogo e os cartões gerados não mudaram (`themes:catalog:check` em dia) |
+
+`ardosia.ts`, `corporate-ledger.ts` e `grafite.ts` não foram tocados.
+
+**Verificações executadas**
+- `npx vitest run src/core/Design/presets/components/__tests__/presetsReadable.test.ts src/core/Design/presets/themes` → 15 arquivos, 403 testes verdes (antes: 2 falhas, Mostarda e Musgo).
+- **Mutação, no estado final** (tiro só a barra fixa e deixo o texto fixo, a sobrescrita antiga; arquivos restaurados em seguida): `presetsReadable` reprova de novo, Mostarda e Musgo, em `bar-tone-primary`, `bar-tone-secondary` e `bar-tone-inverse` (claro), `sidebarItemTextColor sobre sidebarColor>colorBgBody`. Restaurado: 31 de 31.
+- `npm run build` sob a trava `plan-196` (solta depois de conferir o conteúdo) → verde.
+- `npx playwright test --config=browser-tests/playwright.config.ts contraste-do-cromo-tom-padrao contraste-do-cromo-nas-barras grade-e-camadas rolagem-dos-temas` → 17 passaram; `CHROME_DEFAULT_TONE_MEASUREMENTS` com `failedScenes` 0 e `failedPairs` 0 (29 temas, 116 cenas); **0 pares abaixo do piso**.
+- `npx vitest run src/core/Design src/core/Provider/utils src/components/atomic/Navigation` → 114 arquivos, 2262 testes verdes (inclui a varredura de hover da barra).
+- `npm run verify -- --tier=quick` → **3 falhas, todas da outra tarefa que apareceu no worktree**: `audit:baseline --with-tsc` (`auditor_sectionpointers.mortos` de 0 para 2), `section-pointers:check` (`.agents/skills/ui-integra-consumidor/SKILL.md:332 -> §3.15`) e `check-trail-citation` (`bin/scaffold/checkUpdate/verificationKit.mjs:67` e `.../__tests__/verificationKit.test.mjs:83` citam "veredito"). Nenhum desses arquivos é meu; o resto do quick (inclusive `theme-completeness`, `themes:catalog:check`, `card-presets:check`, `guide:check`) passou na rodada anterior e nada de tema mudou além das 4 linhas.
+
+**Critérios de aceite (achado 1)**
+- [x] `presetsReadable.test.ts` verde — evidência: 31 de 31.
+- [x] `contraste-do-cromo-tom-padrao` com 0 pares abaixo do piso — evidência: `failedPairs` 0 na saída da spec.
+- [x] A mutação que volta a sobrescrita antiga reprova — evidência: tabela acima.
+- [x] O texto do item legível nos cinco tons de barra — evidência: `presetsReadable` em todos os presets `bar-tone-*`.
+
+**Decisões e suposições**
+- **O rodapé não é a causa**: uma primeira tentativa (rodapé igual à barra, texto da paleta) deixou o `presetsReadable` verde, mas a spec de navegador seguiu com 4,46 e 4,49. A spec mede o cargo do usuário sobre a barra **mais o véu de 5% da cor do marcador** (`USER_STRIP_TINT` em `SarakShellUserWidget.tsx:62`), e não sobre o rodapé; com o texto da paleta, a margem de 4,74:1 sobre a barra cai a 4,48 com o véu. Desfiz essa tentativa.
+- **Clarear o marcador não fecha**: com 60% de clareamento o texto só chega a 4,65:1, e o marcador cai a 1,46:1 da barra (piso 3:1).
+- **Um texto fixo só serve a uma barra fixa**: com os cinco tons de barra, nenhum texto de uma cor só passa 4,5:1 sobre a barra clara e sobre a primária escura. Fixar a barra é o mesmo que a Ardósia já faz (`sidebarColor` fixa); o efeito colateral é o mesmo.
+- **Efeito colateral para o dono ver:** em Mostarda, Musgo e Ardósia, trocar o tom da barra (`sidebarTone`) pelo painel não muda mais a cor da barra, porque a cor declarada pelo tema vale por cima do tom. O texto e os ícones da barra seguem legíveis. Se o dono quiser os tons de barra funcionando nesses temas, o caminho é o texto da paleta com mais margem (mexer no motor da paleta, ou no `USER_STRIP_TINT` do componente), que é decisão fora desta correção.
+
+**Achados fora do escopo (não corrigidos)**
+- As três falhas do `--tier=quick` acima, da tarefa em curso em `bin/scaffold`, `src/verify` e `ui-integra-consumidor/SKILL.md`.
+
+**Pendências / riscos**
+- A prévia final (Ardósia atual × corrigida e `corporate-ledger` antes e depois, `C:\tmp\sarak-previa-196\previa-final.html`) segue com o dono; esta correção não a muda (Mostarda e Musgo ficam visualmente iguais).
+- `boot:measure` segue o backlog #5.
+
 # 10. Veredito
 
 ## Veredito — 2026-11-30 — 🔴 Reprovado (proposta do passo 1)
@@ -536,3 +583,31 @@ Fora do repositório: `C:\tmp\sarak-previa-196\proposta.md` e `amostras.html`, r
 
 **Pendências de processo**
 - O resumo traz a foto do worktree e a lista do que não rodou (cinco das nove specs de navegador). Para dado de barra lateral, as quatro specs de cromo, rolagem e grade bastam.
+
+## Veredito — 2026-12-01 — 🔵 Correção 4 conferida, aguarda a prévia do dono
+
+**O que foi verificado e como**
+- Diff da rodada: `sidebarColor` fixada em `mostarda.ts` e `musgo.ts`, nos dois modos, ao lado do `sidebarItemTextColor` que já era fixo, com a justificativa em comentário. Ardósia, Grafite e `corporate-ledger` não mudaram.
+- A Mostarda e o Musgo não mudam na tela: sem a sobrescrita, a composição devolve a mesma barra (`#efefe8` no claro da Mostarda).
+- Fixar a cor da barra lateral no tema é padrão do catálogo: 16 temas existentes já fazem isso (entre eles `blueprint-protocol`, `golden-hour`, `organic-clay` e `editorial-ink`). O efeito colateral relatado (o tom da barra no painel não troca a cor da barra nesses temas) já vale para eles e não é uma classe nova.
+- **Mutação, em cópia fora do repositório** (`presetsReadable.test.ts`):
+
+  | Mutação | Resultado |
+  |---|---|
+  | sem mutação | 31 verdes |
+  | Mostarda sem `sidebarColor` no claro | reprova `mostarda` |
+  | Musgo sem `sidebarColor` no claro (contraparte) | reprova `musgo` |
+
+- `npx tsc --noEmit` com 0 erros. As três falhas do `--tier=quick` relatadas (`section-pointers`, `trail-citation` e o baseline com tsc) estão em `bin/scaffold/`, `src/verify/` e `ui-integra-consumidor/SKILL.md`, todos da `plan-197`, que corre em paralelo. Nenhuma cai em caminho desta plan: `check-trail-citation` filtrado pelos caminhos dela dá 0 ocorrência.
+
+**Achados**
+- Nenhum. O achado 1 do veredito anterior está resolvido.
+
+**Para a decisão do dono**
+- A prévia final, em `C:\tmp\sarak-previa-196\previa-final.html`:
+  - a barra lateral escura da Ardósia, atual (quase preta) × corrigida (superfície do tema), com a recomendação do revisor pela corrigida;
+  - o `corporate-ledger` antes e depois.
+- Com o ok, a plan vai a 🟢. O commit separa os caminhos desta plan dos da `plan-197`. Os gerados compartilhados (`sarak-ui/`, `dist/` e `buildInfo`) entram no commit que sair primeiro.
+
+**Pendências de processo**
+- `boot:measure` segue o backlog #5 (472,4 KB, teto de 470,5 KB): decisão do dono antes do `npm version`.
