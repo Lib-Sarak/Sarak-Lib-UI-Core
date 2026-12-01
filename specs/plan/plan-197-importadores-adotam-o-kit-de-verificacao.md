@@ -3,7 +3,7 @@ tipo: "plan"
 titulo: "Importadores adotam o kit de verificação da lib no lugar do gate local"
 objetivo: "Fazer os importadores usarem o kit de verificação da lib, inclusive o hub na próxima troca de tag: o recomendado pega o reuso, o kit substitui o gate local, a instalação e a atualização levam até ele, e cada importador recebe a configuração medida que troca o gate dele"
 dominio: "Kit do consumidor / Verificação de uso"
-status: "🔴 A executar"
+status: "🟡 Em execução"
 prioridade: "Média"
 tags: ["plan", "kit-do-consumidor", "verificacao", "eslint", "importador", "adocao"]
 relacionados: ["[[12-kit-do-consumidor]]", "[[13-instalacao-e-atualizacao]]", "[[025-kit-de-verificacao-de-uso-nucleo-unico-duas-portas]]"]
@@ -50,7 +50,7 @@ O gate do hub é a origem do kit (ADR-025). O kit generalizou as regras, mas nã
 - A detecção de peça reescrita com outro nome (K8).
 - Genericidade: nenhum texto do kit, do guia, da skill, do starter ou do catálogo cita importador por nome ([[12-kit-do-consumidor]] §8, travado em `kitGenerator.test.mjs`). O nome do hub fica só nesta plan e no anexo.
 - Prazo próprio em teste passa por `prazoDeTeste` (`src/shared/testing/prazoDeTeste.ts`), nunca literal.
-- **Outras plans correm no mesmo worktree** (198 e 196). Fique fora de `src/features/`, `src/core/Design/`, `src/styles/`, `src/core/i18n/` e `browser-tests/`.
+- **A `plan-196` corre no mesmo worktree** (temas: `src/core/Design/presets/`, `src/core/i18n/presetTexts/`, `browser-tests/`, os snapshots de `src/features/DesignEngine/Canvas/`). Fique fora de `src/features/`, `src/core/Design/`, `src/styles/`, `src/core/i18n/` e `browser-tests/`. Os gerados de `sarak-ui/` (`catalog.json`, `VERSION`, `START-HERE.md`, `GUIA-FRONTEND.md`) já trazem a contagem de 29 temas dela: regenere com `npm run guide` a partir da fonte, nunca reverta nem edite a cópia. `dist/` e os dois `buildInfo.ts` são do build das duas.
 
 # 4. Referências obrigatórias
 

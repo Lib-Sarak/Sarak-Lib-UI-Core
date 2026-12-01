@@ -3,7 +3,7 @@ tipo: "plan"
 titulo: "Lote de quatro temas nas lacunas medidas e paleta própria do corporate-ledger"
 objetivo: "Criar quatro temas onde o catálogo tem lacuna medida (claro amarelo, claro neutro, escuro de fundo médio, escuro contido) e dar ao corporate-ledger uma paleta que não seja a do aurora-veil"
 dominio: "Temas"
-status: "🟡 Em execução"
+status: "🔴 Reprovado"
 prioridade: "Média"
 tags: ["plan", "temas", "catalogo", "diversidade"]
 relacionados: ["[[09-temas-e-presets]]", "[[06-painel-de-customizacao-e-preview]]", "[[11-testes-e-cobertura]]"]
@@ -198,6 +198,122 @@ Fora do repositório: `C:\tmp\sarak-previa-196\proposta.md` e `amostras.html`, r
 
 **Arquivos fora da §3.1, por consequência direta:** `sarak-ui/*` e os dois snapshots (gerados), `themePalettes.test.ts` e `rolagem-dos-temas.spec.ts` (espelhos de contagem). `dist/`, `src/buildInfo.ts` e `src/core/Provider/buildInfo.ts` mudam por causa do `npm run build`; `specs/00-indice.md` e os arquivos da plan-198 não são meus.
 
+## Resumo da execução (achado 1 do veredito de 2026-12-01, `corporate-ledger` e prévia final) — 2026-12-01
+
+**Parada atual:** prévia final para o dono avaliar (Ardósia refeita e `corporate-ledger` antes e depois, nos dois modos). A plan segue `🟡` até a aprovação da prévia.
+
+**Achado 1 — a primária da Ardósia chega à tela:**
+- Causa confirmada: botão, título, gráfico, foco e item ativo saíam dos papéis da `tinta-azul` (base `#5279ac`, H214). Sem as sobrescritas, o teste novo mede `#5279ac` no botão e `#676f7a` no gráfico.
+- `ardosia.ts` passou a declarar 17 papéis derivados da primária (`btnPrimaryBg`, `btnPrimaryText`, `titleColor`, `cardTitleColor`, `navItemActiveColor`, `navActiveMarkerColor`, `sidebarBrandBackground`, `topbarBrandBackground`, `sidebarActiveColor`, `rangeActiveColor`, `switchTrackActiveBg`, `checkboxActiveColor`, `inputFocusBorderColor`, `chartColorPalette`, `cardActionBtnPrimaryBg`, `cardActionBtnHoverBg`, `emphasisColor`), nos dois modos. Os valores são o que o motor calcula de uma semente `monochromatic` na primária de cada modo (`#c4c6e8` no escuro, `#464a94` no claro): todos em H235–237. A faixa da marca (`sidebarBrandBackground` e `topbarBrandBackground`) vale `#c4c6e8` nos dois modos, porque `themePalettes.test.ts` exige a mesma cor nos dois.
+- Teste novo: `src/core/Design/presets/themes/__tests__/ardosiaPrimaria.test.ts`. Compõe a Ardósia nos dois modos e confere o matiz (234 a 240, a 20° ou mais de H211) de dez papéis visíveis, que `btnPrimaryBg` é a `primaryColor`, e o `sidebarTone` `surface`.
+- Capturas novas da Ardósia: `C:\tmp\sarak-previa-196\vitrine-ardosia\screens\` (10 imagens). Medido: botão primário e título em lavanda, e não mais `#547bad`.
+
+**Decisões do dono aplicadas:**
+- `corporate-ledger` em `warm-terra-cotta`, sem a primária fixa `#8158c9` nos dois modos; saiu também o véu lilás da sombra do topo no escuro (`rgba(166,159,232,0.14)` → `rgba(0, 0, 0, 0.4)`).
+- Mostarda segue com `executive`.
+- Ardósia com `sidebarTone` `surface`: a Personalidade passou de `corporate` (barra lateral `inverse`) para `executive` (barra lateral `surface`, topo `secondary`, item ativo em pílula), no mapa de `themeBars.test.ts`. É a única das compatíveis com a trava (`corporate` dá `inverse`).
+
+**Desvios novos (para o revisor):**
+1. **`corporate-ledger` declara `primaryColor` outra vez**, em `#c44310` (claro, o valor que a paleta já calcula) e `#ee7c52` (escuro, contraparte). A primária calculada no escuro (`#d75527`) deixava a engrenagem do topo (botão fantasma, cor `--sarak-primary-color`) a 2,71:1 no cromo; `#ee7c52` dá 6,4:1 sobre o topo. Não é a `#8158c9`, mas é uma primária fixa de novo; se o dono preferir a paleta pura, a alternativa é uma cor de topo própria no escuro.
+2. **Ardósia: texto de item da barra** fixado (`#a9b0ba` escuro, `#4f565f` claro): o cargo do usuário caía a 4,30 e 4,42:1 no rodapé da barra `surface`. Tirei a sobrescrita `topbarIconColor` que eu mesma pus: no topo `secondary` claro o ícone caía a 1,55:1.
+
+**Prévia final (`C:\tmp\sarak-previa-196\`):**
+- `vitrine-ardosia\screens\` (Ardósia nova, dois modos, lateral e topo, desktop e celular).
+- `ledger-antes\screens\` (do `dist/` antes da troca) e `ledger-depois\screens\` (`warm-terra-cotta`), 10 capturas cada.
+- `vitrine\index.html` segue valendo para Mostarda, Grafite e Musgo (aprovados).
+
+**Resultados:**
+- `npm run verify -- --tier=themes`: tudo verde, **menos `boot:measure`** (472,4 KB, teto 470,5; backlog #5, não mexi). `themes:diversity -- --new`: 8 critérios OK com a Ardósia nova (H237, S44, fundo L30). `tsc --noEmit`: 0 erros.
+- Specs de navegador (as nove: `barra-de-topo-estreita`, `contraste-do-cromo-nas-barras`, `contraste-do-cromo-tom-padrao`, `grade-e-camadas`, `teclado-no-cromo-e-no-painel`, `amostras-reais-custo`, `tema-sob-demanda`, `rolagem-dos-temas`, `personalidades-legiveis`): 232 passaram, 0 falharam, depois do rebuild final. Antes dos desvios 1 e 2, `contraste-do-cromo-tom-padrao` reprovava quatro peças (engrenagem do ledger escuro, cargo da Ardósia nos dois modos, ícone do topo da Ardósia clara).
+- Build com a trava `plan-196`, solta depois de conferir o conteúdo. A execução foi interrompida duas vezes por desligamento do PC; refiz o que não terminou (a spec de contraste e a bateria inteira).
+
+## Resumo da execução (correção 3: achados 1 a 3 do veredito de 2026-12-01 sobre a Ardósia e a prévia final) — 2026-12-01
+
+**Resultado:** Concluído com pendência (achado fora do escopo, abaixo). **Parada para o dono avaliar a prévia.**
+
+**Estado do worktree ao iniciar** (`git status --short`, sem as linhas de `dist/`, que o build regenera; foto em `status-correcao3.txt` do scratchpad da sessão)
+```
+ M browser-tests/{amostras-reais-custo,barra-de-topo-estreita,contraste-do-cromo-nas-barras,contraste-do-cromo-tom-padrao,personalidades-legiveis,rolagem-dos-temas,teclado-no-cromo-e-no-painel}.spec.ts
+ M browser-tests/fixtures/rolagem-dos-temas-entry.tsx
+ M sarak-ui/{GUIA-FRONTEND.md,START-HERE.md,VERSION,catalog.json}
+ M specs/00-indice.md
+ M specs/plan/plan-196-lote-de-quatro-temas-e-paleta-propria-do-corporate-ledger.md
+ M src/buildInfo.ts
+ M src/core/Provider/buildInfo.ts
+ M src/core/Design/presets/components/cardsThemes.generated.ts
+ M src/core/Design/presets/themes/{__tests__/compose.test.ts,__tests__/themeBars.test.ts,__tests__/themePalettes.test.ts,__tests__/themeScrollbars.test.ts,__tests__/themeSetCoverage.test.ts,all.ts,catalog.generated.ts,corporate-ledger.ts,index.ts,loaders.ts}
+ M src/core/i18n/presetTexts/themeDescriptions.ts
+ M src/features/DesignEngine/Canvas/components/TypographyCatalog.tsx
+ M src/features/DesignEngine/Canvas/components/__tests__/{TypographyCatalog.test.tsx,__snapshots__/CardsCatalog.test.tsx.snap,__snapshots__/PresetsCatalog.test.tsx.snap}
+?? src/core/Design/presets/themes/{ardosia.ts,grafite.ts,mostarda.ts,musgo.ts}
+?? src/core/Design/presets/themes/__tests__/ardosiaPrimaria.test.ts
+```
+`TypographyCatalog.tsx` e o teste dele estão modificados só por fim de linha (veredito acima): não são meus nem desta rodada.
+
+**O que foi feito**
+- **Achado 1 — papéis restantes da família da primária** (`ardosia.ts`, nos dois modos, cada um com a justificativa em comentário):
+  - `accentColor` e `tertiaryColor` (`#c5c7df` escuro, `#494e83` claro), `chatUserBg` (`#191927` / `#eaedff`), `switchPulseColor` (`#8486a6` / `#7981d0`) e `sidebarHoverColor` (`rgba(196, 198, 232, 0.14)` / `rgba(214, 220, 255, 0.6)`). Valores: o que o motor calcula de uma semente `monochromatic` na primária de cada modo, com o véu do hover ajustado à barra nova.
+  - **A 1ª série do gráfico escuro** sai da semente `chartColorPalette`, e não do `accentColor`: sem a sobrescrita de `accentColor` a 1ª série segue `#828bd7` (H234) e só o `accentColor` volta a `#6e8cc3` (H219). Medi o motor: com `chartColorPalette` `#c5c7e3` (croma baixo) ele devolve `#6394d5` (H214), porque o índigo de croma mínimo fica a 2,95:1 do fundo `#3b4560` e o motor só aceita 3:1 antes de trocar o matiz. A semente nova `#6b72bc` fecha em `#828bd7` (H234). Medido na captura nova: linha do gráfico escuro `#838cd7` (H234), antes `#6695d6` (H215).
+- **Achado 2 — `ardosiaPrimaria.test.ts` reescrito** (12 testes): 
+  - o caso do gráfico compõe a Ardósia, monta as mesmas entradas de `resolvePalette` (`useEChartsTheme.ts:83`) e confere o matiz da 1ª cor que `deriveCategoricalPalette` devolve (234 a 240, nos dois modos), e não o token de entrada;
+  - os papéis do achado 1 entram numa segunda lista (matiz 228 a 242);
+  - a barra: `sidebarTone` `surface`, barra escura sem ser mais escura que o fundo e igual à superfície, e item/cargo a 4,5:1 e ícone a 3:1 sobre a barra e o rodapé, nos dois modos.
+  - **Prova por mutação em memória** (tema sem cada sobrescrita, composto e passado ao motor):
+
+    | Sem a sobrescrita | Efeito medido |
+    |---|---|
+    | `chartColorPalette` | 1ª série `#6394d5` (H214): o caso do gráfico reprova |
+    | `accentColor` | `accentColor` `#6e8cc3` (H219): o caso da família reprova |
+    | `sidebarColor` | barra `#191b1e`: o caso da barra reprova |
+    | `sidebarHoverColor` | `rgba(22, 49, 82, 0.6)` (H213): o caso da família reprova |
+- **Achado 3 — barra lateral escura na família da superfície** (`ardosia.ts`): `sidebarColor` `#465170` (a superfície fixa), `sidebarFooterBackground` `#3f4a66`, `sidebarBorderColor` `rgba(90, 102, 133, 0.64)`, `sidebarIconColor` `#c4ccdf`, `sidebarItemTextColor` `#d2d8e6`; as irmãs do claro (`#edeff1`, `#d9dee5`, `rgba(217, 222, 229, 0.64)`, `#636a72`) repetem o que a paleta já dava, e o claro não muda. Contrastes sobre a barra escura (e o rodapé): texto 5,5 (6,2), ícone 4,9 (5,5).
+  - **`navItemActiveColor` `#c4c6e8` → `#d8daf1`** (mesma família, mais clara): sobre a barra nova com o véu da primária o texto na primária exata mede 3,9:1 (`compose.test.ts` pede 4,5); `#d8daf1` mede 4,7.
+- **Prévia** (`C:\tmp\sarak-previa-196\previa-final.html`): barra atual × corrigida, lado a lado, nos dois modos (`ardosia-barra-atual\` e `ardosia-barra-corrigida\`, 10 capturas cada), mais o `corporate-ledger` antes e depois (`ledger-antes\` e `ledger-depois\`, 10 cada). Pixels medidos nas capturas de desktop com barra lateral:
+
+  | | Atual | Corrigida |
+  |---|---|---|
+  | barra lateral escura | `#191c1f` | `#465271` |
+  | item "Relatórios" sob o cursor, escuro | `#18283e` (H215) | `#5a6383` |
+  | linha do gráfico, escuro | `#6695d6` (H215) | `#838cd7` (H234) |
+  | item sob o cursor, claro | `#d8e6f9` (H215) | `#dfe4f9` (H229) |
+  | linha do gráfico, claro | `#484c91` (H237) | `#484c91` (H237) |
+
+**Arquivos alterados**
+| Arquivo | Natureza | O que mudou |
+|---|---|---|
+| `src/core/Design/presets/themes/ardosia.ts` | alterado | achados 1 e 3, descritos acima |
+| `src/core/Design/presets/themes/__tests__/ardosiaPrimaria.test.ts` | alterado | achado 2 |
+| `dist/`, `src/buildInfo.ts`, `src/core/Provider/buildInfo.ts`, `sarak-ui/*`, catálogo e cartões gerados | regenerados | `npm run build` e `npm run guide` (sem diferença de conteúdo nos gerados de tema: o `themes:catalog:check` segue em dia) |
+
+`corporate-ledger.ts`, `mostarda.ts`, `grafite.ts` e `musgo.ts` não foram tocados nesta rodada.
+
+**Verificações executadas**
+- `npx vitest run src/core/Design/presets/themes/__tests__/ardosiaPrimaria.test.ts` → 12 de 12.
+- `npx vitest run src/core/Design src/core/Provider/utils src/components/atomic/Navigation` → 2260 passaram, **2 falharam** (`presetsReadable.test.ts`, mostarda e musgo; ver achados fora do escopo). A varredura de hover (`SarakMenuItem.test.tsx`) passou com o véu novo.
+- `npm run build` sob a trava `plan-196` (solta depois de conferir o conteúdo) → verde. Vitrine da Ardósia (10 capturas) gerada.
+- `npx playwright test --config=browser-tests/playwright.config.ts contraste-do-cromo-tom-padrao contraste-do-cromo-nas-barras grade-e-camadas rolagem-dos-temas` → 17 passaram; `CHROME_DEFAULT_TONE_MEASUREMENTS` com 0 pares abaixo do piso (29 temas, 116 cenas).
+- `npm run verify -- --tier=quick` → verde (`tsc`, baseline com tsc, `theme-completeness`, `themes:catalog:check`, `card-presets:check`, `guide:check` e demais).
+
+**Critérios de aceite (achados 1 a 3)**
+- [x] Achado 1: a linha do gráfico, o item sob o cursor, o balão e o pulso na família da primária, nos dois modos — evidência: tabela de pixels acima e as quatro mutações.
+- [x] Achado 2: o teste confere o que o motor pinta e reprova sem cada sobrescrita — evidência: tabela de mutação.
+- [x] Achado 3: barra lateral escura na superfície do tema, com os contrastes medidos — evidência: `ardosiaPrimaria.test.ts`, a spec `contraste-do-cromo-tom-padrao` (0 abaixo) e a vitrine; a escolha entre as duas versões é do dono.
+- [ ] A prévia final aprovada pelo dono — pendente: ele avalia `previa-final.html`.
+
+**Decisões e suposições**
+- O motor de gráfico limita o que o tema alcança: no escuro, H234 a H240 só passa pela semente `#6b72bc`; é frágil a qualquer mudança do fundo `#3b4560` ou da faixa do motor, e o teste do gráfico acusa se isso mudar.
+- `navItemActiveColor` ficou numa tinta mais clara da primária (`#d8daf1`), e não na `#c4c6e8` exata, por causa do contraste (acima). Se o dono quiser a primária exata no item ativo, a alternativa é tirar o véu `sidebarActiveColor`.
+- O topo da Ardósia (`secondary`, escala neutra da paleta, `#2b3138` no escuro) não foi tocado: o veredito pediu só a barra lateral. Ao lado da barra lateral nova ele fica mais escuro; é o que a vitrine mostra.
+- `chatUserBg` escuro (`#191927`) é o balão mais escuro do assistente, na família da primária.
+
+**Achados fora do escopo (não corrigidos)**
+- `src/core/Design/presets/components/__tests__/presetsReadable.test.ts`: **mostarda** e **musgo** reprovam em `bar-tone-primary`, `bar-tone-secondary` e `bar-tone-inverse` (claro): `sidebarItemTextColor` sobre `sidebarColor>colorBgBody`. Vêm do `sidebarItemTextColor` que eu fixei nesses dois temas na rodada anterior (desvio 4 do resumo de 2026-12-01: `#5c5c51` na Mostarda e `#5a5e54` na contraparte do Musgo), que a spec de navegador não mede com os tons da Personalidade. Não passam por esta correção (Mostarda e Musgo ficam como estão), então decisão do revisor: nova rodada para Mostarda e Musgo.
+
+**Pendências / riscos**
+- O achado acima: a suíte completa não está verde por causa dele.
+- `boot:measure` segue o backlog #5 (472,4 KB, teto 470,5 KB); não mexi.
+- Não rodei de novo as nove specs de navegador inteiras (só as quatro ligadas ao cromo, à rolagem e à grade); as demais não leem a barra lateral da Ardósia.
+
 # 10. Veredito
 
 ## Veredito — 2026-11-30 — 🔴 Reprovado (proposta do passo 1)
@@ -316,3 +432,107 @@ Fora do repositório: `C:\tmp\sarak-previa-196\proposta.md` e `amostras.html`, r
 3. **Mostarda fica com a Personalidade `executive`**, e a trava de `themeBars.test.ts` não muda.
 4. **Ardósia com `sidebarTone` `surface`**, no lugar de `inverse`.
 5. O achado 1 do veredito de 2026-12-01 segue: a primária aprovada da Ardósia tem de chegar à tela. A vitrine da Ardósia e a do `corporate-ledger` (antes e depois) voltam ao dono.
+
+## Veredito — 2026-12-01 — 🔴 Reprovado (achado 1 da Ardósia e prévia final)
+
+**O que foi verificado e como**
+- Diff da rodada:
+  - `ardosia.ts` com 17 papéis da primária sobrescritos nos dois modos e `sidebarTone` `surface`;
+  - `corporate-ledger.ts` em `warm-terra-cotta`, com `primaryColor` `#c44310` (claro) e `#ee7c52` (contraparte) e a sombra do topo sem o véu lilás;
+  - `ardosiaPrimaria.test.ts` novo;
+  - a Personalidade da Ardósia em `themeBars.test.ts` (`corporate` → `executive`).
+- **Capturas abertas e vistas:** `vitrine-ardosia\screens\` (as 10) e `ledger-antes\screens\` × `ledger-depois\screens\`. Pixels medidos nas capturas de desktop com barra lateral:
+
+  | Peça | Ardósia escura | Ardósia clara |
+  |---|---|---|
+  | botão primário | `#c4c6e8` (H237) | `#474b94` (H237) |
+  | faixa da marca | `#c4c6e8` (H237) | `#c4c6e8` (H237) |
+  | linha do gráfico | **`#6494d6` (H215)** | `#464a90` (H237) |
+  | item da barra sob o cursor ("Relatórios") | **`#18283e` (H215)** | **`#d8e6f9` (H215)** |
+  | balão da pessoa no assistente | **`#0a1c33` (H214)** | `#e4f0ff` (H213) |
+  | barra lateral | **`#1a1c1f` (L11)** | `#edeff1` |
+
+- Papéis compostos da Ardósia que seguem no azul da `tinta-azul` (H200 a H225, saturação ≥ 25), medidos por `composeThemeForMode`: 30 no escuro e 29 no claro. Os visíveis na vitrine são `accentColor` e `tertiaryColor` (`#6e8cc3`, H219), `sidebarHoverColor` (`rgba(22, 49, 82, 0.6)`), `chatUserBg` (`#091b32` / `#e4f0ff`) e `switchPulseColor` (`#648bc0`).
+- `corporate-ledger`, antes × depois: fundo `#f4f1fe` → `#fff0eb` (claro) e `#0f0d15` → `#150c09` (escuro); botão `#8662d4` → `#d64817`; faixa da marca `#8a62d4` → `#c94817`. A barra lateral segue `inverse` nos dois modos, como antes; só o matiz mudou.
+- **Mutação, em cópia fora do repositório** (`src/core/Design/presets/themes`, mais a composição dos dois temas):
+
+  | Mutação | Testes de `presets/themes` | Composição |
+  |---|---|---|
+  | sem mutação | 365 verdes | — |
+  | `corporate-ledger` de volta a `ametista-petroleo` | só `themeCatalogParity` reprova (deriva do catálogo gerado) | botão `#8a62d4` e fundo `#f4f1fe` / `#0f0d15`, **iguais aos do `aurora-veil`** nos dois modos: a mutação da §7 confere |
+  | Ardósia sem a sobrescrita de `btnPrimaryBg` | 4 reprovam, entre eles os dois do `ardosiaPrimaria` no escuro | — |
+  | Ardósia com `sidebarTone` `inverse` | 4 reprovam (`ardosiaPrimaria`, `themeBars` e `compose` nos dois modos) | — |
+
+- `npx tsc --noEmit` com 0 erros, `check-audit-baseline` igual ao baseline e `check-trail-citation` OK.
+
+**Achados**
+1. `src/core/Design/presets/themes/ardosia.ts`: o gráfico do modo escuro continua no azul da paleta (H215), e não na primária aprovada. É uma das cinco peças que o achado 1 do veredito anterior nomeou.
+   - O motor de gráfico (`src/components/engines/charts/SubEngines/useEChartsTheme.ts`, `resolvePalette`) monta as séries com `deriveCategoricalPalette` a partir de `chartColorPalette`, `secondaryColor`, `accentColor` e `tertiaryColor`. No escuro, a cor `#c5c7e3` sai da 1ª série e quem pinta a linha é o `accentColor` da paleta (`#6e8cc3`, H219).
+   - Os outros papéis visíveis que seguem no azul (o item sob o cursor na barra, o balão do assistente e o pulso do interruptor) são da mesma família: a paleta os calcula da base H214.
+   - **Correção:** `accentColor`, `tertiaryColor`, `sidebarHoverColor`, `chatUserBg` e `switchPulseColor` passam à família da primária nos dois modos, sobrescritos com a justificativa, como os 17 de agora. A 1ª série do gráfico escuro tem de sair em H234 a H240.
+   - **Prova:** a linha do gráfico e o item sob o cursor medidos na captura nova, nos dois modos.
+2. `src/core/Design/presets/themes/__tests__/ardosiaPrimaria.test.ts`: o teste confere o token, e não o que a tela pinta. Ele passa com `chartColorPalette` em H236, e a tela mostra a linha em H215.
+   - **Correção:** o caso do gráfico confere a 1ª cor que o motor de gráfico usa (a saída de `deriveCategoricalPalette` com as mesmas entradas de `resolvePalette`), e não o token de entrada. Os papéis do achado 1 entram na lista.
+   - **Prova:** sem a sobrescrita de `accentColor`, o teste reprova.
+3. `ardosia.ts`, barra lateral no escuro: o tom `surface` pinta a barra com a escala 900 da secundária da paleta (`src/core/Design/palette/tone-plan.ts`, `TONE_SPECS.surface`). O resultado é `#1a1c1f` (L11), quase preto, ao lado do fundo `#3b4560` (L30). A superfície fixa do tema é `#465170`.
+   - É a mesma causa do desvio 3 da rodada anterior (derivado da paleta de fundo L5), e a lacuna L3 é justamente o escuro de fundo médio. A decisão do dono foi o tom `surface` no lugar do `inverse` quase branco. Ele ainda não viu o resultado.
+   - **Correção:** a cor da barra lateral escura segue a superfície fixa (a família de `#465170`, sobrescrita com a justificativa), com os contrastes da barra medidos (item, cargo do usuário e ícone). A vitrine nova vai ao dono com as duas versões lado a lado, a de agora e a corrigida, e ele escolhe.
+
+**Desvios aceitos, para o dono ver**
+- `corporate-ledger` com `primaryColor` fixa de novo (`#c44310` claro, `#ee7c52` escuro), no lugar da paleta pura. As duas ficam na família do `warm-terra-cotta` (H15 a H17), e não é a `#8158c9` que a decisão tirou. No escuro, o botão continua `#d64817` (da paleta) e só os papéis que leem o token, como a engrenagem do topo, usam `#ee7c52`; o título mede `#da582a`. Na captura, isso não destoa.
+- A Personalidade da Ardósia passou a `executive`, a única compatível com a barra lateral `surface` sem mudar a trava.
+
+**Pendências de processo**
+- A vitrine de Mostarda, Grafite e Musgo e o `corporate-ledger` depois da troca não mudam com esta correção. A prévia do `corporate-ledger` vai ao dono junto com a da Ardósia corrigida.
+- O `boot:measure` segue o backlog #5.
+
+## Veredito — 2026-12-01 — 🔴 Reprovado (correção 3: Ardósia resolvida; Mostarda e Musgo ilegíveis com os tons de barra)
+
+**O que foi verificado e como**
+- Diff da rodada: só `ardosia.ts` (papéis do achado 1, barra lateral escura na superfície e `navItemActiveColor` `#d8daf1`) e `ardosiaPrimaria.test.ts` (12 casos), mais o que o build regenera. O `corporate-ledger` e os outros três temas não mudaram.
+- **Capturas abertas e vistas:** `previa-final.html` (8 imagens, atual × corrigida) e `ardosia-barra-corrigida\screens\` (10). Pixels medidos pelo revisor na captura corrigida (desktop, barra lateral):
+
+  | Peça | Escuro | Claro |
+  |---|---|---|
+  | barra lateral | `#475271` (antes `#1a1c1f`) | `#edeff1` (igual) |
+  | item sob o cursor | `#5a6382` (antes `#18283e`, H215) | `#dfe4f9` (H228) |
+  | linha do gráfico | `#828bd7` (H234, antes H215) | `#464a90` (H237) |
+  | balão da pessoa | `#1a1a28` (H240) | `#eaedff` (H231) |
+  | botão primário | `#c4c6e8` (H237) | `#474b94` (H237) |
+
+  Confere com a tabela do resumo. Os achados 1 e 3 do veredito anterior estão resolvidos na tela.
+- **Mutação, em cópia fora do repositório** (`ardosiaPrimaria.test.ts`):
+
+  | Mutação | Resultado |
+  |---|---|
+  | sem mutação | 12 verdes |
+  | sem `chartColorPalette` no escuro | 2 reprovam, entre eles "a 1ª série que o motor de gráfico pinta" |
+  | sem `sidebarColor` no escuro | reprova o caso da barra |
+  | sem `accentColor` no escuro | reprova o caso da família da primária |
+
+  O achado 2 está resolvido: a trava agora mede o que o motor pinta.
+- `npx vitest run presetsReadable.test.ts`, rodado pelo revisor: **2 falhas** (Mostarda e Musgo), as mesmas que o resumo relata.
+- `npx tsc --noEmit`, `check-audit-baseline` e `check-trail-citation` foram conferidos na rodada anterior. Esta rodada mexe só em dado de tema e em teste, e o `verify --tier=quick` do executor inclui o `tsc` e o baseline.
+
+**Achados**
+1. `src/core/Design/presets/themes/mostarda.ts` e `musgo.ts` (contraparte clara): `presetsReadable.test.ts` reprova `sidebarItemTextColor sobre sidebarColor>colorBgBody` nos presets `bar-tone-primary`, `bar-tone-secondary` e `bar-tone-inverse`, no claro.
+   - Causa: o `sidebarItemTextColor` escuro fixado na rodada de 2026-12-01 (`#5c5c51` na Mostarda, `#5a5e54` no Musgo) vale também quando a pessoa aplica um tom de barra escura. Lá, o texto escuro cai sobre a barra escura.
+   - A trava estava vermelha desde aquela rodada, e o veredito dela não pegou. O critério da §6 ("todas as travas de tema verdes") não fecha.
+   - **Correção:**
+     - o cargo do usuário volta a passar em 4,5:1 no rodapé da barra padrão, que era o motivo da sobrescrita;
+     - o texto do item continua legível nos cinco tons de barra.
+     - Um caminho possível é ajustar o rodapé, em vez do texto, como a Ardósia fez com `sidebarFooterBackground`. Outro caminho é reproduzir o que faz a Ardósia passar com o texto fixado.
+   - **Prova:**
+     - `presetsReadable.test.ts` verde;
+     - `contraste-do-cromo-tom-padrao` com 0 pares abaixo do piso;
+     - uma mutação que volte a sobrescrita antiga reprova.
+
+**Para a decisão do dono** (a prévia está pronta e não depende do achado 1)
+- **Barra lateral escura da Ardósia:** `C:\tmp\sarak-previa-196\previa-final.html` mostra a barra atual (quase preta) e a corrigida (a superfície do tema), lado a lado.
+- **Efeitos da versão corrigida:**
+  - o item ativo usa uma tinta mais clara da primária (`#d8daf1`), por contraste;
+  - o topo (`secondary`, `#2b3138`) fica mais escuro que a barra lateral.
+- **`corporate-ledger`:** antes e depois na mesma página, com `primaryColor` fixa da família terra-cota (desvio aceito no veredito anterior).
+
+**Pendências de processo**
+- O resumo traz a foto do worktree e a lista do que não rodou (cinco das nove specs de navegador). Para dado de barra lateral, as quatro specs de cromo, rolagem e grade bastam.
