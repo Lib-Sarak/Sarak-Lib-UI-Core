@@ -173,22 +173,32 @@ versão que remove token precisa, então, escrever o destino de cada um na nota 
 
 ## 2.5 O kit de verificação de uso
 
-O importador sabe por máquina onde usa a lib errado, ou mantém à mão algo que ela já entrega. O kit de verificação é **opcional** e
-tem a forma decidida na [[025-kit-de-verificacao-de-uso-nucleo-unico-duas-portas]]: um núcleo de funções puras (`src/verify/`, sem
+O importador sabe por máquina onde usa a lib errado, ou mantém à mão algo que ela já entrega. O starter do `init` nasce com o kit
+ligado, e a skill do kit o liga na integração; num projeto que já existe, ligá-lo é escolha do importador. O kit tem a forma decidida na [[025-kit-de-verificacao-de-uso-nucleo-unico-duas-portas]]: um núcleo de funções puras (`src/verify/`, sem
 React e sem importar o barril) com duas portas.
 
 | Porta | Para quê | Como se liga |
 | --- | --- | --- |
-| Plugin de ESLint, subpath `@sarak/lib-ui-core/eslint` | o que pede árvore: `.ts`, `.tsx`, `.js` | o importador liga cada regra pelo nome; `configs.recommended` liga cinco |
+| Plugin de ESLint, subpath `@sarak/lib-ui-core/eslint` | o que pede árvore: `.ts`, `.tsx`, `.js` | o importador liga cada regra pelo nome; `configs.recommended` liga seis |
 | `npx sarak-ui verify` | o que o ESLint do importador não lê (`.css`, `package.json`, a cópia do kit) e quem roda fora do ESLint | `--rule <regra>[=error\|warn]`, `--config <arquivo>`, `--root`, `--format text\|json`, `--list` |
 
 - **Nenhuma regra nasce ligada.** O `verify` sem `--rule` nem arquivo de configuração na raiz sai com código 2; com achado de severidade
   erro sai com 1; sem achado, 0. O `--list` mostra as treze regras, a porta e a severidade proposta de cada (`src/verify/ruleCatalog.ts`).
-- **O `recommended`** (todas em `error`): `no-deep-import`, `known-css-var`, `no-internal-class-selector`, `valid-spacing-value` e
-  `known-icon-name`. As outras ficam fora pelo motivo medido nos importadores, escrito em `src/verify/plugin.ts`: acusam cópia do kit,
-  dublê de teste ou documento e pedem `allow` (`prefer-sarak-component`, `no-literal-color-font`); são heurística de nome
-  (`no-reimplemented-piece`); não tiveram ocorrência para medir (`no-direct-wrapped-lib`); ou pedem opção do importador
-  (`single-entrypoint`, `known-theme-id`).
+- **O `recommended`** (todas em `error`): `no-deep-import`, `known-css-var`, `no-internal-class-selector`, `valid-spacing-value`,
+  `known-icon-name` e `no-direct-wrapped-lib`. Entra só regra com zero falso positivo medido nos importadores e que não pede opção. As
+  outras ficam fora pelo motivo medido, escrito em `src/verify/plugin.ts`: `prefer-sarak-component` acusa a `<nav>` com link de uma
+  paginação, `no-literal-color-font` acusa documento impresso (as duas pedem `allow`), `no-reimplemented-piece` é heurística de nome e
+  acusa o `errorHandler` de servidor, e `single-entrypoint` e `known-theme-id` pedem opção do importador.
+- **As regras de reuso não acusam o que não é produção, sem `allow`.** `prefer-sarak-component`, `no-reimplemented-piece` e
+  `no-direct-wrapped-lib` pulam a cópia do kit (`sarak-ui/`), o arquivo de teste (`*.test.*`, `*.spec.*`, `*.mock.*`) e as pastas
+  `__tests__`, `test`, `tests`, `testing`, `mocks` e `__mocks__` (`isOutsideProduction`, `src/verify/rules/kit.ts`). A `single-entrypoint` pula só a
+  cópia do kit: o teste também passa pela porta única.
+- **`no-reimplemented-piece` conhece as peças da porta única do importador** (opção `pieces`). Acusa o módulo que exporta um desses
+  nomes, inclusive por `export default function|class`, e o arquivo com o nome, mesmo que ele exporte outro valor. Não acusa quem
+  importa ou reexporta a peça. A mensagem diz que a peça vem da porta única do projeto.
+- **Um gate local de equivalência troca-se pelo kit**, regra a regra (`GUIA-FRONTEND.md §3.15`, "Trocar um gate local pelo kit"): porta única →
+  `single-entrypoint`; cópia do kit em dia → `kit-in-sync`; elemento nativo → `prefer-sarak-component`, com o `files` do ESLint nas
+  pastas de tela; peça reescrita → `no-reimplemented-piece` com `pieces`.
 - **Os dados vêm do catálogo, não do código do kit.** A chave `verification` do `sarak-ui/catalog.json` traz `nativeEquivalents`,
   `pieceAliases`, `encapsulated`, `iconNameProps` e `paletteIds`. A fonte é uma tag de JSDoc nos componentes e funções públicas
   (`@replacesElement`, `@replacesPiece`, `@encapsulates`, `@iconNameProp`, lidas por AST em
@@ -197,7 +207,8 @@ React e sem importar o barril) com duas portas.
 - **Cada achado traz `arquivo:linha`, o que está errado e o nome público que substitui.** A mensagem é só em português: é ferramenta do
   desenvolvedor do importador, fora do catálogo de seis idiomas.
 - **O que o kit não vê.** `no-reimplemented-piece` casa por nome (exato ou sem o prefixo `sarak`) ou por apelido registrado na tag; uma
-  peça reescrita com outro nome passa, e um `Button.tsx` que exporta também um hook deixa de ser acusado. As equivalências condicionais
+  peça reescrita com outro nome passa, e um `Button.tsx` que exporta também um hook deixa de ser acusado (o nome de arquivo de uma peça
+  da lib só vale sem export de valor próprio; o de uma peça em `pieces` vale sempre). As equivalências condicionais
   (`<section>` só pede `SarakSection` com título dentro) só valem onde há árvore, isto é, no plugin.
 
 # 3. A regra nº 1 do consumidor — leia o catálogo, não assuma

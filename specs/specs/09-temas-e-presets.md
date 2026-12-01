@@ -794,6 +794,11 @@ próxima dele. `themeScrollbars.test.ts` e `browser-tests/rolagem-dos-temas.spec
 - polegar × fundo ≥ 2:1 em repouso e ≥ 3:1 no hover, nos dois modos;
 - 6 px de largura no desktop dos temas de rolagem fina (`sarak-sovereign`, `nebula-space`, `minimalist-airy`, `editorial-ink` e `aurora-veil`).
 
+**O texto fixado da barra lateral passa em todo tom de barra.** O tema que fixa `sidebarItemTextColor` (sobrescrita justificada)
+precisa que ele siga legível sob os tons de barra do painel (`bar-tone-*`), e `presetsReadable.test.ts` reprova quando não segue. O
+caminho usado é fixar também `sidebarColor`: a barra desse tema não muda de cor com o tom de barra, como em todo tema que fixa a
+cor da barra.
+
 **Preset de estrutura não escreve cor.** Um preset de componente escreve só tokens da área que o grupo declara, e nenhuma cor: nem token `type: color`, nem literal de cor em valor de texto. `sidebarTone` e `topbarTone` são papel da paleta, não cor (§4.3.4); por isso um preset de barra pode trocar o tom para se distinguir de outro, como a Compacta (`sidebar-compact`, tom `surface`) faz em relação à Limpa. Os presets publicados que já escreviam cor ficam em `LEGACY_COLOR_PRESET_IDS`, uma lista que só encolhe. O `id` de um preset publicado nunca muda nem sai (`PUBLISHED_PRESET_IDS`). Todo preset, aplicado sobre os temas embarcados nos dois modos, mantém os pares de legibilidade da paleta. Os testes são `presetCatalog.test.ts` e `presetsReadable.test.ts`.
 
 **O card de cada tema é gerado do tema.** `npm run card-presets` (`scripts/generate-theme-card-presets.ts`) lê cada tema embarcado e grava `cardsThemes.generated.ts` (`THEME_CARD_PRESETS`, id `card-theme-<tema>`), com os tokens de card que o tema declara e nenhuma cor. O `card-presets:check` corre no `build` e reprova o gerado que diverge dos temas. Os cards escritos à mão (`LEGACY_CARD_PRESETS`) ficam ao lado dos gerados: o gerado não carrega cor, e por isso não os substitui.
@@ -862,6 +867,9 @@ funcionais e uniformes; texto, moldura, fundo, forma do ativo, densidade e ícon
 > **A lista de temas e a lista de presets NÃO são transcritas aqui de propósito** (Regra 4 da campanha).
 > Elas se leem no código (`SARAK_ALL_THEMES`) e no catálogo gerado. Um tema novo entra amanhã e este
 > documento continuaria dizendo "18" — que é exatamente como uma spec vira mentira.
+
+**As lacunas medidas estão cobertas.** O catálogo tem tema claro amarelo, claro neutro, escuro de fundo médio e escuro de cor contida,
+as quatro lacunas que a medição de 2026-11 apontou.
 
 **A cobertura do conjunto é teste** (`src/core/Design/presets/themes/__tests__/themeSetCoverage.test.ts`, com
 mutação): os temas embarcados usam juntos pelo menos 15 texturas de cartão, 10 fontes de título, as 3 famílias de ícone

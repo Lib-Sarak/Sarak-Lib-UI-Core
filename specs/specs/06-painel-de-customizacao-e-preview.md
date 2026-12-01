@@ -143,10 +143,18 @@ Com o mesmo nível de casamento, ganha o token com `visualImpact`, depois o de `
 
 **Na coluna:** resultados vêm por decisão, com a contagem (`Layout (12)`), até 5 por grupo e "Ver todos" (`utils/searchGroups.ts`). **Mais de 20 resultados abrem primeiro as áreas**, não a lista. A busca acha também grupos de opções e presets, não só token, e levar a um token abre a decisão e o ajuste fino. Sem resultado, ela sugere o termo mais próximo, com tolerância a um erro de digitação, e as seis decisões. Um preset é achado pelo nome, no idioma em uso, e pelos sinônimos. A linha de caminho de um resultado mostra o título traduzido da pergunta, nunca o id dela.
 
+**Busca por assunto.** O catálogo de assuntos (`config/search-subjects.json`, lido por `utils/searchSubjects.ts`) declara, por assunto
+(barra de rolagem, barra lateral, topo, cartões, fontes, contornos, sombras…), os termos nos seis idiomas e os membros: ajustes, por
+regra sobre o id, e grupos de opções. Quando a consulta casa com um assunto, a busca devolve exatamente os membros dele, com os grupos
+primeiro e pelo título traduzido. Dois assuntos na mesma consulta dão a interseção, e sem membro em comum a busca volta ao sentido; um
+termo a mais filtra só dentro do assunto. Sem assunto, vale a busca por sentido. O plural regular é normalizado nos seis idiomas.
+`searchSubjects.test.ts` trava completude e exclusividade de cada assunto, e todo grupo de opções pertence a um assunto. Clicar numa
+opção do resultado sai da busca e abre a decisão.
+
 **Termos de ouro.** `token-search.golden.json` fixa as frases que uma pessoa usa e o token esperado entre os 3 primeiros. `token-search.validation.json` guarda frases à parte, para o dicionário não ser ajustado só ao que o teste conhece.
 
-**Limite:** o vocabulário do catálogo é misto (português e inglês) e ralo, e o dicionário de conceitos é a única
-manutenção manual da busca. O teste reprova grupo com menos de dois termos ou que não case ao menos dois tokens.
+**Limite:** o vocabulário do catálogo é misto (português e inglês) e ralo, e o dicionário de conceitos e o catálogo de assuntos
+são a única manutenção manual da busca. O teste reprova grupo com menos de dois termos ou que não case ao menos dois tokens.
 
 ## 2.3 O caminho do painel — escolher, ajustar, aplicar
 

@@ -105,7 +105,7 @@ consumidor.
 
 ## 3.1 O que ele gera hoje
 
-Cinco arquivos (`bin/scaffold/buildFileMap.mjs:22-30`) + o merge do `package.json` + a cópia do
+Seis arquivos (`bin/scaffold/buildFileMap.mjs`) + o merge do `package.json` + a cópia do
 kit:
 
 | Arquivo | Gerador | O que é |
@@ -115,6 +115,10 @@ kit:
 | `tsconfig.json` | `tsconfig.mjs` | front puro, `include: ['src']` |
 | `src/main.tsx` | `mainTsx.mjs` | `SarakUIProvider` envolvendo o `App` (e, no modo embarcado, o CSS escopado) |
 | `src/App.tsx` | `appTsx.mjs` | `SarakAppChrome` com `navItems`, `onNavigate` e um roteamento local de exemplo (`pushState`/`popstate`) |
+| `eslint.config.mjs` | `eslintConfig.mjs` | o kit de verificação ligado: `sarak/recommended` sobre `.ts`/`.tsx`, com `@typescript-eslint/parser` |
+
+O `package.json` ganha o script `lint` (`eslint .`) e o `@typescript-eslint/parser` nas dependências de desenvolvimento; o `eslint`
+vem das peerDependencies espelhadas. Um `eslint.config.mjs` que já existe não é sobrescrito sem `--force`, como os outros arquivos.
 
 **É um starter de cromo único com rotas do próprio app, Vite puro, SEM backend.** O tema persiste em
 `localStorage`, embutido no Provider (ADR-003).
@@ -213,6 +217,13 @@ notify (`checkUpdate.mjs:20-24`).
 **Contrato de ruído** (`checkUpdate/renderNotice.mjs:1-12`): aviso que aparece sempre vira aviso
 que ninguém lê. O silêncio em dia não é economia de linha — é a condição para o bloco ser lido
 quando aparece.
+
+**A linha do kit de verificação** (`checkUpdate/verificationKit.mjs`). O `check` sem `--notify` e o `update` imprimem uma linha
+`[sarak:check:kit]` que diz se o kit de verificação está ligado: uma configuração `eslint.config.*` que cita
+`@sarak/lib-ui-core/eslint`, um `sarak-verify.json` ou um script do `package.json` com `sarak-ui verify`, procurados do pacote que
+declara a lib até a raiz do workspace. Desligado, a linha aponta para o `GUIA-FRONTEND.md §3.15`. É aviso: não muda o código de saída, e o `--notify`
+não a mostra. Ela não vê `.eslintrc*`, configuração de pacote irmão, configuração compartilhada que importa o plugin por dentro de outro
+pacote nem `verify` chamado só pela CI; nesses casos avisa com o kit ligado, e a linha diz que não achou, não que não existe.
 
 **Tolerância a ambiente hostil:** `git ls-remote` roda com timeout de **3 s**
 (`runCheckUpdate.mjs:35-40` e `tagComparison.mjs:14-18`), com `stdio` de erro ignorado. Rede
