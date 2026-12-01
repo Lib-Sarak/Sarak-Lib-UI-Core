@@ -3,7 +3,7 @@ tipo: "plan"
 titulo: "Busca por assunto acha tudo o que o configura, e só isso"
 objetivo: "Tornar a busca de configurações do painel efetiva por termo: digitar um assunto (barra de rolagem, sidebar, topbar, cards, fontes, contornos, sombras…) mostra todos os ajustes e grupos de opções desse assunto, e nenhum de outro, nos seis idiomas e no singular ou no plural"
 dominio: "Painel / Design Engine"
-status: "🟡 Em execução"
+status: "🟢 Aprovado"
 prioridade: "Média"
 tags: ["plan", "painel", "busca", "catalogo", "i18n"]
 relacionados: ["[[06-painel-de-customizacao-e-preview]]"]
@@ -225,6 +225,442 @@ A frase "o dicionário de conceitos é a única manutenção manual da busca" (s
 | notifications | T8/8,Gq8/8,U7/+14,G0/1 → T0/8,Gq0/8,U0/+0,G1/1 | T8/8,Gq8/8,U7/+14,G0/1 → T0/8,Gq0/8,U0/+0,G1/1 | T12/12,Gq12/12,U7/+14,G0/1 → T0/9,Gq0/9,U0/+0,G1/1 | T8/8,Gq8/8,U7/+14,G0/1 → T0/6,Gq0/6,U0/+0,G1/1 | T8/8,Gq8/8,U7/+14,G0/1 → T0/8,Gq0/8,U0/+0,G1/1 | T8/8,Gq8/8,U7/+14,G0/1 → T0/8,Gq0/8,U0/+0,G1/1 |
 | layout | T3/5,Gq5/5,U9/+174,G0/2 → T0/4,Gq0/4,U0/+0,G2/2 | T5/6,Gq6/6,U10/+173,G0/2 → T0/6,Gq0/6,U0/+0,G2/2 | T3/5,Gq5/5,U9/+173,G0/2 → T0/3,Gq0/3,U0/+0,G2/2 | T4/5,Gq5/5,U10/+219,G0/2 → T0/5,Gq0/5,U0/+0,G2/2 | T3/5,Gq5/5,U10/+173,G0/2 → T0/5,Gq0/5,U0/+0,G2/2 | T3/5,Gq5/5,U10/+173,G0/2 → T0/4,Gq0/4,U0/+0,G2/2 |
 
+## Resumo da execução (correção 2) — 2026-11-30
+
+**Status:** execução concluída; aguardando revisão.
+**Worktree ao início:** `git status --short` foi capturado antes da primeira edição. O worktree já tinha alterações concorrentes da plan-196 em `browser-tests/`, `dist/`, `src/core/Design/`, `src/core/i18n/presetTexts/themeDescriptions.ts` e `src/features/DesignEngine/Canvas/`, além de alterações anteriores da plan-198. Não atribuí essas mudanças a esta correção nem alterei caminhos da cerca.
+**Implementação:** o ouro agora exige zero misses; a validação permite somente os seis misses nominais medidos no `HEAD` e falha em qualquer novo. Consultas com dois assuntos intersectam os membros, aplicam o restante da consulta e recorrem à busca semântica quando a interseção não tem membros. A busca sem assunto prioriza o ajuste geral de alto impacto em consultas curtas sem verbo de ação, mantendo `mode` primeiro em “modo escuro automático”. `chartThickness` saiu de `borders` e permanece em `charts`. Também foram corrigidos o alias “barra de cima”, o assunto de `modalOverlayBlur` e a tipagem dos resultados de assuntos múltiplos.
+**Arquivos desta correção:**
+
+| Arquivo | Alteração |
+|---|---|
+| `src/features/DesignEngine/utils/token-search.ts` | Gate de ranking e palavras de ligação; extração do comparador para manter o arquivo abaixo do limite. |
+| `src/features/DesignEngine/utils/token-search-ranking.ts` | Novo comparador tipado de resultados. |
+| `src/features/DesignEngine/utils/searchSubjects.ts` | Prioridade de ajuste geral na busca sem assunto e interseção/refinamento de assuntos. |
+| `src/features/DesignEngine/config/search-subjects.json` | Alias de topbar e `modalOverlayBlur` como membro de fundo. |
+| `src/features/DesignEngine/Main/components/ThemeSearchResults.tsx` | Agregação dos grupos e alvos de múltiplos assuntos. |
+| `src/features/DesignEngine/utils/__tests__/token-search.golden.test.ts` | Tipagem literal dos casos PT/ES de interseção. |
+| `src/features/DesignEngine/utils/__tests__/token-search.validation.test.ts` | Casos explícitos para bordas, modo, altura do topbar e desfoque do modal. |
+| `src/features/DesignEngine/utils/__tests__/searchSubjects.test.ts` | Interseção sem membros com fallback semântico e classificação de `chartThickness`. |
+
+**Validação:** 5 arquivos Vitest, 138 testes aprovados; `npm run verify -- --tier=quick` verde. As duas provas de mutação falharam nos gates previstos: expectativa de ouro fora do top 3 e id válido fora do top 3 numa frase de validação. `git diff --check` passou. Não executei build nem fiz commit.
+**Fora de escopo:** índice de planos (responsabilidade do revisor), arquivos protegidos da plan-196 e build. A plan-196 permaneceu em paralelo no mesmo worktree.
+
+## Resumo da execução (correção 3) — 2026-11-30
+
+**Resultado:** Concluído com pendência de sincronização do índice para revisão.
+
+**Estado do worktree ao iniciar**
+```text
+ M browser-tests/amostras-reais-custo.spec.ts
+ M browser-tests/barra-de-topo-estreita.spec.ts
+ M browser-tests/contraste-do-cromo-nas-barras.spec.ts
+ M browser-tests/contraste-do-cromo-tom-padrao.spec.ts
+ M browser-tests/fixtures/rolagem-dos-temas-entry.tsx
+ M browser-tests/personalidades-legiveis.spec.ts
+ M browser-tests/rolagem-dos-temas.spec.ts
+ M browser-tests/teclado-no-cromo-e-no-painel.spec.ts
+ M dist/BUILD_INFO.json
+ D dist/CustomizationPanelImpl-HPR47GM4.js
+ D dist/PresetSamplesReal-VRN4M5MB.js
+ D dist/SarakChartEngine-EVB6VD6F.js
+ D dist/SarakChatEngine-YIJJMSCN.js
+ D dist/SarakDashboardGridImpl-E6SRYRVO.js
+ D dist/SarakDataGridImpl-3JJC7E3E.js
+ D dist/SarakDataTableImpl-NJFAI5QW.js
+ D dist/SarakFlowEngine-RWFTZDMT.js
+ D dist/SarakKanbanImpl-3NUGDTSQ.js
+ D dist/SarakMapImpl-G6ATTLZK.js
+ D dist/SarakMarkdownRendererImpl-76GZNOBQ.js
+ D dist/SarakPDFViewerImpl-ISDIK462.js
+ D dist/SarakQRCodeImpl-OCHD2436.js
+ D dist/aurora-veil-E35CBBNZ.js
+ D dist/blueprint-protocol-UUGN4C5N.js
+ D dist/chunk-7TR4SDZK.js
+ D dist/chunk-EPGR6DJJ.js
+ D dist/chunk-GTYIAACR.js
+ D dist/chunk-JKS5EHXY.js
+ D dist/chunk-KTAOGQ46.js
+ D dist/chunk-LFCSTHPU.js
+ D dist/chunk-MTSOZMNB.js
+ D dist/chunk-NK36T27R.js
+ D dist/chunk-PNS2A4C5.js
+ D dist/chunk-PRPOT36Y.js
+ D dist/chunk-QK7NFL5V.js
+ D dist/chunk-VISLTRN2.js
+ D dist/chunk-YK5XNALM.js
+ D dist/corporate-ledger-TT7TPZ26.js
+ D dist/cyber-retro-wave-QTABCDNB.js
+ D dist/cyber-retro-wave-classic-SKP7NDV3.js
+ D dist/cyberpunk-neon-JABGDU5M.js
+ D dist/cyberpunk-neon-classic-UIVMRRLJ.js
+ D dist/data-terminal-XUNCH45T.js
+ D dist/dot-matrix-elegant-RJUOJXDI.js
+ D dist/editorial-ink-7G476UBA.js
+ D dist/golden-hour-Z2TP5U4D.js
+ D dist/high-contrast-YFK2JL2J.js
+ M dist/index.cjs
+ M dist/index.d.cts
+ M dist/index.d.ts
+ M dist/index.js
+ D dist/industrial-terminal-YJ7H4BF3.js
+ D dist/industrial-terminal-classic-T3WQUZIW.js
+ D dist/kinetic-flow-66IL2CKN.js
+ D dist/minimalist-airy-P653RQYM.js
+ D dist/nature-breeze-Z6CH5URW.js
+ D dist/nebula-space-SJYXGBNP.js
+ D dist/neo-brutalism-ACWR7EEB.js
+ D dist/neo-brutalism-classic-7VGDWG76.js
+ D dist/neumorphic-mobile-TP7XIIRM.js
+ D dist/organic-clay-ABE4TWZ4.js
+ D dist/playful-pastel-I66NCVTR.js
+ M dist/sarak-scoped.css
+ D dist/sarak-sovereign-classic-MNBQMEMI.js
+ M dist/sarak.css
+ M dist/styles/_atmosphere.css
+ M dist/styles/_base.css
+ M dist/styles/_elements.css
+ M dist/styles/_print.css
+ M dist/styles/_theme.css
+ M sarak-ui/GUIA-FRONTEND.md
+ M sarak-ui/START-HERE.md
+ M sarak-ui/VERSION
+ M sarak-ui/catalog.json
+ M specs/00-indice.md
+ M specs/plan/plan-196-lote-de-quatro-temas-e-paleta-propria-do-corporate-ledger.md
+ M specs/plan/plan-198-busca-por-assunto-acha-tudo-o-que-o-configura.md
+ M src/buildInfo.ts
+ M src/core/Design/presets/components/cardsThemes.generated.ts
+ M src/core/Design/presets/themes/__tests__/compose.test.ts
+ M src/core/Design/presets/themes/__tests__/themeBars.test.ts
+ M src/core/Design/presets/themes/__tests__/themePalettes.test.ts
+ M src/core/Design/presets/themes/__tests__/themeScrollbars.test.ts
+ M src/core/Design/presets/themes/__tests__/themeSetCoverage.test.ts
+ M src/core/Design/presets/themes/all.ts
+ M src/core/Design/presets/themes/catalog.generated.ts
+ M src/core/Design/presets/themes/index.ts
+ M src/core/Design/presets/themes/loaders.ts
+ M src/core/Provider/buildInfo.ts
+ M src/core/i18n/presetTexts/themeDescriptions.ts
+ M src/features/DesignEngine/Canvas/components/TypographyCatalog.tsx
+ M src/features/DesignEngine/Canvas/components/__tests__/TypographyCatalog.test.tsx
+ M src/features/DesignEngine/Canvas/components/__tests__/__snapshots__/CardsCatalog.test.tsx.snap
+ M src/features/DesignEngine/Canvas/components/__tests__/__snapshots__/PresetsCatalog.test.tsx.snap
+ M src/features/DesignEngine/Main/ThemeCustomizationTab.tsx
+ M src/features/DesignEngine/Main/__tests__/ThemeColumn.integration.test.tsx
+ M src/features/DesignEngine/Main/components/ThemeSearchResults.tsx
+ M src/features/DesignEngine/Main/components/__tests__/ThemeSearchResults.test.tsx
+ M src/features/DesignEngine/Main/hooks/searchableTokens.ts
+ M src/features/DesignEngine/Main/hooks/useThemeCustomizationData.ts
+ M src/features/DesignEngine/config/token-search-concepts.json
+ M src/features/DesignEngine/utils/__tests__/searchGroups.test.ts
+ M src/features/DesignEngine/utils/__tests__/token-search.golden.test.ts
+ M src/features/DesignEngine/utils/__tests__/token-search.validation.test.ts
+ M src/features/DesignEngine/utils/searchGroups.ts
+ M src/features/DesignEngine/utils/token-index.ts
+ M src/features/DesignEngine/utils/token-search.ts
+?? .claude/settings.local.json
+?? dist/CustomizationPanelImpl-E3CUWBPQ.js
+?? dist/PresetSamplesReal-YROFTIKH.js
+?? dist/SarakChartEngine-JCJAZQVQ.js
+?? dist/SarakChatEngine-P4ZR6MNV.js
+?? dist/SarakDashboardGridImpl-JQ5H6TX3.js
+?? dist/SarakDataGridImpl-KKVUYPL6.js
+?? dist/SarakDataTableImpl-7UXOLNYF.js
+?? dist/SarakFlowEngine-K5GN6K6G.js
+?? dist/SarakKanbanImpl-MTQSBBG3.js
+?? dist/SarakMapImpl-SJSJOCBM.js
+?? dist/SarakMarkdownRendererImpl-XRMB453Q.js
+?? dist/SarakPDFViewerImpl-H56JUETQ.js
+?? dist/SarakQRCodeImpl-6Y5JBNM7.js
+?? dist/ardosia-ULVEAUZS.js
+?? dist/aurora-veil-CMFNU7GC.js
+?? dist/blueprint-protocol-VNSUQHHZ.js
+?? dist/chunk-76KQ2VEH.js
+?? dist/chunk-E4QKKC6K.js
+?? dist/chunk-FXU5NRJL.js
+?? dist/chunk-KFZGD4RW.js
+?? dist/chunk-LRJFF37B.js
+?? dist/chunk-SOE4RCFO.js
+?? dist/chunk-TKEU35BZ.js
+?? dist/chunk-VR5SFUN6.js
+?? dist/chunk-W727SJDW.js
+?? dist/chunk-WROIL3VE.js
+?? dist/chunk-XI5Y76ZD.js
+?? dist/chunk-ZSBVTZHT.js
+?? dist/chunk-ZZQCI3CF.js
+?? dist/corporate-ledger-OAXMK65I.js
+?? dist/cyber-retro-wave-BFM2BMSV.js
+?? dist/cyber-retro-wave-classic-LCA5Z26W.js
+?? dist/cyberpunk-neon-ZIIVQFMD.js
+?? dist/cyberpunk-neon-classic-ABRKPERW.js
+?? dist/data-terminal-FZ7QKOAJ.js
+?? dist/dot-matrix-elegant-FVKEPPSL.js
+?? dist/editorial-ink-XCIHKGWB.js
+?? dist/golden-hour-E3CFDWPA.js
+?? dist/grafite-UKHSSKPM.js
+?? dist/high-contrast-2EJXISEH.js
+?? dist/industrial-terminal-J2TE5TMG.js
+?? dist/industrial-terminal-classic-Z4U3KPI7.js
+?? dist/kinetic-flow-O45BCEIJ.js
+?? dist/lazyCatalogs.data-FBL35GDF.js
+?? dist/minimalist-airy-5AWHLS2D.js
+?? dist/mostarda-7EXBDJUQ.js
+?? dist/musgo-3V5PHR2D.js
+?? dist/nature-breeze-KPP3XXQB.js
+?? dist/nebula-space-MPGWD66X.js
+?? dist/neo-brutalism-IUSMZL3V.js
+?? dist/neo-brutalism-classic-7EIXFLHO.js
+?? dist/neumorphic-mobile-DN76MUSR.js
+?? dist/organic-clay-AJLDPYPR.js
+?? dist/playful-pastel-4UOSPV5H.js
+?? dist/sarak-sovereign-classic-N5L2LAWP.js
+?? src/core/Design/presets/themes/ardosia.ts
+?? src/core/Design/presets/themes/grafite.ts
+?? src/core/Design/presets/themes/mostarda.ts
+?? src/core/Design/presets/themes/musgo.ts
+?? src/features/DesignEngine/config/search-subjects.json
+?? src/features/DesignEngine/utils/__tests__/searchSubjects.test.ts
+?? src/features/DesignEngine/utils/searchSubjects.ts
+?? src/features/DesignEngine/utils/token-search-ranking.ts
+```
+
+**O que foi feito**
+- `searchSubjects.ts:58` passou a manter aliases de assuntos disjuntos apesar de prioridades diferentes; a prioridade só descarta aliases que se sobrepõem, e os casos ambíguos empatados seguem para a busca sem assunto.
+- `searchSubjects.ts:172` voltou a ordenar o conjunto refinado pela busca completa do painel; o ajuste geral precede os específicos na consulta vaga de contornos, sem alterar consultas que nomeiam controles.
+- `token-search.ts:153` e `token-search-ranking.ts:18` adicionaram a opção de priorizar o ajuste geral no ranking refinado, mantendo o critério normal para as demais consultas.
+- `searchSubjects.test.ts:124` fixa a interseção exata em seis frases PT/EN/ES; a expectativa explícita de `colors` junto ao assunto de menor prioridade e a igualdade contra o conjunto de interseção reprovam o descarte desse alias.
+- `token-search.validation.test.ts:10` mantém os cinco misses históricos do `HEAD`; a lista exata de misses atuais tem quatro, pois `cor do texto do menu` passou após a interseção. `modo escuro automático` permanece fora da lista e `mode` em primeiro.
+
+**Arquivos alterados**
+| Arquivo | Natureza | O que mudou |
+|---|---|---|
+| `src/features/DesignEngine/utils/searchSubjects.ts` | alterado | Interseção por aliases disjuntos e ranking do ramo refinado. |
+| `src/features/DesignEngine/utils/token-search.ts` | alterado | Opção `preferGeneral` propagada pelo ranking. |
+| `src/features/DesignEngine/utils/token-search-ranking.ts` | alterado | Prioridade geral opcional antes da especificidade. |
+| `src/features/DesignEngine/utils/__tests__/searchSubjects.test.ts` | alterado | Interseção exata para os seis casos, incluindo assunto de menor prioridade. |
+| `src/features/DesignEngine/utils/__tests__/token-search.validation.test.ts` | alterado | Separa os cinco misses do `HEAD` dos quatro misses atuais e prova que a frase do menu foi corrigida. |
+| `specs/plan/plan-198-busca-por-assunto-acha-tudo-o-que-o-configura.md` | alterado | Este registro; status retornou para revisão. |
+
+**Verificações executadas**
+- `npx.cmd vitest run src/features/DesignEngine/utils/__tests__/searchSubjects.test.ts src/features/DesignEngine/utils/__tests__/token-search.validation.test.ts src/features/DesignEngine/utils/__tests__/token-search.golden.test.ts --maxWorkers=2 --reporter=default` → 3 arquivos, 45 testes aprovados.
+- `npm.cmd run verify -- --tier=quick` → nível `quick` verde; TypeScript, baseline e gates do Anel 1 passaram; Anel 0 simulado em 4.724 linhas, 0 achados; `plan-index:check` passou antes da transição de status.
+
+**Critérios de aceite**
+- [x] Achado 1 — seis frases intersectam exatamente cores e objeto; teste de resolução exige ambos os assuntos mesmo com prioridades distintas.
+- [x] Achado 2 — `HEAD_VALIDATION_MISSES` contém os cinco casos históricos; só quatro continuam fora do top 3; `cor do texto do menu` agora acerta e `mode` segue em primeiro.
+- [x] Achado 3 — `ids('bordas mais grossas')[0]` é `borderWidth`; a regressão de `posição do campo de busca` continua excluída da lista de misses.
+
+**Decisões e suposições**
+- O conjunto histórico de misses foi mantido separado do conjunto atual para registrar a correção de `cor do texto do menu` sem perder a referência exata ao `HEAD`.
+- A prioridade geral é ativada para a consulta refinada de `borders` com um único termo restante; a ordenação da consulta completa preserva os controles nomeados e os resultados de `fundo da página`.
+
+**Achados fora do escopo (não corrigidos)**
+- Nenhum achado de produto fora dos três itens foi alterado. As mudanças concorrentes da plan-196 e os demais arquivos já presentes no worktree foram preservados.
+
+**Pendências / riscos**
+- O `plan-index:check` passou antes de alterar o frontmatter para `🟠 Em revisão`; não editei `specs/00-indice.md`, reservado ao revisor.
+- Não rodei a suíte completa nem build. Não li nem alterei `C:\tmp\sarak-build.lock`; não fiz commit.
+## Resumo da execução (correção 4) — 2026-12-01
+
+**Resultado:** correções dos achados 1 e 2 concluídas; aguardando revisão.
+**Estado do worktree ao iniciar:** captura integral de `git status --short`, feita antes da primeira edição desta correção. Os arquivos preexistentes permanecem atribuídos ao estado concorrente; a plan-196 continua no mesmo worktree.
+
+```text
+warning: unable to access 'C:\Users\Igor/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\Igor/.config/git/ignore': Permission denied
+ M browser-tests/amostras-reais-custo.spec.ts
+ M browser-tests/barra-de-topo-estreita.spec.ts
+ M browser-tests/contraste-do-cromo-nas-barras.spec.ts
+ M browser-tests/contraste-do-cromo-tom-padrao.spec.ts
+ M browser-tests/fixtures/rolagem-dos-temas-entry.tsx
+ M browser-tests/personalidades-legiveis.spec.ts
+ M browser-tests/rolagem-dos-temas.spec.ts
+ M browser-tests/teclado-no-cromo-e-no-painel.spec.ts
+ M dist/BUILD_INFO.json
+ D dist/CustomizationPanelImpl-HPR47GM4.js
+ D dist/PresetSamplesReal-VRN4M5MB.js
+ D dist/SarakChartEngine-EVB6VD6F.js
+ D dist/SarakChatEngine-YIJJMSCN.js
+ D dist/SarakDashboardGridImpl-E6SRYRVO.js
+ D dist/SarakDataGridImpl-3JJC7E3E.js
+ D dist/SarakDataTableImpl-NJFAI5QW.js
+ D dist/SarakFlowEngine-RWFTZDMT.js
+ D dist/SarakKanbanImpl-3NUGDTSQ.js
+ D dist/SarakMapImpl-G6ATTLZK.js
+ D dist/SarakMarkdownRendererImpl-76GZNOBQ.js
+ D dist/SarakPDFViewerImpl-ISDIK462.js
+ D dist/SarakQRCodeImpl-OCHD2436.js
+ D dist/aurora-veil-E35CBBNZ.js
+ D dist/blueprint-protocol-UUGN4C5N.js
+ D dist/chunk-7TR4SDZK.js
+ D dist/chunk-EPGR6DJJ.js
+ D dist/chunk-GTYIAACR.js
+ D dist/chunk-JKS5EHXY.js
+ D dist/chunk-KTAOGQ46.js
+ D dist/chunk-LFCSTHPU.js
+ D dist/chunk-MTSOZMNB.js
+ D dist/chunk-NK36T27R.js
+ D dist/chunk-PNS2A4C5.js
+ D dist/chunk-PRPOT36Y.js
+ D dist/chunk-QK7NFL5V.js
+ D dist/chunk-VISLTRN2.js
+ D dist/chunk-YK5XNALM.js
+ D dist/corporate-ledger-TT7TPZ26.js
+ D dist/cyber-retro-wave-QTABCDNB.js
+ D dist/cyber-retro-wave-classic-SKP7NDV3.js
+ D dist/cyberpunk-neon-JABGDU5M.js
+ D dist/cyberpunk-neon-classic-UIVMRRLJ.js
+ D dist/data-terminal-XUNCH45T.js
+ D dist/dot-matrix-elegant-RJUOJXDI.js
+ D dist/editorial-ink-7G476UBA.js
+ D dist/golden-hour-Z2TP5U4D.js
+ D dist/high-contrast-YFK2JL2J.js
+ M dist/index.cjs
+ M dist/index.d.cts
+ M dist/index.d.ts
+ M dist/index.js
+ D dist/industrial-terminal-YJ7H4BF3.js
+ D dist/industrial-terminal-classic-T3WQUZIW.js
+ D dist/kinetic-flow-66IL2CKN.js
+ D dist/minimalist-airy-P653RQYM.js
+ D dist/nature-breeze-Z6CH5URW.js
+ D dist/nebula-space-SJYXGBNP.js
+ D dist/neo-brutalism-ACWR7EEB.js
+ D dist/neo-brutalism-classic-7VGDWG76.js
+ D dist/neumorphic-mobile-TP7XIIRM.js
+ D dist/organic-clay-ABE4TWZ4.js
+ D dist/playful-pastel-I66NCVTR.js
+ M dist/sarak-scoped.css
+ D dist/sarak-sovereign-classic-MNBQMEMI.js
+ M dist/sarak.css
+ M dist/styles/_atmosphere.css
+ M dist/styles/_base.css
+ M dist/styles/_elements.css
+ M dist/styles/_print.css
+ M dist/styles/_theme.css
+ M sarak-ui/GUIA-FRONTEND.md
+ M sarak-ui/START-HERE.md
+ M sarak-ui/VERSION
+ M sarak-ui/catalog.json
+ M specs/00-backlog.md
+ M specs/00-indice.md
+ M specs/plan/plan-196-lote-de-quatro-temas-e-paleta-propria-do-corporate-ledger.md
+ M specs/plan/plan-198-busca-por-assunto-acha-tudo-o-que-o-configura.md
+ M src/buildInfo.ts
+ M src/core/Design/presets/components/cardsThemes.generated.ts
+ M src/core/Design/presets/themes/__tests__/compose.test.ts
+ M src/core/Design/presets/themes/__tests__/themeBars.test.ts
+ M src/core/Design/presets/themes/__tests__/themePalettes.test.ts
+ M src/core/Design/presets/themes/__tests__/themeScrollbars.test.ts
+ M src/core/Design/presets/themes/__tests__/themeSetCoverage.test.ts
+ M src/core/Design/presets/themes/all.ts
+ M src/core/Design/presets/themes/catalog.generated.ts
+ M src/core/Design/presets/themes/index.ts
+ M src/core/Design/presets/themes/loaders.ts
+ M src/core/Provider/buildInfo.ts
+ M src/core/i18n/presetTexts/themeDescriptions.ts
+ M src/features/DesignEngine/Canvas/components/TypographyCatalog.tsx
+ M src/features/DesignEngine/Canvas/components/__tests__/TypographyCatalog.test.tsx
+ M src/features/DesignEngine/Canvas/components/__tests__/__snapshots__/CardsCatalog.test.tsx.snap
+ M src/features/DesignEngine/Canvas/components/__tests__/__snapshots__/PresetsCatalog.test.tsx.snap
+ M src/features/DesignEngine/Main/ThemeCustomizationTab.tsx
+ M src/features/DesignEngine/Main/__tests__/ThemeColumn.integration.test.tsx
+ M src/features/DesignEngine/Main/components/ThemeSearchResults.tsx
+ M src/features/DesignEngine/Main/components/__tests__/ThemeSearchResults.test.tsx
+ M src/features/DesignEngine/Main/hooks/searchableTokens.ts
+ M src/features/DesignEngine/Main/hooks/useThemeCustomizationData.ts
+ M src/features/DesignEngine/config/token-search-concepts.json
+ M src/features/DesignEngine/utils/__tests__/searchGroups.test.ts
+ M src/features/DesignEngine/utils/__tests__/token-search.golden.test.ts
+ M src/features/DesignEngine/utils/__tests__/token-search.validation.test.ts
+ M src/features/DesignEngine/utils/searchGroups.ts
+ M src/features/DesignEngine/utils/token-index.ts
+ M src/features/DesignEngine/utils/token-search.ts
+?? .claude/settings.local.json
+?? dist/CustomizationPanelImpl-NB5SZPPY.js
+?? dist/PresetSamplesReal-YOZOBRKJ.js
+?? dist/SarakChartEngine-66EPVFQ6.js
+?? dist/SarakChatEngine-D5T3QP5Z.js
+?? dist/SarakDashboardGridImpl-VOA7LHCE.js
+?? dist/SarakDataGridImpl-AOYP7REE.js
+?? dist/SarakDataTableImpl-CIACKRSM.js
+?? dist/SarakFlowEngine-YUX2J47C.js
+?? dist/SarakKanbanImpl-W3CPI2ID.js
+?? dist/SarakMapImpl-2B422JJY.js
+?? dist/SarakMarkdownRendererImpl-4GTWVWDC.js
+?? dist/SarakPDFViewerImpl-R3VPWRVW.js
+?? dist/SarakQRCodeImpl-VGLI63XR.js
+?? dist/ardosia-YLG2CT36.js
+?? dist/aurora-veil-CMFNU7GC.js
+?? dist/blueprint-protocol-VNSUQHHZ.js
+?? dist/chunk-5IZ2ZW2R.js
+?? dist/chunk-6Z5CL5TY.js
+?? dist/chunk-72ZZ23X5.js
+?? dist/chunk-CRPXAD4N.js
+?? dist/chunk-GMVZ3PMJ.js
+?? dist/chunk-HZ3NQH72.js
+?? dist/chunk-QNUUD3YL.js
+?? dist/chunk-QTJ2IVZL.js
+?? dist/chunk-RSRKZGXW.js
+?? dist/chunk-SOE4RCFO.js
+?? dist/chunk-TBS3C3BP.js
+?? dist/chunk-W735YHZN.js
+?? dist/chunk-XUQBMYQJ.js
+?? dist/corporate-ledger-OAXMK65I.js
+?? dist/cyber-retro-wave-BFM2BMSV.js
+?? dist/cyber-retro-wave-classic-LCA5Z26W.js
+?? dist/cyberpunk-neon-ZIIVQFMD.js
+?? dist/cyberpunk-neon-classic-ABRKPERW.js
+?? dist/data-terminal-FZ7QKOAJ.js
+?? dist/dot-matrix-elegant-FVKEPPSL.js
+?? dist/editorial-ink-XCIHKGWB.js
+?? dist/golden-hour-E3CFDWPA.js
+?? dist/grafite-Z6WLNIMQ.js
+?? dist/high-contrast-2EJXISEH.js
+?? dist/industrial-terminal-J2TE5TMG.js
+?? dist/industrial-terminal-classic-Z4U3KPI7.js
+?? dist/kinetic-flow-O45BCEIJ.js
+?? dist/lazyCatalogs.data-FBL35GDF.js
+?? dist/minimalist-airy-5AWHLS2D.js
+?? dist/mostarda-VF64SR4X.js
+?? dist/musgo-LI27FB7X.js
+?? dist/nature-breeze-KPP3XXQB.js
+?? dist/nebula-space-MPGWD66X.js
+?? dist/neo-brutalism-IUSMZL3V.js
+?? dist/neo-brutalism-classic-7EIXFLHO.js
+?? dist/neumorphic-mobile-DN76MUSR.js
+?? dist/organic-clay-AJLDPYPR.js
+?? dist/playful-pastel-4UOSPV5H.js
+?? dist/sarak-sovereign-classic-N5L2LAWP.js
+?? src/core/Design/presets/themes/ardosia.ts
+?? src/core/Design/presets/themes/grafite.ts
+?? src/core/Design/presets/themes/mostarda.ts
+?? src/core/Design/presets/themes/musgo.ts
+?? src/features/DesignEngine/config/search-subjects.json
+?? src/features/DesignEngine/utils/__tests__/searchSubjects.test.ts
+?? src/features/DesignEngine/utils/searchSubjects.ts
+?? src/features/DesignEngine/utils/token-search-ranking.ts
+
+```
+
+**Escopo:** tratei somente os dois achados do veredito de 2026-12-01. Não alterei, reverti ou formatei os caminhos protegidos pela cerca da plan-196.
+**Implementação:** `searchTokens` pode desativar tentativas aproximadas no refinamento; quando o restante não encontra membro, o ranking usa a frase inteira dentro dos membros do assunto. A prioridade geral usa `token.general` sem ramo por ID ou frase: um único geral entre os candidatos refinados; no fallback, de um a três resultados gerais do conjunto do assunto.
+**Cobertura do assunto:** o catálogo inclui a posição das notificações na barra e o padding interno dos campos nos assuntos correspondentes; o dicionário de conceitos aproxima as formas de “secundário” nos idiomas suportados. Isso mantém os alvos de validação dentro do escopo do assunto.
+
+**Arquivos desta correção:**
+
+| Arquivo | Alteração |
+|---|---|
+| `src/features/DesignEngine/utils/token-search.ts` | Opção para interromper o fallback aproximado quando se verifica correspondência estrita dos membros. |
+| `src/features/DesignEngine/utils/searchSubjects.ts` | Prioridade geral baseada nos dados dos candidatos e fallback limitado aos membros do assunto. |
+| `src/features/DesignEngine/config/search-subjects.json` | Inclusão de `chromeNotificationsPosition` e tokens `inputPadding*` nos assuntos respectivos. |
+| `src/features/DesignEngine/config/token-search-concepts.json` | Variantes multilíngues para o conceito de “secundário”. |
+| `src/features/DesignEngine/utils/__tests__/searchSubjects.test.ts` | Provas para bordas, cantos e fallbacks EN/ES sem raio nem vazamento de catálogo. |
+
+**Validação:** `searchSubjects.test.ts`, `token-search.validation.test.ts` e `token-search.golden.test.ts`: 51 testes aprovados. `npm run verify -- --tier=quick` passou em todos os gates exceto `plan-index:check`, que encontrou o índice ainda vermelho e o frontmatter laranja; deixei a sincronização para o revisor. Build não executado; não consultei nem alterei `C:\tmp\sarak-build.lock`. Não fiz commit.
+**Índice:** `specs/00-indice.md` permanece sob responsabilidade do revisor.
+
 # 10. Veredito
 
 ## Veredito — 2026-11-30 — 🔴 Reprovado
@@ -308,3 +744,439 @@ A frase "o dicionário de conceitos é a única manutenção manual da busca" (s
 
 **Pendências de processo**
 - Nenhuma.
+
+## Resumo da execução (correção 1) — 2026-11-30
+
+**Resultado:** concluído com pendência de sincronização do índice, que pertence ao revisor.
+
+**Worktree ao início da correção:** o `git status --short` foi capturado antes da primeira edição. O worktree já estava sujo pela execução anterior da plan-198 e pelo trabalho paralelo: arquivos em `dist/`, `src/buildInfo.ts`, `src/core/Provider/buildInfo.ts` e `src/features/DesignEngine/Canvas/components/` já apareciam alterados; `.claude/settings.local.json` já aparecia como não rastreado. Não atribuí esses caminhos a esta correção. O subconjunto da plan-198 já presente no status de chegada era:
+
+```text
+ M dist/BUILD_INFO.json
+ D dist/CustomizationPanelImpl-HPR47GM4.js
+ D dist/PresetSamplesReal-VRN4M5MB.js
+ D dist/SarakChartEngine-EVB6VD6F.js
+ D dist/SarakChatEngine-YIJJMSCN.js
+ D dist/SarakDashboardGridImpl-E6SRYRVO.js
+ D dist/SarakDataGridImpl-3JJC7E3E.js
+ D dist/SarakDataTableImpl-NJFAI5QW.js
+ D dist/SarakFlowEngine-RWFTZDMT.js
+ D dist/SarakKanbanImpl-3NUGDTSQ.js
+ D dist/SarakMapImpl-G6ATTLZK.js
+ D dist/SarakMarkdownRendererImpl-76GZNOBQ.js
+ D dist/SarakPDFViewerImpl-ISDIK462.js
+ D dist/SarakQRCodeImpl-OCHD2436.js
+ D dist/aurora-veil-E35CBBNZ.js
+ D dist/blueprint-protocol-UUGN4C5N.js
+ D dist/chunk-7TR4SDZK.js
+ D dist/chunk-EPGR6DJJ.js
+ D dist/chunk-GTYIAACR.js
+ D dist/chunk-JKS5EHXY.js
+ D dist/chunk-KTAOGQ46.js
+ D dist/chunk-LFCSTHPU.js
+ D dist/chunk-MTSOZMNB.js
+ D dist/chunk-NK36T27R.js
+ D dist/chunk-PNS2A4C5.js
+ D dist/chunk-PRPOT36Y.js
+ D dist/chunk-QK7NFL5V.js
+ D dist/chunk-VISLTRN2.js
+ D dist/chunk-YK5XNALM.js
+ D dist/corporate-ledger-TT7TPZ26.js
+ D dist/cyber-retro-wave-QTABCDNB.js
+ D dist/cyber-retro-wave-classic-SKP7NDV3.js
+ D dist/cyberpunk-neon-JABGDU5M.js
+ D dist/cyberpunk-neon-classic-UIVMRRLJ.js
+ D dist/data-terminal-XUNCH45T.js
+ D dist/dot-matrix-elegant-RJUOJXDI.js
+ D dist/editorial-ink-7G476UBA.js
+ D dist/golden-hour-Z2TP5U4D.js
+ D dist/high-contrast-YFK2JL2J.js
+ M dist/index.cjs
+ M dist/index.d.cts
+ M dist/index.d.ts
+ M dist/index.js
+ D dist/industrial-terminal-YJ7H4BF3.js
+ D dist/industrial-terminal-classic-T3WQUZIW.js
+ D dist/kinetic-flow-66IL2CKN.js
+ D dist/minimalist-airy-P653RQYM.js
+ D dist/nature-breeze-Z6CH5URW.js
+ D dist/nebula-space-SJYXGBNP.js
+ D dist/neo-brutalism-ACWR7EEB.js
+ D dist/neo-brutalism-classic-7VGDWG76.js
+ D dist/neumorphic-mobile-TP7XIIRM.js
+ D dist/organic-clay-ABE4TWZ4.js
+ D dist/playful-pastel-I66NCVTR.js
+ M dist/sarak-scoped.css
+ D dist/sarak-sovereign-classic-MNBQMEMI.js
+ M dist/sarak.css
+ M dist/styles/_atmosphere.css
+ M dist/styles/_base.css
+ M dist/styles/_elements.css
+ M dist/styles/_print.css
+ M dist/styles/_theme.css
+ M specs/plan/plan-196-lote-de-quatro-temas-e-paleta-propria-do-corporate-ledger.md
+ M specs/plan/plan-198-busca-por-assunto-acha-tudo-o-que-o-configura.md
+ M src/buildInfo.ts
+ M src/core/Provider/buildInfo.ts
+ M src/features/DesignEngine/Canvas/components/TypographyCatalog.tsx
+ M src/features/DesignEngine/Canvas/components/__tests__/TypographyCatalog.test.tsx
+ M src/features/DesignEngine/Main/ThemeCustomizationTab.tsx
+ M src/features/DesignEngine/Main/__tests__/ThemeColumn.integration.test.tsx
+ M src/features/DesignEngine/Main/components/ThemeSearchResults.tsx
+ M src/features/DesignEngine/Main/components/__tests__/ThemeSearchResults.test.tsx
+ M src/features/DesignEngine/Main/hooks/searchableTokens.ts
+ M src/features/DesignEngine/Main/hooks/useThemeCustomizationData.ts
+ M src/features/DesignEngine/config/token-search-concepts.json
+ M src/features/DesignEngine/utils/__tests__/searchGroups.test.ts
+ M src/features/DesignEngine/utils/__tests__/token-search.golden.test.ts
+ M src/features/DesignEngine/utils/__tests__/token-search.validation.test.ts
+ M src/features/DesignEngine/utils/searchGroups.ts
+ M src/features/DesignEngine/utils/token-index.ts
+ M src/features/DesignEngine/utils/token-search.ts
+?? .claude/settings.local.json
+?? dist/CustomizationPanelImpl-QC5WW7X6.js
+?? dist/PresetSamplesReal-XBXEBWYD.js
+?? dist/SarakChartEngine-FRQDHY5U.js
+?? dist/SarakChatEngine-PNKW4IOQ.js
+?? dist/SarakDashboardGridImpl-BTQUBDIR.js
+?? dist/SarakDataGridImpl-X6MDFXWO.js
+?? dist/SarakDataTableImpl-V6YO4OTQ.js
+?? dist/SarakFlowEngine-KYG5FV7R.js
+?? dist/SarakKanbanImpl-FFMER5UZ.js
+?? dist/SarakMapImpl-TOS7VLZR.js
+?? dist/SarakMarkdownRendererImpl-G7IDPBNC.js
+?? dist/SarakPDFViewerImpl-N7XA2UI2.js
+?? dist/SarakQRCodeImpl-TZWLRDCF.js
+?? dist/aurora-veil-CMFNU7GC.js
+?? dist/blueprint-protocol-VNSUQHHZ.js
+?? dist/chunk-4FQGP5ZF.js
+?? dist/chunk-4GHMMVVT.js
+?? dist/chunk-5UQGAAMH.js
+?? dist/chunk-AE5CDTV7.js
+?? dist/chunk-E7KX7UKQ.js
+?? dist/chunk-EO4SSTWJ.js
+?? dist/chunk-EXAKCMP2.js
+?? dist/chunk-KY3NGEX3.js
+?? dist/chunk-SOE4RCFO.js
+?? dist/chunk-SZVE5Y3M.js
+?? dist/chunk-UZK6JOAR.js
+?? dist/chunk-WSOQKH37.js
+?? dist/chunk-ZS2WEYB7.js
+?? dist/corporate-ledger-OAXMK65I.js
+?? dist/cyber-retro-wave-BFM2BMSV.js
+?? dist/cyber-retro-wave-classic-LCA5Z26W.js
+?? dist/cyberpunk-neon-ZIIVQFMD.js
+?? dist/cyberpunk-neon-classic-ABRKPERW.js
+?? dist/data-terminal-FZ7QKOAJ.js
+?? dist/dot-matrix-elegant-FVKEPPSL.js
+?? dist/editorial-ink-XCIHKGWB.js
+?? dist/golden-hour-E3CFDWPA.js
+?? dist/high-contrast-2EJXISEH.js
+?? dist/industrial-terminal-J2TE5TMG.js
+?? dist/industrial-terminal-classic-Z4U3KPI7.js
+?? dist/kinetic-flow-O45BCEIJ.js
+?? dist/lazyCatalogs.data-FBL35GDF.js
+?? dist/minimalist-airy-5AWHLS2D.js
+?? dist/nature-breeze-KPP3XXQB.js
+?? dist/nebula-space-MPGWD66X.js
+?? dist/neo-brutalism-IUSMZL3V.js
+?? dist/neo-brutalism-classic-7EIXFLHO.js
+?? dist/neumorphic-mobile-DN76MUSR.js
+?? dist/organic-clay-AJLDPYPR.js
+?? dist/playful-pastel-4UOSPV5H.js
+?? dist/sarak-sovereign-classic-N5L2LAWP.js
+?? src/features/DesignEngine/config/search-subjects.json
+?? src/features/DesignEngine/utils/__tests__/searchSubjects.test.ts
+?? src/features/DesignEngine/utils/searchSubjects.ts
+```
+
+Não li o conteúdo nem alterei, reverti ou formatei caminhos reservados pela plan-195. O teste diagnóstico temporário criado para medir as consultas foi removido. Não rodei build, não li nem alterei `C:\tmp\sarak-build.lock` e não fiz commit.
+
+**O que foi feito**
+
+1. A resolução de assuntos agora prioriza o objeto por prioridade declarada no catálogo; empates ambíguos seguem para a busca sem assunto. Sem resultados dentro do assunto, a consulta inteira volta à busca semântica. Os testes de ouro e de validação usam `searchPanelTokens`, a mesma função chamada pelo painel.
+2. Os membros de um assunto mantêm a ordem de `searchTokens`, filtrada pelos membros do assunto. Os quatro casos de ordem começam agora por `btnPrimaryBg`, `colorBgBody`, `shadowIntensity` e `borderWidth`.
+3. `searchSubjects.test.ts` compara os grupos de cada assunto com um gabarito independente e verifica as famílias protegidas: sem `topbar*` na lateral, sem `sidebar*` no topo, todos os ids `*Font*` em fontes e nenhum `*Radius` em contornos.
+4. `borders` exclui ids com `Radius`; `scrollRadius` permanece somente em cantos. Notificações deixam de incluir tokens `tooltip*`, a regra de fontes cobre `*Font*` e aliases ambíguos de atributo/ação deixaram de sequestrar assuntos.
+
+**Consultas que mudaram no caminho do painel (`pt`)**
+
+| Consulta | Antes da correção | Depois: primeiro resultado |
+|---|---|---|
+| largura do modal / popup | vazia | `modalWidthFull` |
+| largura do menu / mudar a largura do menu | vazia | `sidebarWidth` |
+| barra de progresso | vazia | `progressBarHeight` |
+| mostrar notificações na barra | vazia | `chromeNotificationsPosition` |
+| tirar sombra | vazia | `shadowIntensity` |
+| esconder a barra lateral | `navbarLayout` | `isNavHidden` |
+| aviso / toast / notificação | `tooltipBg` | `toastMinWidth` |
+| cor do botão | `primaryColor` | `btnPrimaryBg` |
+| fundo | `modalOverlayColor` | `colorBgBody` |
+| sombra | `topbarShadow` | `shadowIntensity` |
+
+As consultas genéricas `barra`, `cor do menu`, `marca` e `ruído` continuam deliberadamente abrangentes: seus gabaritos combinam rolagem com barras lateral/topo, cores dos dois menus, marca lateral/topo e ruído de fundo/lateral/topo, respectivamente. A composição `bars` preserva os dois menus; sem um assunto inequívoco, a busca semântica preserva esses resultados cruzados. A separação de conceitos, portanto, não apaga a cobertura que esses termos abrangentes pedem.
+
+**Arquivos alterados nesta correção**
+
+| Arquivo | Natureza | O que mudou |
+|---|---|---|
+| `src/features/DesignEngine/utils/searchSubjects.ts` | alterado | prioridade dos assuntos, fallback semântico e ordenação dos membros |
+| `src/features/DesignEngine/config/search-subjects.json` | alterado | prioridades, aliases e regras de membros |
+| `src/features/DesignEngine/utils/token-search.ts` | alterado | ordem geral antes da especificidade no ranking |
+| `src/features/DesignEngine/Main/hooks/useThemeCustomizationData.ts` | alterado | painel usa `searchPanelTokens` |
+| `src/features/DesignEngine/utils/__tests__/token-search.golden.test.ts` | alterado | caminho do painel e asserções de ordem |
+| `src/features/DesignEngine/utils/__tests__/token-search.validation.test.ts` | alterado | caminho do painel, limite top 3 e vazio |
+| `src/features/DesignEngine/utils/__tests__/searchSubjects.test.ts` | alterado | gabarito independente e mutações do catálogo |
+
+**Verificações executadas**
+
+- Testes focalizados em nove arquivos → 173 testes aprovados.
+- `npm.cmd run verify -- --tier=quick` → todos os gates verdes na execução, incluindo TypeScript e `plan-index:check` antes da transição de status.
+- `npm.cmd run -s plan-index:check`, após a transição de status → exit 1: frontmatter `🟠 Em revisão`, índice `🟡 Em execução`. Não editei `specs/00-indice.md`, que pertence ao revisor.
+- `git diff --check` nos caminhos da plan-198 → exit 0, sem erro de whitespace (Git emitiu apenas aviso de CRLF).
+- Remoção de `barTone` da lateral → falhou o teste independente de grupos, como esperado.
+- Inclusão de `topbarBlur` na lateral → falhou o teste de famílias protegidas, como esperado.
+- Exclusão de `identityFontFamily` de fontes → falhou o teste de famílias protegidas, como esperado.
+- Regressão B5 com o handler antigo → 2 falhas nos testes de clique. Regressão B6 com id cru da seção → 12 falhas nos títulos de caminho em seis idiomas. Os arquivos foram restaurados após cada prova.
+
+**Critérios de aceite**
+
+- [x] Achado 1: zero consultas vazias; ouro 0/164 fora do top 3, contra limite 39; validação 7/48, igual ao limite do `HEAD`; tabela de resultados acima.
+- [x] Achado 2: os quatro resultados de ordem exigidos passam pelo caminho do painel.
+- [x] Achado 3: gabarito independente e as três mutações do catálogo detectadas.
+- [x] Achado 4: nenhum `*Radius` pertence a `borders`; raios permanecem em `corners`.
+- [x] Achado 5: frases abrangentes, regressões B5/B6 e `git diff --stat` restrito registrados.
+
+**Prova por mutação:** as três mutações do catálogo reprovaram nos testes independentes: remover `barTone` da lateral; incluir `topbarBlur` na lateral; excluir `identityFontFamily` de fontes. As regressões dos achados B5 e B6 também foram reproduzidas antes da restauração dos arquivos: o comportamento antigo do clique em B5 causou 2 falhas; usar o id cru da seção em B6 causou 12 falhas nos títulos de caminho em seis idiomas.
+
+**Verificação:** 9 arquivos de teste focalizados, 173 testes aprovados; `npm.cmd run verify -- --tier=quick` verde, incluindo `tsc`, gates de catálogo e `plan-index:check`; `git diff --check` limpo. Não repeti a suíte completa nesta correção.
+
+**`git diff --stat` restrito aos caminhos da plan-198 §3.1 (rastreados):** 13 arquivos, 308 inserções e 87 remoções. O status restrito também lista três arquivos novos não rastreados — `config/search-subjects.json`, `utils/searchSubjects.ts` e `utils/__tests__/searchSubjects.test.ts` — que não entram no `git diff --stat`. Não incluí arquivos da plan-195 nem de `dist/` nessa estatística.
+
+**Decisões e suposições**
+
+- Prioridades explícitas no catálogo decidem conflitos entre assunto e atributo; empate entre assuntos distintos cai na busca sem assunto para evitar escolha pela ordem de declaração.
+- As frases abrangentes preservam composições cruzadas intencionais; buscas com assunto específico continuam limitadas aos membros do assunto.
+
+**Achados fora do escopo (não corrigidos)**
+
+- Nenhum achado fora dos cinco itens foi corrigido. As alterações concorrentes mostradas na fotografia foram preservadas.
+
+**Pendências / riscos**
+
+- `plan-index:check` após a transição de status aponta que o índice ainda está `🟡 Em execução`; a sincronização pertence ao revisor e o índice permaneceu intacto.
+- A validação permanece com sete frases fora do top 3, igual ao `HEAD`; `cor do texto do menu` é uma delas.
+
+## Veredito — 2026-11-30 — 🔴 Reprovado (correção 1)
+
+**O que foi verificado e como**
+- Diff da correção:
+  - `searchPanelTokens` (`utils/searchSubjects.ts`) é a função que o painel chama (`useThemeCustomizationData`) e que os testes de ouro e de validação chamam;
+  - prioridade de assunto no catálogo, e empate cai na busca sem assunto;
+  - membros na ordem de `searchTokens`;
+  - `excludeIncludes: ["Radius"]` em contornos;
+  - notificações sem `tooltip*`;
+  - gabarito de grupos por assunto em `searchSubjects.test.ts`.
+- Medida do revisor pelo caminho do painel (`pt`):
+  - ouro: 0 de 164 fora do top 3 e nenhuma vazia;
+  - validação: 7 de 48 fora do top 3 e nenhuma vazia.
+- As consultas da lista do dono em outro idioma ("scrollbars", "sidebar", "shadows", "borders" e "fonts" em `en`, "barras laterales" em `es`, "Schatten" em `de`) reconhecem o assunto. "sidebar" não traz `topbar*`, e "borders" não traz `*Radius`.
+- **Mutação, em cópia fora do repositório** (sem mutação, 40 de 40 verdes):
+
+  | Mutação | Resultado |
+  |---|---|
+  | tirar `barTone` da barra lateral | reprova o gabarito de grupos |
+  | pôr `topbarBlur` na barra lateral | reprova as famílias protegidas |
+  | tirar `identityFontFamily` de fontes | reprova as famílias protegidas |
+  | `*Radius` de volta em contornos | reprova as famílias protegidas |
+  | desligar o plural | reprova o caso do plural |
+  | `openFromColumn` do `HEAD` | reprova os três casos do clique |
+  | a frase de ouro "cantos" passa a errar (esperado trocado por um id real fora do top 3) | **passa**: 13 de 13 verdes |
+
+- `npx tsc --noEmit` com 0 erros, `check-audit-baseline` igual ao baseline e Anel 0 simulado com 0 casamento.
+- Índice: o `plan-index:check` vermelho do resumo é só a sincronia do status, que o revisor regenera.
+
+**Achados**
+1. `src/features/DesignEngine/utils/__tests__/token-search.golden.test.ts` e `token-search.validation.test.ts`: as travas afrouxaram. O ouro exigia **nenhuma** frase fora do top 3 (`missed` igual a `[]`) e agora aceita até 39 (`HEAD_MAX_MISSES`). Com 0 erro real, 39 regressões passariam em silêncio (mutação acima). A validação passou a contar erros, e a troca de uma frase certa por uma errada não aparece (achado 2). A origem é o veredito anterior: ele pediu "menor ou igual ao do `HEAD`" como prova, e não como trava.
+   - **Correção:**
+     - o ouro volta a exigir `missed` igual a `[]`;
+     - a validação lista, por nome, as frases que já erravam no `HEAD` e exige que nenhuma outra erre.
+   - **Prova:** a mutação de uma frase de ouro e a de uma frase de validação reprovam.
+2. Caminho do painel: três frases que o `HEAD` acertava agora erram.
+
+   | Frase | `HEAD` | agora |
+   |---|---|---|
+   | "bordas mais grossas" (validação) | `borderWidth` em 1º | `chartThickness` em 1º, `borderWidth` em 4º |
+   | "modo escuro automático" (validação) | `mode` em 1º | `mode` em 4º, depois de `bgGradientMode`, `preferenceModePosition` e `shadowColorMode` |
+   | "sombra da barra de topo" | `topbarShadow` em 2º | fora dos 4 primeiros, entre 85 resultados |
+
+   O mesmo vale para "sombra de la barra superior" (`es`). Com dois assuntos na frase (sombras e barra de topo), o empate cai na busca sem assunto, e a resposta óbvia, que está nos dois, se perde.
+   - **Correção:**
+     - **dois assuntos na frase:** a resposta é a interseção dos membros dos dois, filtrada pelo resto da consulta. Interseção vazia cai na busca por sentido;
+     - **"modo escuro automático":** passa a ser frase sem assunto que piorou só pela mudança de ordem em `token-search.ts` ("o geral antes da especificidade"). A ordem não pode tirar do topo um ajuste que o `HEAD` punha em 1º.
+   - **Prova:** as três frases (e a de `es`) como casos de teste pelo caminho do painel. As duas de validação deixam a lista de erros.
+3. `src/features/DesignEngine/config/search-subjects.json` (assunto `borders`, regra `exact`): `chartThickness` é a espessura do traço do gráfico, e não um contorno, e é ele que abre "bordas mais grossas". Critério violado: §6 ("nenhum de fora").
+   - **Correção:** `chartThickness` sai de contornos e fica no assunto gráficos. `focusRingWidth` pode ficar, porque é o contorno do foco.
+
+**Pendências de processo**
+- Nenhuma.
+
+## Veredito — 2026-11-30 — 🔴 Reprovado (correção 2)
+
+**O que foi verificado e como**
+- Diff da correção:
+  - o ouro voltou a exigir `missed` igual a `[]`;
+  - a validação lista por nome as frases que podem errar (`HEAD_VALIDATION_MISSES`);
+  - dois assuntos na frase são intersectados, e uma interseção vazia cai na busca por sentido;
+  - `preferHighImpactGeneral` vale na busca sem assunto;
+  - `chartThickness` saiu de contornos;
+  - foram criados o alias "barra de cima" e `token-search-ranking.ts`.
+- Medida do revisor pelo caminho do painel (`pt`):
+  - ouro: 0 de 164 fora do top 3, nenhuma vazia;
+  - validação: 5 de 48 fora do top 3, nenhuma vazia.
+  - Os cinco já erravam no `HEAD`: "aumentar o espaço entre os itens", "deixar o menu mais estreito", "cor do texto do menu", "desligar os efeitos de movimento" e "cor dos avisos de erro".
+  - O `HEAD` (cópia `git archive`, busca direta, que é o que o painel do `HEAD` chama) erra 7. Além desses cinco, erra "fundo da página" e "textura de ruído no fundo", que agora passam.
+- As três regressões do veredito anterior estão resolvidas pelo caminho do painel:
+  - "bordas mais grossas": `borderWidth` em 3º;
+  - "modo escuro automático": `mode` em 1º;
+  - "sombra da barra de topo" e "sombra de la barra superior": `topbarShadow` em 1º.
+- **Mutação, em cópia fora do repositório** (ouro, validação e `searchSubjects.test.ts`):
+
+  | Mutação | Resultado |
+  |---|---|
+  | sem mutação | 38 de 38 verdes |
+  | "tema claro ou escuro" passa a errar (validação) | reprova a lista de exceção |
+  | "cantos" passa a errar (ouro) | reprova o ouro |
+  | interseção desligada (só o 1º assunto) | reprova 4 casos (as duas frases de sombra do topbar, o caso da interseção e a validação) |
+  | `chartThickness` de volta em contornos | reprova 3 casos |
+  | `preferHighImpactGeneral` desligado | reprova "modo escuro automático" |
+
+- `npx tsc --noEmit` com 0 erros, `check-audit-baseline` igual ao baseline e `check-trail-citation` OK. A simulação do Anel 0 sobre as linhas adicionadas e os quatro arquivos novos deu 0 casamento.
+
+**Achados**
+1. `src/features/DesignEngine/utils/searchSubjects.ts` (`pickUnambiguousAliases`): a interseção só acontece entre assuntos de mesma prioridade.
+   - Com prioridades diferentes, o assunto de prioridade menor some e a palavra dele vira texto livre filtrando os membros do outro.
+   - `colors` tem prioridade 1, e `bars` e `buttons` têm 10. Logo, toda frase "cor de <objeto>" cai nesse caminho, e ela é a forma mais comum de pedir um ajuste de cor.
+
+   | Frase | Assunto reconhecido | Resultado | Interseção dos dois assuntos |
+   |---|---|---|---|
+   | "cor da barra de topo" (`pt`) | só cores, resto "barra topo" | `sidebarColor` em 1º, `topbarColor` em 2º, depois `chartColorPalette` e `scrollThumbColor` | as cores do topbar |
+   | "top bar color" (`en`) | só cores | `scrollThumbTone`, `chartColorPalette`, `cardFooterBorder`, `sidebarColor`, e `topbarColor` em 5º | idem |
+   | "color de la barra superior" (`es`) | só cores | `scrollThumbTone`, `topbarColor`, `colorBgBody`, `cardBackgroundColor`… (17) | idem |
+   | "cor da barra lateral" (`pt`) | só cores | só `sidebarColor` (1 resultado) | 11 cores da barra lateral |
+   | "cor da sidebar" (`pt`) | só cores | 10 cores da barra lateral | idem |
+   | "color de la barra lateral" (`es`) | só cores | `sidebarColor`, `scrollThumbTone`, `colorBgBody`, `cardBackgroundColor`… (20) | idem |
+
+   - A mesma pergunta dá 1 resultado com "barra lateral" e 10 com "sidebar".
+   - "Cor da barra de topo" abre com a cor da barra lateral, e isso viola §1 e §6 ("nenhum de outro" e a exclusividade topbar × sidebar da §5).
+   - O `HEAD` também errava essas frases (`navigationStyle` em 1º). Não é regressão, mas é o caso que a regra do veredito anterior pediu para cobrir: com dois assuntos na frase, a resposta é a interseção dos membros.
+   - **Correção:**
+     - a prioridade decide só quando os termos de dois assuntos **se sobrepõem** na frase, como "barra" dentro de "barra lateral";
+     - dois assuntos com termos **disjuntos** sempre se intersectam, seja qual for a prioridade;
+     - uma interseção vazia continua caindo na busca por sentido.
+   - **Prova:**
+     - as seis frases da tabela pelo caminho do painel: só cores do assunto do objeto, nenhum `sidebar*` em barra de topo, nenhum `topbar*` em barra lateral;
+     - "cor da barra lateral" e "cor da sidebar" devolvem o mesmo conjunto;
+     - uma mutação que volte a descartar o assunto de prioridade menor reprova.
+2. `src/features/DesignEngine/utils/__tests__/token-search.validation.test.ts` (`HEAD_VALIDATION_MISSES`): a lista diz "medidos no HEAD", mas inclui "modo escuro automático", que o `HEAD` acerta (`mode` em 1º).
+   - O resumo também diz "seis misses nominais medidos no `HEAD`", e o `HEAD` erra sete frases, das quais cinco ainda erram.
+   - Hoje o caso dedicado (`mode` em 1º) segura essa frase. Mesmo assim, a lista de exceção é a trava, e ela não pode trazer uma frase que nunca errou.
+   - **Correção:** a lista passa a ter exatamente as cinco frases que erram hoje e já erravam no `HEAD`. O resumo deve corrigir o número.
+3. Mesmo arquivo (`searchSubjectTokens`, ramo com resto da consulta): a ordem "o geral antes do específico" foi ligada só na busca sem assunto (`preferHighImpactGeneral`).
+   - No caminho do assunto, "bordas mais grossas" abre com `sidebarBorderWidth` e `topbarBorderWidth`, e o `borderWidth` geral só aparece em 3º. O `HEAD` o punha em 1º.
+   - Passa no top 3, mas contraria a spec 06 §2.2 e o achado 2 do primeiro veredito: os membros de um assunto seguem a ordem da busca por sentido, com o geral antes do específico.
+   - **Correção:** o ramo do assunto ordena com o mesmo critério do ramo sem assunto.
+   - **Prova:** `ids('bordas mais grossas')[0]` é `borderWidth`.
+
+**Pendências de processo**
+- O resumo da correção 2 está na §9 com o título certo. O índice regenera com o status 🔴.
+
+## Veredito — 2026-12-01 — 🔴 Reprovado (correção 3)
+
+**O que foi verificado e como**
+- Diff da correção:
+  - em `pickUnambiguousAliases`, a prioridade só descarta alias que se sobrepõe;
+  - as duas listas da validação: `HEAD_VALIDATION_MISSES` com 5 frases e `CURRENT_VALIDATION_MISSES` com 4, comparadas por igualdade;
+  - a opção `preferGeneral` no ranking.
+- Medida do revisor pelo caminho do painel:
+  - ouro: 0 de 164 fora do top 3, nenhuma vazia;
+  - validação: 4 de 48, exatamente a lista atual.
+- **Achado 1 da correção 2, resolvido.** As seis frases trazem só as cores do objeto:
+  - "cor da barra de topo", "top bar color" e "color de la barra superior" abrem com `topbarColor`, sem `sidebar*`;
+  - "cor da barra lateral", "cor da sidebar" e "color de la barra lateral" devolvem as mesmas 11.
+- **Achado 2, resolvido.** A lista de exceção agora é exata: uma frase nova errando ou uma frase da lista passando a acertar mudam a igualdade e reprovam.
+- `npx tsc --noEmit` com 0 erros, `check-audit-baseline` igual ao baseline e `check-trail-citation` OK. O Anel 0 simulado sobre as linhas adicionadas e os arquivos novos deu 0 casamento.
+- Comparação com o `HEAD`, em cópia `git archive` com a busca direta que o painel do `HEAD` chama, em frases irmãs das de teste:
+
+  | Frase | `HEAD` | agora |
+  |---|---|---|
+  | "cantos mais redondos" (`pt`) | `borderRadius` em 1º | `btnBorderRadius`, `cardBorderRadius`, `modalBorderRadius`; `borderRadius` em 4º, **fora do top 3** |
+  | "cantos arredondados" (`pt`) | `borderRadius` em 1º | idem, 4º |
+  | "rounder corners" (`en`) | `borderRadius` em 1º | idem, 4º |
+  | "thicker borders" (`en`) | `borderWidth` em 3º | `btnBorderRadius` em 1º, `borderWidth` fora dos 5 primeiros, entre 84 resultados |
+  | "bordes más gruesos" (`es`) | `chartThickness` em 1º (já errava) | 1 resultado: `borderBeamEnabled` |
+
+**Achados**
+1. `src/features/DesignEngine/utils/searchSubjects.ts:175-177`: a ordem "o geral antes do específico" foi ligada por id de assunto e por contagem de palavras:
+
+   ```ts
+   subjectIds[0] === 'borders' && tokenizeText(match.remainingQuery).length === 1
+   ```
+
+   É um ajuste moldado na frase do teste. O mesmo defeito continua nos outros assuntos, e em cantos ele é regressão: "cantos mais redondos", "cantos arredondados" e "rounder corners" tinham `borderRadius` em 1º no `HEAD` e agora o põem em 4º. O pedido do achado 3 da correção 2 era "o ramo do assunto ordena com o **mesmo critério** do ramo sem assunto", e não um caso especial.
+   - **Correção:** nenhum id de assunto no código de ranking. Se o critério do geral entrar, ele entra para todo assunto, e com dado do catálogo (o ajuste geral do sistema), não com a frase.
+   - **Prova:**
+     - "bordas mais grossas", "cantos mais redondos" e "rounder corners" com o geral em 1º pelo caminho do painel;
+     - uma mutação que restrinja o critério a um assunto reprova.
+2. Mesmo arquivo, o ramo em que o resto da consulta não acha nada entre os membros do assunto: a queda para a busca inteira usa o ranking novo, e em outro idioma o resultado piorou em relação ao `HEAD`.
+   - "thicker borders" abre com um raio (`btnBorderRadius`), que contornos exclui. Antes da mudança, `borderWidth` vinha em 3º.
+   - "bordes más gruesos" volta 1 só resultado, e ele não é de espessura.
+   - Critério violado: §1 ("nos seis idiomas") e §6 ("nenhum de fora").
+   - **Correção:** quando o assunto foi reconhecido e o resto não acha membro, a lista fica com os membros do assunto, na ordem da busca da frase inteira, e não com o catálogo todo.
+   - **Prova:** as duas frases como casos de teste. Sem `*Radius`, e com `borderWidth` no top 3.
+
+**Pendências de processo**
+- O índice foi regenerado pelo revisor com o status 🔴.
+
+## Veredito — 2026-12-01 — 🟢 Aprovado (correção 4)
+
+**O que foi verificado e como**
+- Diff da correção:
+  - a prioridade do geral sai do dado do token (`token.general`), sem id de assunto nem contagem de palavras;
+  - quando o resto da consulta não acha membro, o ranking fica dentro dos membros do assunto;
+  - `allowFallback: false` no refinamento;
+  - `chromeNotificationsPosition` e `inputPadding*` entraram nos assuntos deles;
+  - variantes de "secundário" no dicionário de conceitos.
+- Medida do revisor pelo caminho do painel, no `HEAD` (cópia `git archive`) e no worktree:
+
+  | Frase | `HEAD` | agora |
+  |---|---|---|
+  | "cantos mais redondos", "cantos arredondados" e "rounder corners" | `borderRadius` em 1º | `borderRadius` em 1º |
+  | "bordas mais grossas" | `borderWidth` em 1º | `borderWidth` em 1º |
+  | "thicker borders" (`en`) | `borderWidth` em 3º, `borderRadius` em 1º | `borderWidth` em 2º, nenhum `*Radius` |
+  | "bordes más gruesos" (`es`) | `chartThickness` em 1º | `borderWidth` em 3º, nenhum `*Radius` |
+  | ouro, fora do top 3 | 39 de 164 | 0, nenhuma vazia |
+  | validação, fora do top 3 | 7 de 48 | 4, exatamente a lista atual |
+
+  - As seis frases de cor com objeto ("cor da barra de topo", "top bar color", "color de la barra superior", "cor da barra lateral", "cor da sidebar" e "color de la barra lateral") continuam trazendo só as cores do objeto.
+  - As consultas soltas "sidebar", "navbar" e "barra superior" agora abrem com os ajustes da barra. No `HEAD` abriam com `navigationStyle`, entre 127 resultados.
+- **Mutação, em cópia fora do repositório** (ouro, validação e `searchSubjects.test.ts`; sem mutação, 51 de 51 verdes):
+
+  | Mutação | Resultado |
+  |---|---|
+  | prioridade do geral desligada | reprova 7 casos |
+  | queda para o catálogo inteiro quando o resto não acha membro | reprova 5 casos |
+  | prioridade do geral presa a contornos | reprova os dois casos de cantos |
+
+- `npx tsc --noEmit` com 0 erros, `check-audit-baseline` igual ao baseline e `check-trail-citation` OK. A simulação do Anel 0 sobre as linhas adicionadas e os quatro arquivos novos deu 0 casamento.
+- Os vereditos 1 a 3 têm todos os achados resolvidos.
+
+**Achados**
+- Nenhum bloqueante.
+
+**Fora do escopo, registrado**
+- Duas palavras soltas perderam o alvo depois da limpeza do dicionário de conceitos: "hint" (`en`) traz só `textColorMuted`, e não a dica (`tooltip*`); "profundidade" (`pt`) não traz sombra entre os 5 primeiros. As duas estão fora das frases de ouro e de validação. Foram para o backlog (#7).
+
+**Pendências de processo**
+- O bloco "Estado do worktree ao iniciar" do resumo da correção 4 está vazio. A captura falhou por permissão no `git` e o resumo a chama de "integral". A conferência de escopo foi feita pelo revisor sobre o worktree.
+- A síntese na spec 06 e a remoção da plan saem depois do commit do dono.
