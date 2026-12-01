@@ -5,6 +5,8 @@ import {
     defineRule,
     isAllowedFile,
     fileOf,
+    isOutsideProduction,
+    PIECES_SCHEMA,
     readOptions,
     someDescendant,
     stringValueOf,
@@ -57,8 +59,6 @@ export const DEFAULT_THEME_KEY = 'defaultTheme';
 export const THEME_OPTIONS_KEY = 'theme';
 export const PALETTE_KEY = 'colorPalette';
 const CUSTOM_PALETTE = /^custom:/;
-/** Caminho de dublê de teste: lá o nome da peça pública é de propósito, e o substituto é outro. */
-const TEST_DOUBLE_PATH = /(?:^|\/)(?:testing|__mocks__|mocks?)(?:\/|\.)|\.mock\./i;
 
 const propKey = (property: PropertyNode): string | undefined =>
     property.key.type === 'Identifier' ? property.key.name : typeof property.key.value === 'string' ? property.key.value : undefined;
@@ -90,43 +90,56 @@ const importedNames = (node: ImportNode, into: Set<string>): void => {
     for (const specifier of node.specifiers) if (specifier.imported?.name) into.add(specifier.imported.name);
 };
 
-const pieceMessage = (name: string, data: VerificationData, aliases: Map<string, string[]>, inDouble: boolean): string | null => {
+/** A peça que a porta única do projeto (opção `pieces`) já exporta: quem a escreve de novo faz uma segunda cópia. */
+const projectPieceMessage = (name: string, pieces: readonly string[]): string | null =>
+    pieces.includes(name) ? `\`${name}\` é peça da porta única do projeto: importe-a de lá em vez de manter outra cópia.` : null;
+
+const pieceMessage = (name: string, data: VerificationData, aliases: Map<string, string[]>, pieces: readonly string[]): string | null => {
     const alias = aliases.get(name);
     const barrel = data.barrelByBase.get(baseName(name));
-    if (alias && (!barrel || inDouble)) return `\`${name}\` reescreve peça que a lib já entrega: use ${listOf(alias)}.`;
+    if (alias && !barrel) return `\`${name}\` reescreve peça que a lib já entrega: use ${listOf(alias)}.`;
     if (barrel) return `\`${name}\` tem o nome de peça pública da lib (\`${barrel}\`): se faz a mesma coisa, use \`${barrel}\` em vez de manter a cópia.`;
-    return null;
+    return projectPieceMessage(name, pieces);
 };
 
 const noReimplementedPiece = (context: RuleContext): Visitor => {
-    const { allow, ignore } = readOptions(context);
-    if (isAllowedFile(context, allow)) return {};
+    const { allow, ignore, pieces } = readOptions(context);
+    if (isOutsideProduction(context) || isAllowedFile(context, allow)) return {};
     const data = loadVerificationData();
     const aliases = new Map<string, string[]>();
     for (const { alias, use } of data.catalog.verification.pieceAliases) aliases.set(alias, [...(aliases.get(alias) ?? []), use]);
-    const inDouble = TEST_DOUBLE_PATH.test(fileOf(context));
     const imported = new Set<string>();
     const candidates: { name: string; loc: AstNode['loc'] }[] = [];
     const wraps = (name: string): boolean =>
+        (pieces.includes(name) && imported.has(name)) ||
         [...(aliases.get(name) ?? []), data.barrelByBase.get(baseName(name))].some((use) => use !== undefined && imported.has(use));
     return {
         ImportDeclaration: (node: ImportNode) => importedNames(node, imported),
         ExportNamedDeclaration: (node: ExportNode) => {
             for (const name of exportedNames(node).filter((candidate) => !ignore.includes(candidate))) candidates.push({ name, loc: node.loc });
         },
+        // `export default function formatMoney` também escreve a peça. Só vale para o nome declarado em `pieces`:
+        // para as peças da lib o nome é heurística, e o `export default` anônimo nunca teve nome a comparar.
+        ExportDefaultDeclaration: (node: ExportNode) => {
+            const name = node.declaration?.id?.name;
+            if (name && pieces.includes(name) && !ignore.includes(name)) candidates.push({ name, loc: node.loc });
+        },
         'Program:exit': () => {
             let reported = false;
             for (const { name, loc } of candidates.filter((candidate) => !wraps(candidate.name))) {
-                const message = pieceMessage(name, data, aliases, inDouble);
+                const message = pieceMessage(name, data, aliases, pieces);
                 if (message) context.report({ loc, message });
                 reported ||= message !== null;
             }
             const file = fileOf(context).split('/').pop() ?? '';
             const stem = file.replace(/\.[^.]+$/, '');
-            // O nome do arquivo só vale para arquivo sem export de valor próprio (ex.: `export default`): um
-            // `pagination.ts` com `withPage` ou um `tabs.ts` com a lista de abas não reescrevem peça nenhuma.
-            const skip = reported || candidates.length > 0 || stem === 'index' || ignore.includes(stem) || wraps(stem);
-            const message = skip ? null : pieceMessage(stem, data, aliases, inDouble);
+            // Para o nome de peça da lib, o arquivo só vale sem export de valor próprio (ex.: `export default`): um
+            // `pagination.ts` com `withPage` ou um `tabs.ts` com a lista de abas não reescrevem peça nenhuma. O nome
+            // em `pieces` é declarado pelo importador, sem essa dúvida: `formatMoney.ts` é a segunda cópia mesmo
+            // exportando outra coisa, salvo se importa a peça.
+            const ownsExports = candidates.length > 0 && !pieces.includes(stem);
+            const skip = reported || ownsExports || stem === 'index' || ignore.includes(stem) || wraps(stem);
+            const message = skip ? null : pieceMessage(stem, data, aliases, pieces);
             if (message) context.report({ loc: { line: 1, column: 0 }, message: message.replace(/^`[^`]+` /, `O arquivo \`${file}\` `) });
         },
     };
@@ -211,7 +224,11 @@ const knownThemeId = (context: RuleContext): Visitor => {
 };
 
 export const nameRules = {
-    'no-reimplemented-piece': defineRule('Barra peça local com o nome de uma peça pública que a lib já entrega.', noReimplementedPiece),
+    'no-reimplemented-piece': defineRule(
+        'Barra peça local com o nome de uma peça pública da lib, ou de uma peça da porta única do projeto (`pieces`).',
+        noReimplementedPiece,
+        PIECES_SCHEMA,
+    ),
     'known-icon-name': defineRule('Barra nome de ícone literal que a lib não conhece.', knownIconName),
     'known-theme-id': defineRule('Barra id de tema ou de paleta literal que a lib não conhece.', knownThemeId),
 };

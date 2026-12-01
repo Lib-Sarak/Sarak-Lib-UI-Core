@@ -3,7 +3,7 @@ tipo: "plan"
 titulo: "Importadores adotam o kit de verificação da lib no lugar do gate local"
 objetivo: "Fazer os importadores usarem o kit de verificação da lib, inclusive o hub na próxima troca de tag: o recomendado pega o reuso, o kit substitui o gate local, a instalação e a atualização levam até ele, e cada importador recebe a configuração medida que troca o gate dele"
 dominio: "Kit do consumidor / Verificação de uso"
-status: "🟡 Em execução"
+status: "🟢 Aprovado"
 prioridade: "Média"
 tags: ["plan", "kit-do-consumidor", "verificacao", "eslint", "importador", "adocao"]
 relacionados: ["[[12-kit-do-consumidor]]", "[[13-instalacao-e-atualizacao]]", "[[025-kit-de-verificacao-de-uso-nucleo-unico-duas-portas]]"]
@@ -137,4 +137,212 @@ O revisor não repete os comandos do executor. Ele confere:
 
 # 9. Resumo da execução
 
+## Resumo da execução — 2026-12-01
+
+**Resultado:** Concluído com pendências (o `npm run verify -- --tier=quick` fecha com 1 falha que não é desta plan: `plan-index:check`, plan-196).
+
+**Estado do worktree ao iniciar**
+Fotografia completa (155 linhas, a maioria `dist/` apagado/alterado pelo build da plan-196) em `C:\tmp\197-status-antes.txt`. Fora de `dist/`, já modificados: `browser-tests/` (8 arquivos da plan-196), `sarak-ui/GUIA-FRONTEND.md`, `START-HERE.md`, `VERSION`, `catalog.json`, `specs/00-indice.md`, `specs/plan/plan-196-…md`, `specs/plan/plan-197-…md` (status 🟡 do revisor), `src/buildInfo.ts`, `src/core/Provider/buildInfo.ts`, `src/core/Design/presets/**` (cardsThemes.generated, themes/*, catalog.generated, loaders, all, index, corporate-ledger, 5 testes), `src/core/i18n/presetTexts/themeDescriptions.ts`, `src/features/DesignEngine/Canvas/**` (TypographyCatalog, teste, 2 snapshots); não rastreados: `ardosia.ts`, `grafite.ts`, `mostarda.ts`, `musgo.ts`, `ardosiaPrimaria.test.ts`. Nada disso foi tocado por mim, exceto os gerados de `sarak-ui/` que `npm run guide`/`build` regeneraram.
+
+**O que foi feito**
+- Medição antes nos três importadores (só leitura, config em `C:\tmp\197`): tabelas abaixo e no anexo.
+- `src/verify/rules/kit.ts`: `isOutsideProduction` (cópia do kit, `*.test.*`/`*.spec.*`/`*.mock.*`, pastas `__tests__`/`tests`/`testing`/`mocks`) e `isKitCopyFile`; `PIECES_SCHEMA` e `pieces` em `readOptions`.
+- `elements.ts`, `imports.ts`, `names.ts`: regras de reuso (`prefer-sarak-component`, `no-reimplemented-piece`, `no-direct-wrapped-lib`) saem em teste/dublê/cópia do kit; `single-entrypoint` sai só na cópia do kit. `no-reimplemented-piece` aceita `pieces` (exporta/arquivo com o nome → acusa, mensagem "peça da porta única do projeto"; importa/reexporta → não acusa).
+- `plugin.ts`: `recommended` ganha `no-direct-wrapped-lib`; comentário com os motivos medidos. `ruleCatalog.ts`: severidade de `no-direct-wrapped-lib` `warn`→`error` (o `recommended` é todo em `error`) e resumo de `no-reimplemented-piece` cita `pieces` (aparece no `--list`).
+- `bin/scaffold`: starter com `eslint.config.mjs` (`sarak/recommended`), `@typescript-eslint/parser` em devDependencies, script `lint`; `checkUpdate/verificationKit.mjs` (detector + linha `[sarak:check:kit]`) ligado em `runCheckUpdate.mjs` e `runUpdate.mjs`.
+- Skill (`.agents/skills/ui-integra-consumidor/SKILL.md`, passo 6 e seção de atualização), guia §3.15 (recommended com 6, isenção por caminho, `pieces`, subseção 5 "Trocar um gate local pelo kit") e `docs/migracoes.md` (entrada `## 9.0.0 — kit de verificação…`). Espelhos regenerados por `npm run guide`.
+- Anexo `specs/plan/anexos/plan-197-adocao-do-kit.md` (medição, configuração por importador, troca regra a regra do hub, saída bruta).
+
+**Arquivos alterados**
+| Arquivo | Natureza | O que mudou |
+|---|---|---|
+| `src/verify/rules/kit.ts`, `elements.ts`, `imports.ts`, `names.ts`, `plugin.ts`, `ruleCatalog.ts` | alterado | isenção por caminho, opção `pieces`, `recommended` +1 |
+| `src/verify/__tests__/plugin.test.ts` | alterado | casos novos e o caso do dublê invertido |
+| `bin/scaffold/buildFileMap.mjs`, `constants.mjs`, `generators/packageJsonFields.mjs`, `runUpdate.mjs`, `checkUpdate/runCheckUpdate.mjs` | alterado | starter com kit; linha do kit em `check`/`update` |
+| `bin/scaffold/generators/eslintConfig.mjs`, `checkUpdate/verificationKit.mjs` | criado | gerador do ESLint do starter; detector do kit |
+| `bin/scaffold/__tests__/runInit.fs.test.mjs`, `checkUpdate/__tests__/verificationKit.test.mjs` | alterado/criado | testes |
+| `.agents/skills/ui-integra-consumidor/SKILL.md` (`.claude/skills` é symlink), `docs/migracoes.md`, `sarak-ui/GUIA-FRONTEND.md` | alterado | texto (§3.1) |
+| `sarak-ui/{catalog.json,VERSION,START-HERE.md,docs/migracoes.md,skill/SKILL.md}`, `dist/**`, `src/buildInfo.ts`, `src/core/Provider/buildInfo.ts` | regerado | `npm run guide` / `npm run build` |
+| `specs/plan/anexos/plan-197-adocao-do-kit.md` | criado | anexo |
+| `specs/plan/plan-197-…md` | alterado | este resumo e o `status` |
+
+**Medição (resumo; detalhe e linhas no anexo)**
+Antes (plugin, 11 regras; `single-entrypoint` com `allow` da porta única): hub 35 achados, login-completo 11, login-provedores 12. Falsos antes: hub 20 (8 `single-entrypoint` na cópia do kit, 10 `no-reimplemented-piece` entre `errorHandler` de servidor e dublês, 2 `prefer-sarak-component`: dublê e `<nav>` de paginação); o resto verdadeiro ou a confirmar (inclui 1 `<fieldset>` candidato). Logins: 3 `errorHandler` falsos cada.
+Depois (configuração do pacote, `dist/` novo): hub 5 plugin + 6 comando, login-completo 7 + 0, login-provedores 8 + 0 — **todos verdadeiros, 0 falsos**.
+Comparação com o gate do hub: `local-ui-equivalence` rodado em leitura em `modules/*/web/src` = 0; kit nesse escopo = 0. O kit vê a mais a porta única e os dublês. Nenhum importador usa o kit hoje (ninguém vê achado novo do `recommended`).
+
+**Verificações executadas**
+- `npx vitest run src/verify scripts/consumer-kit bin` → 25 arquivos, 273 testes verdes.
+- `npm run verify -- --tier=quick` → 1ª rodada: 4 falhas minhas (2 ponteiros `§3.15` na skill; 2 linhas com a palavra "veredito", R36), corrigidas; 2ª rodada: **1 falha restante, `plan-index:check`** (`plan-196` índice "🔴 Reprovado" × frontmatter "🟠 Em revisão"; não é desta plan). `audit:baseline --with-tsc`, `section-pointers`, `check-trail-citation`, `guide:check`, `dev-kit:check` e Anel 0 verdes.
+- `npm run build` (com a trava `plan-197`, solta depois de conferir o conteúdo) → exit 0; `guide:check` e `catalog:check` em dia.
+- `init` em `C:\tmp\197\starter` + `npm install` (também sem `--legacy-peer-deps`) com a lib por `file:` + `npx eslint .` → exit 0; mutação (`import 'echarts'` em `src/mut.ts`) → exit 1 com `sarak/no-direct-wrapped-lib`; `sarak-ui check` no starter → "Kit de verificação de uso ligado (eslint.config.mjs)". `node_modules` do starter apagado.
+- Medição depois (`C:\tmp\197\medir2.mjs`) com o `dist/` novo; li `AuditTrail.tsx:413`, `RoleEditor.tsx:194-195` e `_template/…/List.tsx:20` (elementos nativos reais). Sobre a porta única do hub, sem `allow`, `pieces` acusa 13 arquivos (prova de que a opção age).
+
+**Critérios de aceite**
+- [x] Tabela antes/depois por regra e importador no resumo e no anexo.
+- [x] `recommended` com regra de reuso (`no-direct-wrapped-lib`) e 0 falso nos três — evidência: anexo §3/§5. Ressalva: a evidência é de ausência (nenhum importador importa as bibliotecas embrulhadas).
+- [x] Dublê/teste/cópia do kit não acusados sem `allow` — `plugin.test.ts` (3 `it` novos + `single-entrypoint`).
+- [x] `no-reimplemented-piece` acusa peça declarada e não acusa quem importa/reexporta — `describe` "com `pieces`".
+- [x] Starter nasce com o kit e passa no lint — smoke acima.
+- [x] `check`/`update` dizem kit desligado sem mudar saída — `verificationKit.test.mjs`; `--notify` fica silencioso.
+- [x] Skill liga o `recommended` e confere o kit na atualização.
+- [x] Anexo com a configuração por importador e a troca regra a regra do hub.
+- [x] Nota de migração em `docs/migracoes.md`.
+- [x] Nenhum texto publicado cita importador (só plan e anexo): `kitGenerator.test.mjs` verde.
+- [x] `git diff --stat` só em caminhos da §3.1 (mais os gerados/`dist`).
+
+**Decisões e suposições**
+- `no-reimplemented-piece` deixou de acusar dublê (antes acusava com a sugestão `createSarakKitMock`): o passo 2 manda isentar dublê nas "demais regras de reuso"; o caso de teste antigo foi invertido.
+- `single-entrypoint` isenta só a cópia do kit, não teste: o gate local do hub também acusa import direto em teste, e o achado dos logins (`themes.test.ts:6`) é verdadeiro.
+- A isenção por caminho inclui as pastas `tests`/`test`/`__tests__`/`testing`/`mocks`/`__mocks__` além de `*.test.*`/`*.spec.*`/`*.mock.*` (fixture de teste não é produção).
+- A linha do kit **não** aparece no `check --notify` (o contrato do `--notify` é silêncio); aparece no `check` e no `update`.
+- Severidade de `no-direct-wrapped-lib` no catálogo passou a `error` para bater com o `recommended`.
+- `no-reimplemented-piece` ficou fora do `recommended` e dos logins pelo `errorHandler` de servidor (falso).
+- O guia (`sarak-ui/GUIA-FRONTEND.md`) é a fonte da própria prosa (só o apêndice é gerado); a edição foi autorizada pelo dono na conversa após a 1ª tentativa ser negada.
+- O heading do §3.15 manteve "(opcional)" para não quebrar a âncora citada no índice do guia.
+- O smoke do `init` usou a lib por `file:` (a versão do starter não existe em registry).
+
+**Achados fora do escopo (não corrigidos)**
+- `specs/plan/plan-196-…md`: índice 🔴 × frontmatter 🟠 derruba `plan-index:check`.
+- `src/verify/rules/kit.ts`: `defineRule =(` sem espaço (pré-existente).
+- Hub: `packages/ui-kit/src/declared/DeclaredField.tsx:340` `<fieldset>` é candidato a `SarakFormSection` (porta única, fora do escopo do gate dele).
+
+**Pendências / riscos**
+- A adoção no hub é plan do repositório dele, a partir do anexo (§8 da plan).
+- `no-direct-wrapped-lib` no `recommended` é aprovada por ausência de ocorrência; quem usar `echarts` direto passa a receber erro ao ligar o `recommended`.
+- `npm run verify` completo, mutações e navegador são do revisor.
+
 # 10. Veredito
+
+## Veredito — 2026-12-01 — 🔴 Reprovado (a opção `pieces` cobre menos que o gate local do hub)
+
+**O que foi verificado e como**
+- Diff de `src/verify/` (isenção por caminho em `kit.ts`, `pieces` em `names.ts`, `recommended` com `no-direct-wrapped-lib`), de `bin/scaffold/` (starter com `eslint.config.mjs`, detector `verificationKit.mjs` no `check` e no `update`), da skill, do guia §3.15 e de `docs/migracoes.md`. O código só mexe em caminhos da §3.1, e o resto do worktree é da `plan-196` ou regerado.
+- **Três achados do anexo conferidos no código do importador** (só leitura), e os três batem:
+  - `login-completo/modules/hub/web/src/pages/AuditTrail.tsx:413`: `<table>`;
+  - `login-provedores/modules/access/tests/domain/themes.test.ts:6`: importa `SARAK_THEME_CATALOG` da lib direto;
+  - `hub-iarendel/modules/contracts/web/src/components/templateLayout.css:48`: `--sarak-card-padding-sm`.
+  - O falso de `prefer-sarak-component` na `LinkPagination.tsx:68` (`<nav>` com `SarakLink`) também confere.
+- **Configuração do hub contra o gate local** (`tools-local/gate-rules/ui-rules.mjs` e `ui-equivalence.json`, lidos):
+  - as 14 `kitPieces` batem com o `KIT_PIECES` do anexo;
+  - o escopo `web/src/`, sem teste, bate com o `files` proposto;
+  - `local-screen-file-size` fica no gate, com motivo.
+  - A diferença está no achado 1.
+- **Mutação, em cópia fora do repositório** (`vitest run src/verify bin/scaffold`):
+
+  | Mutação | Resultado |
+  |---|---|
+  | sem mutação | 250 verdes e 1 vermelho de ambiente |
+  | `no-direct-wrapped-lib` fora do `recommended` | 2 reprovam ("o recommended tem ao menos uma regra de reuso" e a composição) |
+  | sem a isenção de teste e dublê (`TEST_PATH`) | 3 reprovam (os três casos "passa dublê, teste e cópia do kit sem `allow`") |
+  | sem a opção `pieces` | 2 reprovam ("acusa o módulo que exporta a peça do projeto" e "acusa o arquivo com o nome da peça") |
+  | detector sem o sinal do ESLint | 2 reprovam em `verificationKit.test.mjs` |
+
+  O vermelho de ambiente é `runInit.fs.test.mjs` "importam somente identificadores exportados pelo barril público". Ele lê `dist/index.d.ts`, que a cópia não leva. As quatro travas agem.
+- Sonda do `no-reimplemented-piece` com `pieces: ['formatMoney', 'useConfirm']` sobre o `dist/` novo, pelo `Linter` do ESLint:
+
+  | Arquivo | Conteúdo | Kit | Gate do hub |
+  |---|---|---|---|
+  | `formatMoney.js` | `export const formatMoneyBr = …` | **0** | acusa (nome do arquivo) |
+  | `Money.js` | `export default function formatMoney` | **0** | acusa (a regex de declaração aceita `default`) |
+  | `Money2.js` | `export function formatMoney` | 1 | acusa |
+  | `useConfirm.js` | só `export default` | 1 | acusa |
+  | `uses.js` | importa e reexporta `useConfirm` | 0 | — |
+
+- `npx tsc --noEmit`: 0 erros. `check-audit-baseline --with-tsc`: igual ao baseline. `check-trail-citation`: OK. `section-pointers:check`: OK.
+
+**Achados**
+1. `src/verify/rules/names.ts` (`noReimplementedPiece`): com `pieces`, a regra deixa passar dois casos que o gate local do hub acusa (`ui-rules.mjs:177-196`, `exportsPiece` e `pieceCopyFindings`):
+   - um arquivo com o nome da peça que também exporta outro valor: o `skip` do nome de arquivo vale sempre que há `candidates`;
+   - `export default function <peça>` ou `export default class <peça>`: só `ExportNamedDeclaration` entra em `candidates`.
+   - O anexo (§4.1, linha `kitPieces`) diz "nada. … o kit faz o mesmo", e o §1 da plan promete apagar o gate "sem perder regra". O hub perderia essa cobertura sem saber.
+   - O `skip` por `candidates` foi medido para o nome de peça da LIB, que é heurística (`pagination.ts` com `withPage`). O nome em `pieces` é declarado pelo próprio importador, então não tem esse risco.
+   - **Correção:** para nome em `pieces`, o arquivo com aquele nome é acusado mesmo com outro export de valor, salvo quando importa a peça (o `wraps` de hoje). E `export default function|class <nome>` conta como exportar a peça. O comportamento das peças da lib não muda. A linha do anexo passa a dizer o que de fato sobra, se sobrar.
+   - **Prova:**
+     - dois casos novos em `plugin.test.ts` (os dois da tabela da sonda), mais um que mostre que a peça da lib com o mesmo padrão continua sem acusar;
+     - a mutação que volta o `skip` antigo reprova.
+
+**Pendências de processo**
+- A falha de `plan-index:check` relatada no resumo era da `plan-196`, já regenerada.
+- A síntese (§8) e o aviso ao dono sobre a plan do hub ficam para o 🟢.
+
+## Resumo da execução (correção 1) — 2026-12-01
+
+**Resultado:** Concluído. O achado 1 foi corrigido e provado.
+
+**Estado do worktree ao iniciar**
+Fotografia (sem as linhas de `dist/`) em `C:\tmp\197-status-correcao1.txt`, 59 linhas. Fora do meu escopo: `browser-tests/` (8), `src/core/Design/`, `src/core/i18n/`, `src/features/`, `specs/00-indice.md`, `src/buildInfo.ts` e os não rastreados `ardosia.ts`, `grafite.ts`, `mostarda.ts`, `musgo.ts`, `ardosiaPrimaria.test.ts`. Nada disso foi tocado.
+
+**Achado 1 — `pieces` cobre menos que o gate local do hub**
+- `src/verify/rules/names.ts`, visitor `ExportDefaultDeclaration`: `export default function|class <nome>` entra em `candidates` quando `<nome>` está em `pieces` (e não em `ignore`). Para as peças da lib nada muda, porque o nome delas é heurística.
+- `src/verify/rules/names.ts`, `Program:exit`: o `skip` por `candidates.length > 0` passou a valer só quando o nome do arquivo não está em `pieces` (`ownsExports`). Arquivo com o nome de uma peça declarada é acusado mesmo exportando outro valor, salvo se importa a peça (o `wraps` de antes).
+- `src/verify/__tests__/plugin.test.ts`, 3 casos novos no `describe` "com `pieces`":
+  - arquivo `formatMoney.ts` com `formatMoneyBr` é acusado;
+  - `export default function formatMoney` e `export default class DeclaredForm` são acusados, com a mensagem "porta única do projeto";
+  - a peça da lib com o mesmo padrão (`pagination.ts` com `withPage`) segue sem acusar.
+  O caso de `formatMoney.ts` que importa a peça e exporta outro valor (não acusa) entrou no teste "não acusa quem importa ou reexporta".
+- Anexo `specs/plan/anexos/plan-197-adocao-do-kit.md` §4.1, linha `kitPieces`: trocada a frase "nada… o kit faz o mesmo" pelo que o kit cobre agora, com a medição dos quatro arquivos da sonda do revisor.
+
+**Arquivos alterados**
+| Arquivo | Natureza | O que mudou |
+|---|---|---|
+| `src/verify/rules/names.ts` | alterado | `ExportDefaultDeclaration` para nome em `pieces`; `skip` por `candidates` só para nome fora de `pieces` |
+| `src/verify/__tests__/plugin.test.ts` | alterado | 3 `it` novos e 1 linha a mais em "não acusa quem importa" |
+| `specs/plan/anexos/plan-197-adocao-do-kit.md` | alterado | linha `kitPieces` do §4.1 |
+| `specs/plan/plan-197-…md` | alterado | este resumo e o `status` |
+
+**Verificações executadas**
+- `npx vitest run src/verify` → 3 arquivos, 65 testes verdes.
+- Mutação A (`ownsExports = candidates.length > 0`, o `skip` antigo) em `names.ts`: `plugin.test.ts` → 1 reprova ("acusa o arquivo com o nome da peça mesmo exportando outro valor"). Restaurado do backup.
+- Mutação B (visitor de `export default` desligado): `plugin.test.ts` → 1 reprova ("acusa `export default function|class` com o nome da peça"). Restaurado; `ownsExports` conferido por grep e `src/verify` voltou a 65 verdes.
+- `npm run verify -- --tier=quick` → "nível quick verde" (inclui `plan-index:check`, `guide:check`, `check-trail-citation`, `section-pointers:check`, Anel 0).
+
+**Critérios de aceite**
+- [x] Arquivo com o nome da peça declarada é acusado com outro export de valor — `plugin.test.ts`, caso novo; mutação A reprova.
+- [x] `export default function|class <peça>` é acusado — `plugin.test.ts`, caso novo; mutação B reprova.
+- [x] A peça da lib com o mesmo padrão não muda — caso novo de `pagination.ts`/`withPage`.
+- [x] A linha `kitPieces` do anexo diz o que o kit cobre.
+
+**Decisões e suposições**
+- O `export default` só vira candidato quando o nome está em `pieces`. Para as peças da lib seria heurística nova, e o prompt manda não mudar o comportamento delas.
+- Não reproduzi a sonda do revisor sobre o `dist/`: a prova é o teste de regra, com as mesmas entradas da tabela dela. O `dist/` não foi rebuildado porque `src/verify` não mudou o catálogo nem o comando; não peguei a trava.
+
+**Achados fora do escopo (não corrigidos)**
+- Nenhum novo.
+
+**Pendências / riscos**
+- Sobrou a pasta temporária `C:\tmp\197\mut-src`, criada numa tentativa de mutação em cópia que não resolveu os imports. Pode conter uma junção para o `node_modules` do repositório; o `rm` recursivo foi bloqueado pela proteção do Claude Code, então não a removi. Remova a junção antes (`(Get-Item C:\tmp\197\mut-src\node_modules).Delete()`) e só então a pasta.
+
+## Veredito — 2026-12-01 — 🟢 Aprovado (correção 1: `pieces` cobre o que o gate local do hub cobre)
+
+**O que foi verificado e como**
+- Diff da correção, em `src/verify/rules/names.ts`:
+  - o visitor `ExportDefaultDeclaration` vale só para nome em `pieces`;
+  - o `skip` pelo nome do arquivo (`ownsExports`) não se aplica quando o nome do arquivo está em `pieces`.
+  - Mais três casos novos em `plugin.test.ts` e a linha `kitPieces` do anexo.
+- Sonda do revisor, pelo `Linter` do ESLint sobre `src/verify/plugin.ts`, com `pieces: ['formatMoney', 'useConfirm']`:
+  - acusam, 1 achado cada: `formatMoney.js` com `formatMoneyBr`, `export default function formatMoney`, `export default class useConfirm`, `export function formatMoney` e `useConfirm.js` só com `export default`;
+  - não acusam: o importador que reexporta, `formatMoney3.js` (importa a peça e exporta outro valor), `formatMoney.test.js` e `pagination.js` com `withPage` (peça da lib, comportamento de antes).
+  - A linha `kitPieces` do anexo confere com esta medição.
+- **Mutação, em cópia fora do repositório** (`vitest run src/verify`):
+
+  | Mutação | Resultado |
+  |---|---|
+  | sem mutação | 65 verdes |
+  | `skip` antigo (`ownsExports = candidates.length > 0`) | reprova "acusa o arquivo com o nome da peça mesmo exportando outro valor" |
+  | visitor de `export default` desligado | reprova "acusa `export default function\|class` com o nome da peça" |
+
+- `npx tsc --noEmit`: 0 erros. `check-audit-baseline --with-tsc`: igual ao baseline. `check-trail-citation`: OK.
+- As quatro mutações da §7 foram conferidas na rodada anterior (composição, isenção por caminho, `pieces` e detector do `check`), e nada nelas mudou.
+
+**Desvios aceitos**
+- `no-direct-wrapped-lib` entra no `recommended` com evidência de ausência: nenhum importador usa as bibliotecas embrulhadas.
+- Severidade dela no catálogo passa de `warn` para `error`.
+- `single-entrypoint` isenta só a cópia do kit, não os testes.
+- A linha `[sarak:check:kit]` não aparece no `--notify`.
+
+**Pendências de processo**
+- **O `dist/` não foi reconstruído depois da correção:** o `dist/eslint.js` ainda tem a regra anterior. O build é feito antes do commit e entra nele, junto com os gerados de `sarak-ui/` e os dois `buildInfo.ts`, que levam também a `plan-196`.
+- As mutações do executor desta rodada foram feitas no próprio repositório, com backup; a regra é fazê-las em cópia. O arquivo foi conferido íntegro.
+- A cópia `C:\tmp\197\mut-src` (pasta comum, sem junção) foi removida pelo revisor.
+- Na síntese, o revisor avisa o dono de que a plan de adoção do hub pode ser escrita a partir do anexo, depois da tag (§8).

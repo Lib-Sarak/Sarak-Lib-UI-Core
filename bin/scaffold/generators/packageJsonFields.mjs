@@ -67,6 +67,7 @@ function starterScripts() {
     return {
         dev: 'vite',
         build: 'tsc --noEmit && vite build',
+        lint: 'eslint .',
         predev: buildNoticeScript(),
     };
 }

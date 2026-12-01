@@ -1,6 +1,6 @@
 import { loadVerificationData } from '../data';
 import { closestNames, formatSuggestions } from '../suggest';
-import { defineRule, isAllowedFile, readOptions, stringValueOf, type AstNode, type RuleContext, type Visitor } from './kit';
+import { defineRule, isAllowedFile, isKitCopyFile, isOutsideProduction, readOptions, stringValueOf, type AstNode, type RuleContext, type Visitor } from './kit';
 
 interface Specifier {
     imported?: { name?: string };
@@ -52,7 +52,8 @@ const packageOf = (source: string): string => {
 const singleEntrypoint = (context: RuleContext): Visitor => {
     const { allow } = readOptions(context);
     const { libName } = loadVerificationData();
-    if (allow.length === 0 || isAllowedFile(context, allow)) return {};
+    // A cópia do kit (`sarak-ui/`) importa a lib direto de propósito; teste, não: o teste também passa pela porta única.
+    if (allow.length === 0 || isAllowedFile(context, allow) || isKitCopyFile(context)) return {};
     return moduleSources((source, node, names) => {
         if (!isLibSource(source, libName)) return;
         const what = names.length > 0 ? `\`${names.join('`, `')}\`` : `\`${source}\``;
@@ -80,7 +81,7 @@ const noDeepImport = (context: RuleContext): Visitor => {
 const noDirectWrappedLib = (context: RuleContext): Visitor => {
     const { allow } = readOptions(context);
     const { catalog } = loadVerificationData();
-    if (isAllowedFile(context, allow)) return {};
+    if (isOutsideProduction(context) || isAllowedFile(context, allow)) return {};
     const wrapped = new Map(catalog.verification.encapsulated.map((entry) => [entry.library, entry.component]));
     return moduleSources((source, node) => {
         const component = wrapped.get(packageOf(source));

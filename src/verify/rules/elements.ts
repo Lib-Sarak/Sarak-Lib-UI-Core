@@ -1,7 +1,7 @@
 import { isValidSpacing, spacingSuggestion } from '../detect/spacing';
 import { loadVerificationData } from '../data';
 import type { NativeEquivalent } from '../types';
-import { defineRule, isAllowedFile, readOptions, someDescendant, stringValueOf, type AstNode, type RuleContext, type Visitor } from './kit';
+import { defineRule, isAllowedFile, isOutsideProduction, readOptions, someDescendant, stringValueOf, type AstNode, type RuleContext, type Visitor } from './kit';
 
 interface JsxName extends AstNode {
     name?: string;
@@ -31,7 +31,7 @@ const listOf = (names: string[]): string => {
 };
 
 const preferSarakComponent = (context: RuleContext): Visitor => {
-    if (isAllowedFile(context, readOptions(context).allow)) return {};
+    if (isOutsideProduction(context) || isAllowedFile(context, readOptions(context).allow)) return {};
     const byElement = new Map<string, NativeEquivalent[]>();
     for (const entry of loadVerificationData().catalog.verification.nativeEquivalents) {
         byElement.set(entry.element, [...(byElement.get(entry.element) ?? []), entry]);

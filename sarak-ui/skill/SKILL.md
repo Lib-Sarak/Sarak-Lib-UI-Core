@@ -319,10 +319,18 @@ tentada: …)` com a dica do `baseUrl`, e a página segue com a genérica da pil
      aplicação como componentes React**, seguindo o `GUIA-FRONTEND.md` (§0 primeiro: a árvore de decisão e a
      regra de fallback universal) e consultando o `catalog.json` para tudo que for lista.
 
-6. **Verificação de uso (opcional) — ofereça o kit de verificação**
-   - Pergunte se o importador quer ligar o kit que confere o uso da lib por máquina (plugin de ESLint
-     `@sarak/lib-ui-core/eslint` e `npx sarak-ui verify`). **Nenhuma regra nasce ligada**: ligue só as que
-     ele escolher, uma a uma. Siga a seção **`GUIA-FRONTEND.md` §3.15** — não reescreva o passo a passo aqui.
+6. **Verificação de uso — ligue o kit de verificação na integração**
+   - O kit confere por máquina o uso da lib (plugin de ESLint `@sarak/lib-ui-core/eslint` e
+     `npx sarak-ui verify`). **Ligue o `sarak/recommended`** no ESLint do importador — num projeto novo o `init`
+     já gerou o `eslint.config.mjs` com ele; num projeto existente, acrescente ao ESLint dele (config plana,
+     `eslint >= 9`) sem sobrescrever o que já há. Siga a seção **`GUIA-FRONTEND.md` §3.15** — não reescreva o
+     passo a passo aqui.
+   - **Pergunte só as regras que pedem opção do importador**, uma a uma: a porta única (`single-entrypoint`,
+     com o glob dela em `allow`), as peças que a porta única exporta (`no-reimplemented-piece`, opção
+     `pieces`), os ids de tema próprio (`known-theme-id`) e a pasta de documento impresso
+     (`prefer-sarak-component`, `no-literal-color-font`, com `allow`). Já tem um gate local que faz o mesmo?
+     Troque-o pelo kit seguindo "trocar um gate local pelo kit" no `§3.15` do guia.
+   - Rode o lint uma vez e entregue os achados verdadeiros ao importador; não os silencie.
 
 ## Como atualizar a biblioteca
 
@@ -384,6 +392,12 @@ serve um build anterior. Siga o procedimento abaixo para invalidá-lo.
 **Ao atualizar, leia as migrações ANTES de investigar quebra de tipo** — mudanças de contrato público
 ficam com antes/depois em `sarak-ui/docs/migracoes.md` se você copiou o kit, ou em
 `node_modules/@sarak/lib-ui-core/sarak-ui/docs/migracoes.md` no modo apontar.
+
+**Ao atualizar, confira também se o kit de verificação está ligado.** O `sarak-ui check` e o `sarak-ui update`
+imprimem uma linha `[sarak:check:kit]` que diz se o importador liga o plugin, o `sarak-verify.json` ou um script
+`sarak-ui verify`. Desligado, ligue-o pelo `GUIA-FRONTEND.md` §3.15 (e, se havia um gate local que fazia o mesmo,
+troque-o pelo kit). A linha é aviso: não muda o código de saída. Ela não vê configuração fora do caminho entre o
+pacote e a raiz do workspace — se o kit está ligado num lugar que ela não olha, confirme à mão.
 
 **Desenvolvimento local (`file:`/`npm link`) — não incorporado ao `init`:** trocar a dependência por
 `"@sarak/lib-ui-core": "file:../Sarak-Lib-UI-Core"` propaga mudanças sem reinstalar, na TEORIA.

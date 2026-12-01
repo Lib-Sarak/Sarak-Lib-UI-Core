@@ -74,7 +74,7 @@
   /* --- 7. SCROLLBARS --- */
   --scroll-w: var(--sarak-scroll-width, 6px);
   --scroll-r: var(--sarak-scroll-radius, 10px);
-  --scroll-track: rgba(255, 255, 255, var(--sarak-scroll-track-opacity, 0.05));
+  --scroll-track: color-mix(in srgb, var(--sarak-text-main, #f2f6fb) calc(var(--sarak-scroll-track-opacity, 0.05) * 100%), transparent);
   --scroll-thumb: var(--sarak-scroll-thumb-color, #ffffff);
   --scroll-thumb-op: var(--sarak-scroll-thumb-opacity, 0.2);
   --scroll-thumb-hover: var(--sarak-scroll-thumb-hover-opacity, 0.5);
@@ -169,7 +169,7 @@
   /* --- 7. SCROLLBARS --- */
   --scroll-w: var(--sarak-scroll-width, 6px);
   --scroll-r: var(--sarak-scroll-radius, 10px);
-  --scroll-track: rgba(255, 255, 255, var(--sarak-scroll-track-opacity, 0.05));
+  --scroll-track: color-mix(in srgb, var(--sarak-text-main, #f2f6fb) calc(var(--sarak-scroll-track-opacity, 0.05) * 100%), transparent);
   --scroll-thumb: var(--sarak-scroll-thumb-color, #ffffff);
   --scroll-thumb-op: var(--sarak-scroll-thumb-opacity, 0.2);
   --scroll-thumb-hover: var(--sarak-scroll-thumb-hover-opacity, 0.5);

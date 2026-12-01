@@ -79,6 +79,30 @@ describe('runInit (fs real, tmp dir) — starter com navegação do app', () => 
         expect(pkg.devDependencies.typescript.startsWith('^5')).toBe(true);
     });
 
+    it('o starter nasce com o kit de verificação ligado: eslint.config.mjs com o recommended, o parser e o script de lint', async () => {
+        await runInit({ rootDir: tmpDir, overrideAnswers: STARTER_ANSWERS });
+
+        const config = fs.readFileSync(path.join(tmpDir, 'eslint.config.mjs'), 'utf8');
+        expect(config).toContain("from '@sarak/lib-ui-core/eslint'");
+        expect(config).toContain('sarak.configs.recommended.rules');
+        expect(config).toContain("from '@typescript-eslint/parser'");
+        const pkg = JSON.parse(fs.readFileSync(path.join(tmpDir, 'package.json'), 'utf8'));
+        expect(pkg.devDependencies['@typescript-eslint/parser']).toBeTruthy();
+        expect(pkg.dependencies.eslint).toBeTruthy();
+        expect(pkg.scripts.lint).toBe('eslint .');
+    });
+
+    it('o eslint.config.mjs de um projeto existente não é sobrescrito sem --force', async () => {
+        fs.writeFileSync(path.join(tmpDir, 'eslint.config.mjs'), '// config do projeto\nexport default [];\n');
+
+        const result = await runInit({ rootDir: tmpDir, overrideAnswers: STARTER_ANSWERS });
+
+        expect(result.skipped).toContain('eslint.config.mjs');
+        expect(fs.readFileSync(path.join(tmpDir, 'eslint.config.mjs'), 'utf8')).toContain('config do projeto');
+        await runInit({ rootDir: tmpDir, flags: { force: true }, overrideAnswers: STARTER_ANSWERS });
+        expect(fs.readFileSync(path.join(tmpDir, 'eslint.config.mjs'), 'utf8')).toContain('sarak.configs.recommended.rules');
+    });
+
     it('gera Provider e SarakAppChrome com navegação e rotas controladas pelo app', async () => {
         await runInit({ rootDir: tmpDir, overrideAnswers: STARTER_ANSWERS });
 

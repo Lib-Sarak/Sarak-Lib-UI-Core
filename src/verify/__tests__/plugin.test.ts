@@ -46,10 +46,22 @@ describe('catálogo de regras', () => {
         expect(THEME_OPTIONS_KEY).toBe('theme');
         expect(catalog.barrelExports).toContain('sarakRegisterIcons');
     });
+    it('o recommended tem ao menos uma regra de reuso (a que barra biblioteca já embrulhada pela lib)', () => {
+        const { rules: recommended } = plugin.configs.recommended as { rules: Record<string, string> };
+        expect(recommended['sarak/no-direct-wrapped-lib']).toBe('error');
+        expect(RULE_CATALOG['no-direct-wrapped-lib'].severity).toBe('error');
+    });
     it('o recommended só liga regra do plugin que não pede opção, em erro', () => {
         const { rules: recommended } = plugin.configs.recommended as { rules: Record<string, string> };
         const ids = Object.keys(recommended).map((key) => key.replace('sarak/', ''));
-        expect(ids.sort()).toEqual(['known-css-var', 'known-icon-name', 'no-deep-import', 'no-internal-class-selector', 'valid-spacing-value']);
+        expect(ids.sort()).toEqual([
+            'known-css-var',
+            'known-icon-name',
+            'no-deep-import',
+            'no-direct-wrapped-lib',
+            'no-internal-class-selector',
+            'valid-spacing-value',
+        ]);
         for (const id of ids) expect(rules[id], id).toBeDefined();
         expect(new Set(Object.values(recommended))).toEqual(new Set(['error']));
     });
@@ -61,6 +73,11 @@ describe('single-entrypoint', () => {
         const [message] = reproves('single-entrypoint', "import { SarakButton } from '@sarak/lib-ui-core';", allow, 'modules/a/List.tsx');
         expect(message.line).toBe(1);
         expect(message.message).toContain('SarakButton');
+    });
+    it('passa a cópia do kit (sarak-ui/), mas não o teste: o teste também passa pela porta única', () => {
+        const code = "import { SarakButton } from '@sarak/lib-ui-core';";
+        passes('single-entrypoint', code, allow, 'packages/ui-kit/sarak-ui/templates/tela-lista.tsx');
+        reproves('single-entrypoint', code, allow, 'modules/a/tests/themes.test.ts');
     });
     it('passa na porta, em outro pacote e sem a opção', () => {
         passes('single-entrypoint', "import { SarakButton } from '@sarak/lib-ui-core';", allow, 'packages/ui-kit/src/index.ts');
@@ -107,6 +124,18 @@ describe('prefer-sarak-component', () => {
         passes('prefer-sarak-component', 'const a = <section hidden={x}><div>a</div></section>;');
         passes('prefer-sarak-component', 'const a = <h2>x</h2>;', { allow: ['src/pages/**'] });
     });
+    it('passa dublê de teste, arquivo de teste e a cópia do kit sem `allow`', () => {
+        const code = 'const a = <table><tr><td>x</td></tr></table>;';
+        reproves('prefer-sarak-component', code, {}, 'src/pages/List.tsx');
+        const outside = [
+            'packages/ui-kit/testing/index.tsx',
+            'src/pages/List.test.tsx',
+            'src/pages/List.spec.tsx',
+            'src/__tests__/List.tsx',
+            'packages/ui-kit/sarak-ui/templates/tela-lista.tsx',
+        ];
+        for (const file of outside) passes('prefer-sarak-component', code, {}, file);
+    });
     it('nav só reprova com link dentro', () => {
         reproves('prefer-sarak-component', 'const a = <nav><a href="/x">x</a></nav>;');
         passes('prefer-sarak-component', 'const a = <nav><button>x</button></nav>;');
@@ -114,12 +143,24 @@ describe('prefer-sarak-component', () => {
 });
 
 describe('no-reimplemented-piece', () => {
-    it('reprova nome igual (S1), apelido (S2) e dublê em caminho de teste', () => {
+    it('reprova nome igual (S1) e apelido (S2)', () => {
         reproves('no-reimplemented-piece', 'export function errorMessage(c) { return String(c); }', {}, 'packages/ui-kit/src/x.ts');
         reproves('no-reimplemented-piece', 'export const isValidBrazilianCnpj = (v) => true;');
-        reproves('no-reimplemented-piece', 'export function LinkPagination() { return null; }');
-        const [message] = reproves('no-reimplemented-piece', 'export const SarakDataTable = () => null;', {}, 'packages/ui-kit/testing/index.tsx');
-        expect(message.message).toContain('createSarakKitMock');
+        const [message] = reproves('no-reimplemented-piece', 'export function LinkPagination() { return null; }');
+        expect(message.message).toContain('SarakPagination');
+    });
+    it('passa o dublê de teste, o arquivo de teste e a cópia do kit sem `allow`', () => {
+        const code = 'export const SarakDataTable = () => null; export function errorMessage(c) { return String(c); }';
+        reproves('no-reimplemented-piece', code, {}, 'packages/ui-kit/src/x.tsx');
+        const outside = [
+            'packages/ui-kit/testing/index.tsx',
+            'src/mocks/table.tsx',
+            'src/Table.mock.tsx',
+            'src/x.test.tsx',
+            'tests/web/helpers.ts',
+            'packages/ui-kit/sarak-ui/templates/ui-kit/index.ts',
+        ];
+        for (const file of outside) passes('no-reimplemented-piece', code, {}, file);
     });
     it('passa variável local, nome sem par e re-export', () => {
         passes('no-reimplemented-piece', 'const errorMessage = sarakErrorMessage(e); export const x = errorMessage;');
@@ -161,6 +202,52 @@ describe('no-reimplemented-piece', () => {
     });
 });
 
+describe('no-reimplemented-piece com `pieces` (as peças da porta única do projeto)', () => {
+    const pieces = { pieces: ['formatMoney', 'DeclaredForm', 'useConfirm'] };
+    const screen = 'modules/a/web/src/money.ts';
+    it('acusa o módulo que exporta a peça do projeto e diz que ela vem da porta única', () => {
+        const [message] = reproves('no-reimplemented-piece', 'export function formatMoney(v) { return String(v); }', pieces, screen);
+        expect(message.message).toContain('formatMoney');
+        expect(message.message).toContain('porta única do projeto');
+        reproves('no-reimplemented-piece', 'export const useConfirm = () => null;', pieces, screen);
+        reproves('no-reimplemented-piece', 'const DeclaredForm = () => null; export { DeclaredForm };', pieces, screen);
+    });
+    it('acusa o arquivo com o nome da peça quando nenhum export acusou', () => {
+        const [message] = reproves('no-reimplemented-piece', 'export default 1;', pieces, 'modules/a/web/src/formatMoney.ts');
+        expect(message.message).toContain('formatMoney.ts');
+    });
+    it('acusa o arquivo com o nome da peça mesmo exportando outro valor', () => {
+        const [message] = reproves('no-reimplemented-piece', 'export const formatMoneyBr = (v) => String(v);', pieces, 'modules/a/web/src/formatMoney.ts');
+        expect(message.message).toContain('formatMoney.ts');
+    });
+    it('acusa `export default function|class` com o nome da peça', () => {
+        const code = 'export default function formatMoney(v) { return String(v); }';
+        const [message] = reproves('no-reimplemented-piece', code, pieces, 'modules/a/web/src/Money.ts');
+        expect(message.message).toContain('porta única do projeto');
+        reproves('no-reimplemented-piece', 'export default class DeclaredForm {}', pieces, 'modules/a/web/src/Form.ts');
+    });
+    it('a peça da lib com o mesmo padrão segue sem acusar (o nome dela é heurística)', () => {
+        passes('no-reimplemented-piece', 'export const withPage = (v) => v;', {}, 'modules/a/web/src/pagination.ts');
+        passes('no-reimplemented-piece', 'export default function Pagination() { return null; }', {}, 'modules/a/web/src/Money.ts');
+    });
+    it('não acusa quem importa ou reexporta a peça', () => {
+        passes('no-reimplemented-piece', "export { formatMoney } from '@erp/ui-kit';", pieces, screen);
+        passes('no-reimplemented-piece', "import { formatMoney } from '@erp/ui-kit';\nexport const other = formatMoney;", pieces, 'modules/a/web/src/formatMoney.ts');
+        passes('no-reimplemented-piece', "import { formatMoney } from '@erp/ui-kit';\nexport { formatMoney };", pieces, screen);
+        const wrapper = "import { useConfirm } from '@erp/ui-kit';\nexport const useAsk = () => useConfirm();";
+        passes('no-reimplemented-piece', wrapper, pieces, 'modules/a/web/src/useConfirm.ts');
+    });
+    it('sem a opção a peça do projeto passa; nome fora da lista passa; allow libera a porta única', () => {
+        passes('no-reimplemented-piece', 'export function formatMoney(v) { return String(v); }', {}, screen);
+        passes('no-reimplemented-piece', 'export function formatTudo(v) { return String(v); }', pieces, screen);
+        const own = { ...pieces, allow: ['packages/ui-kit/src/**'] };
+        passes('no-reimplemented-piece', 'export function formatMoney(v) { return String(v); }', own, 'packages/ui-kit/src/formatters.ts');
+    });
+    it('o esquema recusa opção que não existe', () => {
+        expect(() => run('no-reimplemented-piece', 'export const x = 1;', { peças: [] })).toThrow(/additional properties/);
+    });
+});
+
 describe('no-literal-color-font', () => {
     it('reprova cor e fonte literais', () => {
         reproves('no-literal-color-font', "const a = <div style={{ background: '#fff' }} />;");
@@ -184,6 +271,12 @@ describe('no-direct-wrapped-lib', () => {
     });
     it('passa componente e peer comum', () => {
         passes('no-direct-wrapped-lib', "import { SarakChartEngine } from '@sarak/lib-ui-core'; import clsx from 'clsx';");
+    });
+    it('passa teste, dublê e a cópia do kit sem `allow`', () => {
+        const code = "import ReactECharts from 'echarts-for-react';";
+        reproves('no-direct-wrapped-lib', code, {}, 'src/pages/Chart.tsx');
+        const outside = ['src/pages/Chart.test.tsx', 'packages/ui-kit/testing/index.tsx', 'packages/ui-kit/sarak-ui/templates/x.tsx'];
+        for (const file of outside) passes('no-direct-wrapped-lib', code, {}, file);
     });
 });
 

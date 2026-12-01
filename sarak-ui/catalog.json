@@ -13999,7 +13999,11 @@
       "cyber-retro-wave-classic",
       "nature-breeze",
       "neo-brutalism-classic",
-      "dot-matrix-elegant"
+      "dot-matrix-elegant",
+      "mostarda",
+      "grafite",
+      "ardosia",
+      "musgo"
     ],
     "referenceThemeIds": [
       "minimalist-airy",
@@ -14362,6 +14366,6 @@
   "kitStamp": {
     "libVersion": "9.0.0-rc.1",
     "kitSchemaVersion": 1,
-    "kitHash": "fe8743736d7c"
+    "kitHash": "a001b081db30"
   }
 }

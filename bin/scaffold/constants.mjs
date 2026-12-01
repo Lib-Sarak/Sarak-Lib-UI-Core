@@ -25,6 +25,9 @@ export const STARTER_DEV_DEPENDENCIES = {
     // com TS7016 em `react-dom/client`.
     '@types/react': '^18.0.0',
     '@types/react-dom': '^18.0.0',
+    // O kit de verificação de uso (`eslint.config.mjs` do starter) lê `.tsx`: precisa do parser de TypeScript.
+    // O `eslint` em si vem das peerDependencies da lib, espelhadas em `dependencies`.
+    '@typescript-eslint/parser': '^8.0.0',
 };
 
 /**

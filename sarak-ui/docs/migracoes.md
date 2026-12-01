@@ -5,6 +5,33 @@ com o "antes" e o "depois" lado a lado. Uma entrada por mudança, mais recente p
 
 ---
 
+## 9.0.0 — kit de verificação: o recommended pega reuso e o kit substitui o gate local
+
+**Classificação: MINOR (aditivo na superfície; o lint de quem liga o `recommended` pode ganhar achado).** Nenhum símbolo do barril muda.
+
+- **O que o `sarak/recommended` ganhou.** Entra a `no-direct-wrapped-lib` (em `error`): barra o `import` direto de uma biblioteca que a lib
+  já embrulha num componente (`echarts`, `react-markdown`, `pdfjs-dist`…). Quem liga `...sarak.configs.recommended.rules` pode ver achado
+  novo, que é a pergunta "por que não o componente da lib?". Para desligar uma regra do conjunto, sobreponha-a depois do spread:
+  `'sarak/no-direct-wrapped-lib': 'off'` (ou `['error', { allow: ['src/legado/**'] }]` para liberar uma pasta).
+- **Menos falso positivo, sem `allow`.** `prefer-sarak-component`, `no-reimplemented-piece` e `no-direct-wrapped-lib` deixam de acusar a cópia
+  do kit (`sarak-ui/`), arquivo de teste (`*.test.*`, `*.spec.*`, `*.mock.*`, pastas `__tests__`, `tests`, `testing`, `mocks`) e dublê de
+  teste; a `single-entrypoint` deixa de acusar só a cópia do kit. Quem listava esses caminhos em `allow` pode tirá-los. O dublê que a
+  `no-reimplemented-piece` acusava com a sugestão `createSarakKitMock` deixa de ser acusado.
+- **Opção `pieces` no `no-reimplemented-piece`.** Lista os nomes que a porta única do projeto exporta; o módulo que exporta um deles, ou o
+  arquivo com o nome dele, é acusado ("é peça da porta única do projeto"), e quem importa ou reexporta o nome não é.
+  `['error', { pieces: ['formatMoney', 'useConfirm'], allow: ['packages/ui-kit/src/**'] }]`.
+- **O `init` liga o kit.** O starter agora traz `eslint.config.mjs` com o `sarak/recommended`, `@typescript-eslint/parser` nas dependências de
+  desenvolvimento e o script `lint`. Arquivo existente não é sobrescrito sem `--force`.
+- **`sarak-ui check` e `sarak-ui update`** imprimem uma linha `[sarak:check:kit]` dizendo se o kit está ligado (plugin de ESLint, `sarak-verify.json`
+  ou script `sarak-ui verify`). É aviso: não muda o código de saída e o `--notify` não a mostra.
+- **Trocar um gate local pelo kit**, passo a passo (detalhe em `GUIA-FRONTEND.md` §3.15, "Trocar um gate local pelo kit"): (1) ligue o
+  `recommended` no ESLint do projeto; (2) porta única → `single-entrypoint` com `allow` do glob dela; (3) cópia do kit em dia → `kit-in-sync` no
+  `sarak-verify.json`; (4) elemento nativo → `prefer-sarak-component` com `files` só nas pastas de tela; (5) peça reescrita → `no-reimplemented-piece`
+  com `pieces`; (6) rode o kit sobre o código, confira que cada regra do gate local tem par e só então apague o gate. O que o kit não vê (peça
+  reescrita com outro nome) fica fora.
+
+---
+
 ## 9.0.0 — tabela impressa em várias folhas: todo grupo sai aberto
 
 **Classificação: MINOR (comportamento no papel).** A tela não muda.

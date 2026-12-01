@@ -391,6 +391,7 @@ interface SarakDesignTokens {
     scrollThumbColor: string;
     scrollThumbHoverOpacity: number;
     scrollThumbOpacity: number;
+    scrollThumbTone: string;
     scrollTrackOpacity: number;
     scrollWidth: number | SarakResponsiveValue<number>;
     searchBackdropBlur: number;
@@ -599,7 +600,7 @@ interface SarakPreferencesOptions {
  * Este módulo NÃO importa tema nenhum: ele está no fecho estático do barril, e
  * só o tema padrão pode estar lá (`boot.ts`).
  */
-declare const SARAK_THEME_PRESET_IDS: readonly ["sarak-sovereign", "cyberpunk-neon", "industrial-terminal", "neo-brutalism", "nebula-space", "kinetic-flow", "cyber-retro-wave", "minimalist-airy", "data-terminal", "neumorphic-mobile", "golden-hour", "aurora-veil", "blueprint-protocol", "editorial-ink", "organic-clay", "high-contrast", "corporate-ledger", "playful-pastel", "sarak-sovereign-classic", "cyberpunk-neon-classic", "industrial-terminal-classic", "cyber-retro-wave-classic", "nature-breeze", "neo-brutalism-classic", "dot-matrix-elegant"];
+declare const SARAK_THEME_PRESET_IDS: readonly ["sarak-sovereign", "cyberpunk-neon", "industrial-terminal", "neo-brutalism", "nebula-space", "kinetic-flow", "cyber-retro-wave", "minimalist-airy", "data-terminal", "neumorphic-mobile", "golden-hour", "aurora-veil", "blueprint-protocol", "editorial-ink", "organic-clay", "high-contrast", "corporate-ledger", "playful-pastel", "sarak-sovereign-classic", "cyberpunk-neon-classic", "industrial-terminal-classic", "cyber-retro-wave-classic", "nature-breeze", "neo-brutalism-classic", "dot-matrix-elegant", "mostarda", "grafite", "ardosia", "musgo"];
 type SarakThemePresetId = (typeof SARAK_THEME_PRESET_IDS)[number];
 interface SarakThemePreset {
     id: SarakThemePresetId;
@@ -731,6 +732,8 @@ interface SarakThemeEntry {
     name?: string;
     design?: Record<string, unknown>;
     contraparte?: Partial<SarakDesignState>;
+    /** Tema do importador que o painel só duplica: sem Salvar nem Apagar, como os do catálogo da lib. */
+    readOnly?: boolean;
 }
 /** Operação entregue à porta quando uma gravação runtime cria ou substitui um tema. */
 type SarakThemeSaveOperation = 'create' | 'replace';
@@ -742,6 +745,33 @@ interface SarakSavedDesign {
     design: SarakThemePayload;
     activeThemeId?: string;
     format?: SarakDesignFormat;
+}
+
+/** As portas e a chave de persistência do design (`options.persistence`). */
+interface SarakPersistenceOptions {
+    /** Estratégia de persistência (ADR-009 §2.2). Default `'hybrid'` = localStorage + onSave/onLoad; `'local'` ignora as duas portas; `'remote'` para de gravar localStorage e SUBSTITUI pelo que `onLoad` resolver, degradando para `'local'` com aviso único sem porta configurada. */
+    strategy?: 'local' | 'remote' | 'hybrid';
+    storageKey?: string;
+    /** Escopa a chave por tenant (ADR-009 §2.1): vira `${storageKey}::tenant:${tenantId}`. Opaco, não validado. */
+    tenantId?: string;
+    /** Quando true, o config fornecido pelo host vence o cache local no primeiro quadro. Default false preserva cache-wins. */
+    preferConfigOverCache?: boolean;
+    /** Liga quando o `config` é o design gravado do usuário (white label): as escolhas dele sobrevivem à troca de tema. Desligado (padrão), o `config` é valor do host e não é gravado como escolha. */
+    configIsSavedDesign?: boolean;
+    /** `activeThemeId` (2º parâmetro, ADITIVO): o id do tema EFETIVAMENTE
+     *  no ar (`resolvedThemeId`) no instante deste save. Vem preenchido sempre que a
+     *  sessão resolveu um tema (seed ou aplicado em runtime); vem `undefined` só
+     *  quando não há tema resolvido ainda. NÃO faz parte de `design` — é identidade,
+     *  não token; o payload continua sendo o mesmo objeto que o export de tema
+     *  produz. Quem já implementa `onSave(design)` continua funcionando: em
+     *  JavaScript, argumento extra não declarado é ignorado. `format` (3º): `2` quando `design` traz só as escolhas;
+     *  devolva-o no `onLoad` (`SarakSavedDesign`) — sem ele, o gravado é lido como do formato anterior. */
+    onSave?: (design: SarakThemePayload, activeThemeId?: string, format?: SarakDesignFormat) => Promise<void> | void;
+    onLoad?: () => Promise<SarakThemePayload | SarakSavedDesign | null | undefined> | SarakThemePayload | SarakSavedDesign | null | undefined;
+    /** Segura os filhos até `onLoad` resolver — troca flash por tela vazia (ver "o primeiro paint" em `docs/persistencia-de-tema.md`). Default `false`. */
+    strictBackendSync?: boolean;
+    /** Sincroniza o tema entre abas/apps que compartilham a `storageKey`. Escuta `storage` e reaplica o design (validado) quando outra aba grava a mesma chave. Default `true`. */
+    crossTabSync?: boolean;
 }
 
 /**
@@ -862,29 +892,7 @@ interface SarakUIOptions {
     };
     /** Origem das fontes do tema; padrão `'bundled'` (ver `SarakFontsOption`). */
     fonts?: SarakFontsOption;
-    persistence?: {
-        /** Estratégia de persistência (ADR-009 §2.2). Default `'hybrid'` = localStorage + onSave/onLoad; `'local'` ignora as duas portas; `'remote'` para de gravar localStorage e SUBSTITUI pelo que `onLoad` resolver, degradando para `'local'` com aviso único sem porta configurada. */
-        strategy?: 'local' | 'remote' | 'hybrid';
-        storageKey?: string;
-        /** Escopa a chave por tenant (ADR-009 §2.1): vira `${storageKey}::tenant:${tenantId}`. Opaco, não validado. */
-        tenantId?: string;
-        /** Quando true, o config fornecido pelo host vence o cache local no primeiro quadro. Default false preserva cache-wins. */
-        preferConfigOverCache?: boolean;
-        /** `activeThemeId` (2º parâmetro, ADITIVO — plan-42): o id do tema EFETIVAMENTE
-         *  no ar (`resolvedThemeId`) no instante deste save. Vem preenchido sempre que a
-         *  sessão resolveu um tema (seed ou aplicado em runtime); vem `undefined` só
-         *  quando não há tema resolvido ainda. NÃO faz parte de `design` — é identidade,
-         *  não token; o payload continua sendo o mesmo objeto que o export de tema
-         *  produz. Quem já implementa `onSave(design)` continua funcionando: em
-         *  JavaScript, argumento extra não declarado é ignorado. `format` (3º): `2` quando `design` traz só as escolhas;
-         *  devolva-o no `onLoad` (`SarakSavedDesign`) — sem ele, o gravado é lido como do formato anterior. */
-        onSave?: (design: SarakThemePayload, activeThemeId?: string, format?: SarakDesignFormat) => Promise<void> | void;
-        onLoad?: () => Promise<SarakThemePayload | SarakSavedDesign | null | undefined> | SarakThemePayload | SarakSavedDesign | null | undefined;
-        /** Segura os filhos até `onLoad` resolver — troca flash por tela vazia (ver "o primeiro paint" em `docs/persistencia-de-tema.md`). Default `false`. */
-        strictBackendSync?: boolean;
-        /** Sincroniza o tema entre abas/apps que compartilham a `storageKey`. Escuta `storage` e reaplica o design (validado) quando outra aba grava a mesma chave. Default `true`. */
-        crossTabSync?: boolean;
-    };
+    persistence?: SarakPersistenceOptions;
     theme?: {
         defaultTheme?: string;
         extraTokens?: Record<string, unknown>;
@@ -1034,8 +1042,8 @@ declare const SARAK_MODE_ATTRIBUTE = "data-sarak-ui-mode";
 
 declare const SARAK_BUILD_INFO: {
     readonly libVersion: "9.0.0-rc.1";
-    readonly baseCommitShort: "9cbf717";
-    readonly builtAt: "2026-11-24T04:29:51.520Z";
+    readonly baseCommitShort: "322e1b8";
+    readonly builtAt: "2026-12-01T20:16:41.789Z";
 };
 
 interface SarakDesignScopeProps {
@@ -1407,6 +1415,38 @@ interface SarakChromeWidgets {
     collapse?: boolean;
 }
 
+/** O que a função `fallback` recebe para desenhar o erro e oferecer a nova tentativa. */
+interface SarakErrorBoundaryFallbackContext {
+    /** O valor lançado; `throw` aceita qualquer tipo, não só `Error`. */
+    error: unknown;
+    /** Limpa o erro e monta o conteúdo de novo. */
+    reset: () => void;
+}
+/** Assinatura de `onError`: o erro capturado e a pilha de componentes do React. */
+type SarakErrorHandler = (error: unknown, info: React__default.ErrorInfo) => void;
+interface SarakErrorBoundaryProps {
+    children?: React__default.ReactNode;
+    /** Substitui o aviso padrão: um nó fixo ou uma função que recebe o erro e `reset`. */
+    fallback?: React__default.ReactNode | ((context: SarakErrorBoundaryFallbackContext) => React__default.ReactNode);
+    /** Recebe o erro capturado, para o host registrar. */
+    onError?: SarakErrorHandler;
+    /** Quando um destes valores muda (a rota, por exemplo), o erro é limpo e o conteúdo remonta. */
+    resetKeys?: readonly unknown[];
+}
+interface SarakErrorBoundaryState {
+    failed: boolean;
+    error: unknown;
+}
+/** Contém um erro de render no bloco que falhou; o resto da tela segue funcionando. */
+declare class SarakErrorBoundary extends React__default.Component<SarakErrorBoundaryProps, SarakErrorBoundaryState> {
+    state: SarakErrorBoundaryState;
+    static getDerivedStateFromError(error: unknown): SarakErrorBoundaryState;
+    componentDidCatch(error: unknown, info: React__default.ErrorInfo): void;
+    componentDidUpdate(previousProps: SarakErrorBoundaryProps, previousState: SarakErrorBoundaryState): void;
+    reset: () => void;
+    render(): React__default.ReactNode;
+}
+
 /**
  * SarakAppChrome — cromo temável do aplicativo (topbar/sidebar) com navegação por dados.
  *
@@ -1433,6 +1473,8 @@ interface SarakAppChromeProps {
     children: React__default.ReactNode;
     /** Slot `secondaryContent`: segundo painel, exibido quando `isSplitViewEnabled` está ligado. */
     secondaryContent?: React__default.ReactNode;
+    /** Recebe o erro de render que o cromo contém no conteúdo (principal ou secundário), para o host registrar; o resto do cromo segue na tela. */
+    onError?: SarakErrorHandler;
     /** Identidade exibida no cromo (topo da sidebar / início da topbar). */
     brand?: {
         name?: string;
@@ -1935,7 +1977,7 @@ interface SarakActionCardProps<TItem extends Record<string, unknown>> {
     onAction?: (item: TItem) => void;
     design?: SarakThemePayload;
     label?: string;
-    /** Texto do botão de ação principal (default: "Executar"). */
+    /** Texto do botão de ação principal (default: o texto do catálogo no idioma da lib, "Executar" em português). */
     actionLabel?: string;
 }
 declare const SarakActionCard: <TItem extends Record<string, unknown>>({ item, mapping, className, onAction, design: localDesign, label, actionLabel }: SarakActionCardProps<TItem>) => react_jsx_runtime.JSX.Element;
@@ -3770,13 +3812,15 @@ interface SarakSegmentedControlProps extends Omit<React__default.HTMLAttributes<
 }
 declare const SarakSegmentedControl: ({ options, ariaLabel, value, defaultValue, onValueChange, className, style, ...props }: SarakSegmentedControlProps) => React__default.ReactElement;
 
-interface SarakSectionProps extends Omit<React__default.HTMLAttributes<HTMLElement>, 'title'> {
+interface SarakSectionProps extends Omit<React__default.HTMLAttributes<HTMLElement>, 'title' | 'onError'> {
     title: React__default.ReactNode;
     description?: React__default.ReactNode;
     actions?: React__default.ReactNode;
     children?: React__default.ReactNode;
     headingLevel?: 2 | 3 | 4 | 5 | 6;
     variant?: 'plain' | 'card';
+    /** Recebe o erro de render que o conteúdo da seção lança e o limite interno contém, para o host registrar. */
+    onError?: SarakErrorHandler;
     loading?: boolean;
     loadingLabel?: string;
     emptyState?: {
@@ -3792,7 +3836,7 @@ interface SarakSectionProps extends Omit<React__default.HTMLAttributes<HTMLEleme
     };
 }
 /** @replacesElement h1 h2 h3 section[contains:h2,h3,h4,h5,h6] */
-declare const SarakSection: ({ title, description, actions, children, headingLevel, variant, loading, loadingLabel, emptyState, error, className, style, ...props }: SarakSectionProps) => React__default.ReactElement;
+declare const SarakSection: ({ title, description, actions, children, headingLevel, variant, loading, loadingLabel, emptyState, error, onError, className, style, ...props }: SarakSectionProps) => React__default.ReactElement;
 
 interface SarakDescriptionListItem {
     label: React__default.ReactNode;
@@ -4339,36 +4383,6 @@ interface SarakDataEmptyProps {
     message?: string;
 }
 declare const SarakDataEmpty: React__default.FC<SarakDataEmptyProps>;
-
-/** O que a função `fallback` recebe para desenhar o erro e oferecer a nova tentativa. */
-interface SarakErrorBoundaryFallbackContext {
-    /** O valor lançado; `throw` aceita qualquer tipo, não só `Error`. */
-    error: unknown;
-    /** Limpa o erro e monta o conteúdo de novo. */
-    reset: () => void;
-}
-interface SarakErrorBoundaryProps {
-    children?: React__default.ReactNode;
-    /** Substitui o aviso padrão: um nó fixo ou uma função que recebe o erro e `reset`. */
-    fallback?: React__default.ReactNode | ((context: SarakErrorBoundaryFallbackContext) => React__default.ReactNode);
-    /** Recebe o erro capturado, para o host registrar. */
-    onError?: (error: unknown, info: React__default.ErrorInfo) => void;
-    /** Quando um destes valores muda (a rota, por exemplo), o erro é limpo e o conteúdo remonta. */
-    resetKeys?: readonly unknown[];
-}
-interface SarakErrorBoundaryState {
-    failed: boolean;
-    error: unknown;
-}
-/** Contém um erro de render no bloco que falhou; o resto da tela segue funcionando. */
-declare class SarakErrorBoundary extends React__default.Component<SarakErrorBoundaryProps, SarakErrorBoundaryState> {
-    state: SarakErrorBoundaryState;
-    static getDerivedStateFromError(error: unknown): SarakErrorBoundaryState;
-    componentDidCatch(error: unknown, info: React__default.ErrorInfo): void;
-    componentDidUpdate(previousProps: SarakErrorBoundaryProps, previousState: SarakErrorBoundaryState): void;
-    reset: () => void;
-    render(): React__default.ReactNode;
-}
 
 /**
  * SarakToast + SarakToastProvider (Spec 13 — Regra 1)
@@ -5652,4 +5666,4 @@ interface SarakFlowEngineProps {
 /** @encapsulates reactflow */
 declare const SarakFlowEngine: React__default.FC<SarakFlowEngineProps>;
 
-export { SARAK_BOOT_THEMES, SARAK_BUILD_INFO, SARAK_DEFAULT_COLUMN_WIDTH, SARAK_DEFAULT_DEVICE_BREAKPOINTS, SARAK_DEFAULT_THEME_ID, SARAK_DESIGN_MANIFEST, SARAK_ICONE_DESCONHECIDO, SARAK_ICON_NAMES, SARAK_MIN_COLUMN_WIDTH, SARAK_MODE_ATTRIBUTE, SARAK_SCOPE_CLASS, SARAK_THEME_AXES, SARAK_THEME_CATALOG, SARAK_THEME_PRESET_IDS, type SarakAccept, SarakAccordion, type SarakAccordionProps, SarakActionCard, type SarakActionCardProps, type SarakActivityActor, type SarakActivityEntry, SarakActivityFeed, type SarakActivityFeedProps, type SarakAggregate, SarakAlert, type SarakAlertProps, type SarakAlertVariant, SarakAnalyticalPage, type SarakAnalyticalPageProps, SarakAppChrome, type SarakAppChromeProps, type SarakApprovalItem, SarakApprovalQueue, type SarakApprovalQueueProps, type SarakAssigneePerson, SarakAssigneePicker, type SarakAssigneePickerProps, type SarakAuditEntry, type SarakAuditFilters, SarakAuditLog, type SarakAuditLogProps, SarakAuthScreen, type SarakAuthScreenEvent, type SarakAuthScreenLabelKey, type SarakAuthScreenProps, SarakAutocomplete, type SarakAutocompleteOption, type SarakAutocompleteProps, SarakAvatar, type SarakAvatarProps, type SarakAvatarSize, SarakBadge, type SarakBadgeProps, type SarakBadgeSize, type SarakBadgeVariant, type SarakBrandingState, type SarakBreadcrumbItem, SarakBreadcrumbs, type SarakBreadcrumbsProps, SarakButton, type SarakButtonProps, SarakCalendar, type SarakCalendarDate, type SarakCalendarEvent, type SarakCalendarProps, type SarakCalendarTone, SarakCard, SarakCardBody, type SarakCardBodyProps, type SarakCardDensity, SarakCardFooter, type SarakCardFooterProps, SarakCardGrid, type SarakCardGridProps, SarakCardHeader, type SarakCardHeaderProps, type SarakCardMove, type SarakCardProps, SarakCarousel, type SarakCarouselProps, type SarakCarouselSlide, SarakCatalogGrid, type SarakCatalogGridProps, type SarakCatalogItem, type SarakCellBehavior, type SarakCellTone, type SarakChartAxis, type SarakChartColorToken, type SarakChartDataItem, SarakChartEngine, type SarakChartEngineProps, type SarakChartFunnel, type SarakChartGauge, type SarakChartPieLabel, type SarakChartPointColor, type SarakChartReferenceBand, type SarakChartReferenceLine, type SarakChartReferenceTone, type SarakChartZoom, SarakChat, SarakChatEngine, type SarakChatEngineProps, type SarakChatModelLoader, type SarakChatModelRoute, type SarakChatOnSend, type SarakChatProps, type SarakChatSendRequest, SarakCheckbox, type SarakCheckboxProps, SarakChecklist, type SarakChecklistItem, type SarakChecklistProps, type SarakChromeNotification, type SarakChromeWidgets, SarakCodeInput, type SarakCodeInputProps, SarakColorInput, type SarakColorInputProps, type SarakColorModePreference, type SarakColumn, type SarakColumnAlignment, type SarakColumnFooterContext, type SarakColumnLike, type SarakColumnState, type SarakColumnValueOptions, type SarakComment, type SarakCommentAuthor, SarakCommentThread, type SarakCommentThreadProps, type SarakConfirmOptions, SarakContextMenu, type SarakContextMenuPosition, type SarakContextMenuProps, SarakCopyButton, type SarakCopyButtonProps, type SarakCsvColumn, type SarakCsvOptions, SarakCurrencyInput, type SarakCurrencyInputProps, type SarakCustomFont, type SarakCustomFontFile, SarakCustomizationPanel, type SarakCustomizationPanelProps, SarakDashboardGrid, type SarakDashboardGridProps, type SarakDashboardLayoutItem, type SarakDashboardWidget, SarakDataEmpty, type SarakDataEmptyProps, SarakDataGrid, type SarakDataGridProps, SarakDataTable, type SarakDataTableProps, type SarakDataTableRowHeight, type SarakDateLocale, SarakDatePicker, type SarakDatePickerProps, type SarakDatePickerValue, type SarakDatePreset, type SarakDatePresetId, type SarakDerivedThemePreset, SarakDescriptionList, type SarakDescriptionListItem, type SarakDescriptionListProps, type SarakDesignFormat, SarakDesignScope, type SarakDesignScopeProps, type SarakDesignState, type SarakDesignToken, type SarakDesignTokens, type SarakDeviceBreakpoints, SarakDeviceProvider, type SarakDeviceProviderProps, type SarakDeviceType, type SarakDiffField, SarakDiffView, type SarakDiffViewProps, type SarakDirtyToken, SarakDivider, type SarakDividerOrientation, type SarakDividerProps, type SarakDocumentFormat, SarakDocumentFrame, type SarakDocumentFrameProps, type SarakDocumentKind, SarakDrawer, type SarakDrawerProps, SarakEmptyState, type SarakEmptyStateProps, SarakErrorBoundary, type SarakErrorBoundaryFallbackContext, type SarakErrorBoundaryProps, type SarakErrorBoundaryState, SarakExpandableCard, type SarakExpandableCardProps, SarakExpandableMatrix, type SarakExpandableMatrixProps, type SarakFieldDefinition, SarakFieldError, type SarakFieldErrorProps, SarakFieldRenderer, type SarakFieldRendererProps, type SarakFieldType, SarakFileAction, type SarakFileActionProps, type SarakFileRejection, SarakFilterBar, type SarakFilterBarProps, type SarakFilterConfig, SarakFilterSelect, type SarakFilterSelectOption, type SarakFilterSelectProps, SarakFlex, type SarakFlexDirection, type SarakFlexProps, SarakFlowEngine, type SarakFlowEngineProps, type SarakFontFallback, type SarakFontSizePreference, type SarakFontSource, type SarakFontsOption, type SarakFontsOptions, SarakForm, SarakFormGroup, type SarakFormGroupProps, type SarakFormProps, SarakFormSection, type SarakFormSectionProps, SarakGantt, type SarakGanttProps, type SarakGanttScale, type SarakGanttTask, type SarakGanttTone, SarakGate, type SarakGateProps, SarakGrid, SarakGridItem, type SarakGridItemProps, type SarakGridProps, SarakHelpButton, SarakHidden, type SarakHiddenProps, type SarakI18nLanguage, type SarakI18nOptions, SarakIcon, SarakIconButton, type SarakIconButtonProps, type SarakIconFamily, SarakIconMap, type SarakIconName, type SarakIconPresentationProps, type SarakIconProps, type SarakIconTriple, SarakImageCard, type SarakImageCardProps, SarakInput, type SarakInputProps, type SarakInvitation, SarakKanban, type SarakKanbanAssignee, type SarakKanbanCard, type SarakKanbanColumn, type SarakKanbanPriority, type SarakKanbanProps, type SarakKanbanSubtasks, type SarakLanguageState, type SarakLayoutGap, SarakLightbox, type SarakLightboxImage, type SarakLightboxProps, SarakLink, type SarakLinkProps, SarakLiveStatus, type SarakLiveStatusProps, type SarakLiveStatusState, type SarakManagementAction, SarakManagementGrid, type SarakManagementGridProps, SarakMap, type SarakMapMarker, type SarakMapPoint, type SarakMapProps, SarakMarkdownRenderer, type SarakMarkdownRendererProps, SarakMaskedInput, type SarakMaskedInputProps, type SarakMatrixManifest, type SarakMatrixNodeConfig, type SarakMatrixParentData, type SarakMatrixTreeNode, type SarakMember, SarakMemberList, type SarakMemberListProps, SarakMenuItem, type SarakMenuItemOrientation, type SarakMenuItemProps, type SarakMessage, SarakModal, type SarakModalLayoutContext, type SarakModalProps, type SarakModalSize, SarakMultiSelect, type SarakMultiSelectOption, type SarakMultiSelectProps, type SarakNavItem, type SarakNavigationItem, type SarakNavigationStylePreference, type SarakOklchColor, type SarakOverlayController, SarakOverlayProvider, type SarakOverlayRequest, SarakPDFViewer, type SarakPDFViewerProps, SarakPageHeader, type SarakPageHeaderProps, SarakPageTransition, type SarakPageTransitionProps, SarakPagination, type SarakPaginationProps, type SarakPaginationToken, type SarakPaletteInput, type SarakPaletteMode, type SarakPaletteSeeds, type SarakPaletteType, type SarakPanelLeaveControl, type SarakPdfSource, type SarakPermissionGroup, type SarakPermissionItem, SarakPermissionMatrix, type SarakPermissionMatrixProps, type SarakPermissionRole, type SarakPinnedOffsets, SarakPopover, type SarakPopoverPlacement, type SarakPopoverProps, type SarakPreferenceId, type SarakPreferencePosition, type SarakPreferencesHook, type SarakPreferencesOptions, SarakProgress, type SarakProgressProps, type SarakProgressThreshold, type SarakProgressVariant, SarakQRCode, type SarakQRCodeProps, SarakRadio, type SarakRadioProps, SarakRangeSlider, type SarakRangeSliderProps, type SarakRangeValue, type SarakReferenceThemeId, type SarakRegisteredIconProps, SarakResourceRow, type SarakResourceRowAction, type SarakResourceRowDensity, type SarakResourceRowLayout, type SarakResourceRowProps, type SarakResponsiveDevice, type SarakResponsiveValue, SarakRichText, type SarakRichTextProps, type SarakRunPhase, type SarakRunPhaseStatus, SarakRunProgress, type SarakRunProgressProps, type SarakSavedDesign, SarakScrim, type SarakScrimProps, SarakSearch, SarakSearchCard, type SarakSearchCardProps, type SarakSearchItem, type SarakSearchProps, SarakSection, type SarakSectionProps, SarakSegmentedControl, type SarakSegmentedControlProps, type SarakSegmentedOption, SarakSelect, type SarakSelectProps, type SarakSession, SarakSessionList, type SarakSessionListProps, SarakSetPicker, type SarakSetPickerFilter, type SarakSetPickerOption, type SarakSetPickerProps, SarakSettingsPage, type SarakSettingsPageProps, type SarakSettingsSection, SarakShellLanguageSelector, type SarakShellLanguageSelectorProps, SarakShellNav, type SarakShellNavItem, type SarakShellNavProps, SarakShellSearchWidget, type SarakShellSearchWidgetProps, SarakShellThemeToggle, type SarakShellThemeToggleProps, type SarakShellUser, SarakShellUserWidget, type SarakShellUserWidgetProps, type SarakShortcutOptions, SarakSignaturePad, type SarakSignaturePadProps, type SarakSignaturePoint, type SarakSignatureStroke, type SarakSignatureValue, SarakSkeleton, type SarakSkeletonProps, type SarakSkeletonShape, SarakSlider, type SarakSliderProps, SarakSocialButton, type SarakSocialButtonProps, type SarakSocialConfig, type SarakSocialProviderConfig, type SarakSocialProviderId, SarakSparkline, type SarakSparklineBaseline, type SarakSparklineProps, type SarakSparklineVariant, SarakSpinner, type SarakSpinnerProps, SarakSplitPane, type SarakSplitPaneProps, SarakSpotlight, type SarakSpotlightProps, SarakStats, type SarakStatsMetricConfig, type SarakStatsProps, type SarakStepConfig, SarakStepper, type SarakStepperOrientation, type SarakStepperProps, SarakSwitch, type SarakSwitchProps, type SarakSystemTimestamp, type SarakTabItem, SarakTabPanel, type SarakTabPanelProps, SarakTable, type SarakTableBulkAction, type SarakTableBulkScope, type SarakTableColumn, type SarakTableGroupBy, type SarakTableProps, type SarakTableSort, type SarakTableView, type SarakTableViewFilters, SarakTabs, type SarakTabsOverflow, type SarakTabsProps, type SarakTabsVariant, SarakTagInput, type SarakTagInputProps, SarakTextarea, type SarakTextareaProps, type SarakThemeCatalogEntry, type SarakThemeEntry, type SarakThemePayload, type SarakThemePreset, type SarakThemePresetId, type SarakThemeReferenceOverrides, type SarakThemeSaveOperation, type SarakThemeSwatch, SarakTimePicker, type SarakTimePickerProps, type SarakTimestamp, SarakTitleCard, type SarakTitleCardProps, type SarakToastAction, type SarakToastController, type SarakToastOptions, SarakToastProvider, type SarakToastVariant, type SarakTokenValue, type SarakTokenValueType, SarakTooltip, type SarakTooltipPosition, type SarakTooltipProps, SarakTour, type SarakTourCloseReason, type SarakTourProps, type SarakTourStep, SarakTreeView, type SarakTreeViewProps, SarakTypography, type SarakTypographyColor, type SarakTypographyProps, type SarakTypographyVariant, type SarakUIContextType, type SarakUIMode, type SarakUIOptions, SarakUIProvider, type SarakUIProviderProps, type SarakUnsavedChangesBlockSource, type SarakUnsavedChangesControl, type SarakUnsavedChangesOptions, SarakUploader, type SarakUploaderProps, SarakUsageMeter, type SarakUsageMeterProps, type SarakUserPreferences, SarakValue, type SarakValueFormat, type SarakValueProps, type SarakVersionItem, SarakVersionList, type SarakVersionListProps, type SarakWeekStart, SarakWizard, type SarakWizardProps, type SarakWizardStep, type SarakWizardValidation, type SarakXlsxOptions, sarakAggregate, sarakBuildPaginationRange, sarakComputeOffsets, sarakCreateThemeBootCss, sarakDeriveThemeFromReference, sarakDeviceForWidth, sarakDownloadCsv, sarakDownloadXlsx, sarakErrorMessage, sarakExportXlsx, sarakFindMissingThemeAxes, sarakFormatCurrency, sarakFormatDate, sarakFormatDocument, sarakFormatNumber, sarakFormatPercent, sarakFormatShortcut, sarakGetAllDesignTokens, sarakGetDefaultDesignState, sarakIsResponsiveValue, sarakIsSafeLinkHref, sarakIsValidCnpj, sarakIsValidCpf, sarakLoadAllThemePresets, sarakLoadReferenceThemes, sarakLoadThemePreset, sarakMoveCard, sarakPreloadThemes, sarakPrint, sarakRegisterIcons, sarakReorder, sarakResolvePalette, sarakResolveResponsiveValue, sarakSanitizeRichText, sarakShortcutFromEvent, sarakTableToCsv, sarakTableToXlsx, sarakWarnOnIncompleteTheme, sarakWidthOf, useDesignDraft, useModalLayoutStyles, useOverlay, useSarakDevice, useSarakLanguage, useSarakPreferences, useSarakShortcut, useSarakUI, useSarakUnsavedChanges, useToast };
+export { SARAK_BOOT_THEMES, SARAK_BUILD_INFO, SARAK_DEFAULT_COLUMN_WIDTH, SARAK_DEFAULT_DEVICE_BREAKPOINTS, SARAK_DEFAULT_THEME_ID, SARAK_DESIGN_MANIFEST, SARAK_ICONE_DESCONHECIDO, SARAK_ICON_NAMES, SARAK_MIN_COLUMN_WIDTH, SARAK_MODE_ATTRIBUTE, SARAK_SCOPE_CLASS, SARAK_THEME_AXES, SARAK_THEME_CATALOG, SARAK_THEME_PRESET_IDS, type SarakAccept, SarakAccordion, type SarakAccordionProps, SarakActionCard, type SarakActionCardProps, type SarakActivityActor, type SarakActivityEntry, SarakActivityFeed, type SarakActivityFeedProps, type SarakAggregate, SarakAlert, type SarakAlertProps, type SarakAlertVariant, SarakAnalyticalPage, type SarakAnalyticalPageProps, SarakAppChrome, type SarakAppChromeProps, type SarakApprovalItem, SarakApprovalQueue, type SarakApprovalQueueProps, type SarakAssigneePerson, SarakAssigneePicker, type SarakAssigneePickerProps, type SarakAuditEntry, type SarakAuditFilters, SarakAuditLog, type SarakAuditLogProps, SarakAuthScreen, type SarakAuthScreenEvent, type SarakAuthScreenLabelKey, type SarakAuthScreenProps, SarakAutocomplete, type SarakAutocompleteOption, type SarakAutocompleteProps, SarakAvatar, type SarakAvatarProps, type SarakAvatarSize, SarakBadge, type SarakBadgeProps, type SarakBadgeSize, type SarakBadgeVariant, type SarakBrandingState, type SarakBreadcrumbItem, SarakBreadcrumbs, type SarakBreadcrumbsProps, SarakButton, type SarakButtonProps, SarakCalendar, type SarakCalendarDate, type SarakCalendarEvent, type SarakCalendarProps, type SarakCalendarTone, SarakCard, SarakCardBody, type SarakCardBodyProps, type SarakCardDensity, SarakCardFooter, type SarakCardFooterProps, SarakCardGrid, type SarakCardGridProps, SarakCardHeader, type SarakCardHeaderProps, type SarakCardMove, type SarakCardProps, SarakCarousel, type SarakCarouselProps, type SarakCarouselSlide, SarakCatalogGrid, type SarakCatalogGridProps, type SarakCatalogItem, type SarakCellBehavior, type SarakCellTone, type SarakChartAxis, type SarakChartColorToken, type SarakChartDataItem, SarakChartEngine, type SarakChartEngineProps, type SarakChartFunnel, type SarakChartGauge, type SarakChartPieLabel, type SarakChartPointColor, type SarakChartReferenceBand, type SarakChartReferenceLine, type SarakChartReferenceTone, type SarakChartZoom, SarakChat, SarakChatEngine, type SarakChatEngineProps, type SarakChatModelLoader, type SarakChatModelRoute, type SarakChatOnSend, type SarakChatProps, type SarakChatSendRequest, SarakCheckbox, type SarakCheckboxProps, SarakChecklist, type SarakChecklistItem, type SarakChecklistProps, type SarakChromeNotification, type SarakChromeWidgets, SarakCodeInput, type SarakCodeInputProps, SarakColorInput, type SarakColorInputProps, type SarakColorModePreference, type SarakColumn, type SarakColumnAlignment, type SarakColumnFooterContext, type SarakColumnLike, type SarakColumnState, type SarakColumnValueOptions, type SarakComment, type SarakCommentAuthor, SarakCommentThread, type SarakCommentThreadProps, type SarakConfirmOptions, SarakContextMenu, type SarakContextMenuPosition, type SarakContextMenuProps, SarakCopyButton, type SarakCopyButtonProps, type SarakCsvColumn, type SarakCsvOptions, SarakCurrencyInput, type SarakCurrencyInputProps, type SarakCustomFont, type SarakCustomFontFile, SarakCustomizationPanel, type SarakCustomizationPanelProps, SarakDashboardGrid, type SarakDashboardGridProps, type SarakDashboardLayoutItem, type SarakDashboardWidget, SarakDataEmpty, type SarakDataEmptyProps, SarakDataGrid, type SarakDataGridProps, SarakDataTable, type SarakDataTableProps, type SarakDataTableRowHeight, type SarakDateLocale, SarakDatePicker, type SarakDatePickerProps, type SarakDatePickerValue, type SarakDatePreset, type SarakDatePresetId, type SarakDerivedThemePreset, SarakDescriptionList, type SarakDescriptionListItem, type SarakDescriptionListProps, type SarakDesignFormat, SarakDesignScope, type SarakDesignScopeProps, type SarakDesignState, type SarakDesignToken, type SarakDesignTokens, type SarakDeviceBreakpoints, SarakDeviceProvider, type SarakDeviceProviderProps, type SarakDeviceType, type SarakDiffField, SarakDiffView, type SarakDiffViewProps, type SarakDirtyToken, SarakDivider, type SarakDividerOrientation, type SarakDividerProps, type SarakDocumentFormat, SarakDocumentFrame, type SarakDocumentFrameProps, type SarakDocumentKind, SarakDrawer, type SarakDrawerProps, SarakEmptyState, type SarakEmptyStateProps, SarakErrorBoundary, type SarakErrorBoundaryFallbackContext, type SarakErrorBoundaryProps, type SarakErrorBoundaryState, type SarakErrorHandler, SarakExpandableCard, type SarakExpandableCardProps, SarakExpandableMatrix, type SarakExpandableMatrixProps, type SarakFieldDefinition, SarakFieldError, type SarakFieldErrorProps, SarakFieldRenderer, type SarakFieldRendererProps, type SarakFieldType, SarakFileAction, type SarakFileActionProps, type SarakFileRejection, SarakFilterBar, type SarakFilterBarProps, type SarakFilterConfig, SarakFilterSelect, type SarakFilterSelectOption, type SarakFilterSelectProps, SarakFlex, type SarakFlexDirection, type SarakFlexProps, SarakFlowEngine, type SarakFlowEngineProps, type SarakFontFallback, type SarakFontSizePreference, type SarakFontSource, type SarakFontsOption, type SarakFontsOptions, SarakForm, SarakFormGroup, type SarakFormGroupProps, type SarakFormProps, SarakFormSection, type SarakFormSectionProps, SarakGantt, type SarakGanttProps, type SarakGanttScale, type SarakGanttTask, type SarakGanttTone, SarakGate, type SarakGateProps, SarakGrid, SarakGridItem, type SarakGridItemProps, type SarakGridProps, SarakHelpButton, SarakHidden, type SarakHiddenProps, type SarakI18nLanguage, type SarakI18nOptions, SarakIcon, SarakIconButton, type SarakIconButtonProps, type SarakIconFamily, SarakIconMap, type SarakIconName, type SarakIconPresentationProps, type SarakIconProps, type SarakIconTriple, SarakImageCard, type SarakImageCardProps, SarakInput, type SarakInputProps, type SarakInvitation, SarakKanban, type SarakKanbanAssignee, type SarakKanbanCard, type SarakKanbanColumn, type SarakKanbanPriority, type SarakKanbanProps, type SarakKanbanSubtasks, type SarakLanguageState, type SarakLayoutGap, SarakLightbox, type SarakLightboxImage, type SarakLightboxProps, SarakLink, type SarakLinkProps, SarakLiveStatus, type SarakLiveStatusProps, type SarakLiveStatusState, type SarakManagementAction, SarakManagementGrid, type SarakManagementGridProps, SarakMap, type SarakMapMarker, type SarakMapPoint, type SarakMapProps, SarakMarkdownRenderer, type SarakMarkdownRendererProps, SarakMaskedInput, type SarakMaskedInputProps, type SarakMatrixManifest, type SarakMatrixNodeConfig, type SarakMatrixParentData, type SarakMatrixTreeNode, type SarakMember, SarakMemberList, type SarakMemberListProps, SarakMenuItem, type SarakMenuItemOrientation, type SarakMenuItemProps, type SarakMessage, SarakModal, type SarakModalLayoutContext, type SarakModalProps, type SarakModalSize, SarakMultiSelect, type SarakMultiSelectOption, type SarakMultiSelectProps, type SarakNavItem, type SarakNavigationItem, type SarakNavigationStylePreference, type SarakOklchColor, type SarakOverlayController, SarakOverlayProvider, type SarakOverlayRequest, SarakPDFViewer, type SarakPDFViewerProps, SarakPageHeader, type SarakPageHeaderProps, SarakPageTransition, type SarakPageTransitionProps, SarakPagination, type SarakPaginationProps, type SarakPaginationToken, type SarakPaletteInput, type SarakPaletteMode, type SarakPaletteSeeds, type SarakPaletteType, type SarakPanelLeaveControl, type SarakPdfSource, type SarakPermissionGroup, type SarakPermissionItem, SarakPermissionMatrix, type SarakPermissionMatrixProps, type SarakPermissionRole, type SarakPersistenceOptions, type SarakPinnedOffsets, SarakPopover, type SarakPopoverPlacement, type SarakPopoverProps, type SarakPreferenceId, type SarakPreferencePosition, type SarakPreferencesHook, type SarakPreferencesOptions, SarakProgress, type SarakProgressProps, type SarakProgressThreshold, type SarakProgressVariant, SarakQRCode, type SarakQRCodeProps, SarakRadio, type SarakRadioProps, SarakRangeSlider, type SarakRangeSliderProps, type SarakRangeValue, type SarakReferenceThemeId, type SarakRegisteredIconProps, SarakResourceRow, type SarakResourceRowAction, type SarakResourceRowDensity, type SarakResourceRowLayout, type SarakResourceRowProps, type SarakResponsiveDevice, type SarakResponsiveValue, SarakRichText, type SarakRichTextProps, type SarakRunPhase, type SarakRunPhaseStatus, SarakRunProgress, type SarakRunProgressProps, type SarakSavedDesign, SarakScrim, type SarakScrimProps, SarakSearch, SarakSearchCard, type SarakSearchCardProps, type SarakSearchItem, type SarakSearchProps, SarakSection, type SarakSectionProps, SarakSegmentedControl, type SarakSegmentedControlProps, type SarakSegmentedOption, SarakSelect, type SarakSelectProps, type SarakSession, SarakSessionList, type SarakSessionListProps, SarakSetPicker, type SarakSetPickerFilter, type SarakSetPickerOption, type SarakSetPickerProps, SarakSettingsPage, type SarakSettingsPageProps, type SarakSettingsSection, SarakShellLanguageSelector, type SarakShellLanguageSelectorProps, SarakShellNav, type SarakShellNavItem, type SarakShellNavProps, SarakShellSearchWidget, type SarakShellSearchWidgetProps, SarakShellThemeToggle, type SarakShellThemeToggleProps, type SarakShellUser, SarakShellUserWidget, type SarakShellUserWidgetProps, type SarakShortcutOptions, SarakSignaturePad, type SarakSignaturePadProps, type SarakSignaturePoint, type SarakSignatureStroke, type SarakSignatureValue, SarakSkeleton, type SarakSkeletonProps, type SarakSkeletonShape, SarakSlider, type SarakSliderProps, SarakSocialButton, type SarakSocialButtonProps, type SarakSocialConfig, type SarakSocialProviderConfig, type SarakSocialProviderId, SarakSparkline, type SarakSparklineBaseline, type SarakSparklineProps, type SarakSparklineVariant, SarakSpinner, type SarakSpinnerProps, SarakSplitPane, type SarakSplitPaneProps, SarakSpotlight, type SarakSpotlightProps, SarakStats, type SarakStatsMetricConfig, type SarakStatsProps, type SarakStepConfig, SarakStepper, type SarakStepperOrientation, type SarakStepperProps, SarakSwitch, type SarakSwitchProps, type SarakSystemTimestamp, type SarakTabItem, SarakTabPanel, type SarakTabPanelProps, SarakTable, type SarakTableBulkAction, type SarakTableBulkScope, type SarakTableColumn, type SarakTableGroupBy, type SarakTableProps, type SarakTableSort, type SarakTableView, type SarakTableViewFilters, SarakTabs, type SarakTabsOverflow, type SarakTabsProps, type SarakTabsVariant, SarakTagInput, type SarakTagInputProps, SarakTextarea, type SarakTextareaProps, type SarakThemeCatalogEntry, type SarakThemeEntry, type SarakThemePayload, type SarakThemePreset, type SarakThemePresetId, type SarakThemeReferenceOverrides, type SarakThemeSaveOperation, type SarakThemeSwatch, SarakTimePicker, type SarakTimePickerProps, type SarakTimestamp, SarakTitleCard, type SarakTitleCardProps, type SarakToastAction, type SarakToastController, type SarakToastOptions, SarakToastProvider, type SarakToastVariant, type SarakTokenValue, type SarakTokenValueType, SarakTooltip, type SarakTooltipPosition, type SarakTooltipProps, SarakTour, type SarakTourCloseReason, type SarakTourProps, type SarakTourStep, SarakTreeView, type SarakTreeViewProps, SarakTypography, type SarakTypographyColor, type SarakTypographyProps, type SarakTypographyVariant, type SarakUIContextType, type SarakUIMode, type SarakUIOptions, SarakUIProvider, type SarakUIProviderProps, type SarakUnsavedChangesBlockSource, type SarakUnsavedChangesControl, type SarakUnsavedChangesOptions, SarakUploader, type SarakUploaderProps, SarakUsageMeter, type SarakUsageMeterProps, type SarakUserPreferences, SarakValue, type SarakValueFormat, type SarakValueProps, type SarakVersionItem, SarakVersionList, type SarakVersionListProps, type SarakWeekStart, SarakWizard, type SarakWizardProps, type SarakWizardStep, type SarakWizardValidation, type SarakXlsxOptions, sarakAggregate, sarakBuildPaginationRange, sarakComputeOffsets, sarakCreateThemeBootCss, sarakDeriveThemeFromReference, sarakDeviceForWidth, sarakDownloadCsv, sarakDownloadXlsx, sarakErrorMessage, sarakExportXlsx, sarakFindMissingThemeAxes, sarakFormatCurrency, sarakFormatDate, sarakFormatDocument, sarakFormatNumber, sarakFormatPercent, sarakFormatShortcut, sarakGetAllDesignTokens, sarakGetDefaultDesignState, sarakIsResponsiveValue, sarakIsSafeLinkHref, sarakIsValidCnpj, sarakIsValidCpf, sarakLoadAllThemePresets, sarakLoadReferenceThemes, sarakLoadThemePreset, sarakMoveCard, sarakPreloadThemes, sarakPrint, sarakRegisterIcons, sarakReorder, sarakResolvePalette, sarakResolveResponsiveValue, sarakSanitizeRichText, sarakShortcutFromEvent, sarakTableToCsv, sarakTableToXlsx, sarakWarnOnIncompleteTheme, sarakWidthOf, useDesignDraft, useModalLayoutStyles, useOverlay, useSarakDevice, useSarakLanguage, useSarakPreferences, useSarakShortcut, useSarakUI, useSarakUnsavedChanges, useToast };

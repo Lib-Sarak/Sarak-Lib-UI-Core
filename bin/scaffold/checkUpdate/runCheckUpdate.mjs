@@ -31,6 +31,7 @@ import { inspectLocalDependency, isLocalSpec } from './localDependency.mjs';
 import { compareByTag, defaultExecGitLsRemoteTags } from './tagComparison.mjs';
 import { gitUpdateCommand, localRefreshCommand } from '../packageManager.mjs';
 import { inspectViteDepsCache } from './bundlerCache.mjs';
+import { inspectVerificationKit, verificationKitLine } from './verificationKit.mjs';
 
 /**
  * Teto de espera da consulta remota. O `check` roda no `predev` do consumidor: o custo
@@ -209,16 +210,20 @@ export function runCheckUpdate({
         installedDir: context.installedDir,
         workspaceRoot: context.lockfile?.dir,
     });
+    const verificationKit = inspectVerificationKit({ packageDir: context.packageDir, workspaceRoot: context.lockfile?.dir });
     const extras = [
         context.manager.ambiguous.length > 0
             ? `[sarak:check] Aviso: mais de um lockfile em ${context.manager.dir} (${context.manager.ambiguous.join(', ')}) — assumi "${context.manager.name}" (o mais recente). Um deles é resíduo.`
             : null,
         bundlerCacheWarning(bundlerCache),
+        // Informativo: nunca entra no código de saída nem no modo --notify (aviso que aparece sempre ninguém lê).
+        verificationKitLine(verificationKit),
     ].filter(Boolean);
 
     return {
         ...result,
         bundlerCache,
+        verificationKit,
         message: extras.length > 0 ? [result.message, ...extras].join('\n') : result.message,
     };
 }

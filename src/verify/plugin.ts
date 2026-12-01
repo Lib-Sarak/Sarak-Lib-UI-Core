@@ -20,11 +20,20 @@ const plugin = { rules, configs: {} as Record<string, unknown> };
 
 /**
  * As regras sem falso positivo medido no ERP e nos dois logins, e que não pedem opção do importador. Ficam
- * de fora, cada uma pelo motivo medido: `prefer-sarak-component` e `no-literal-color-font` acusam cópia do
- * kit, dublê de teste e documento (pedem `allow`); `no-reimplemented-piece` é heurística de nome;
- * `no-direct-wrapped-lib` não teve ocorrência para medir; `single-entrypoint` e `known-theme-id` exigem opção.
+ * de fora, cada uma pelo motivo medido: `prefer-sarak-component` acusa a peça do próprio importador que usa
+ * `<nav>` com link para paginar (a heurística da aba de rota pega paginação) e pede `allow`; `no-literal-color-font` acusa o documento impresso e pede `allow`; `no-reimplemented-piece` é
+ * heurística de nome e acusa `errorHandler` de servidor, que não é a peça de tela de mesmo nome;
+ * `single-entrypoint` e `known-theme-id` exigem opção. Cópia do kit, arquivo de teste e dublê não são
+ * acusados pelas regras de reuso, sem `allow`.
  */
-const RECOMMENDED = ['no-deep-import', 'known-css-var', 'no-internal-class-selector', 'valid-spacing-value', 'known-icon-name'] as const;
+const RECOMMENDED = [
+    'no-deep-import',
+    'known-css-var',
+    'no-internal-class-selector',
+    'valid-spacing-value',
+    'known-icon-name',
+    'no-direct-wrapped-lib',
+] as const;
 
 plugin.configs.recommended = {
     name: 'sarak/recommended',

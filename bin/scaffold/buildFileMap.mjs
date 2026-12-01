@@ -8,6 +8,7 @@ import { buildTsconfig } from './generators/tsconfig.mjs';
 import { buildIndexHtml } from './generators/indexHtml.mjs';
 import { buildMainTsx } from './generators/mainTsx.mjs';
 import { buildAppTsx } from './generators/appTsx.mjs';
+import { buildEslintConfig } from './generators/eslintConfig.mjs';
 
 const asJson = (value) => `${JSON.stringify(value, null, 4)}\n`;
 
@@ -18,5 +19,6 @@ export function buildFileMap({ answers }) {
         ['tsconfig.json', asJson(buildTsconfig())],
         ['src/main.tsx', buildMainTsx({ answers })],
         ['src/App.tsx', buildAppTsx()],
+        ['eslint.config.mjs', buildEslintConfig()],
     ]);
 }

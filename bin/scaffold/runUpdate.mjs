@@ -37,6 +37,7 @@ import { confirm } from './checkUpdate/confirmPrompt.mjs';
 import { escapeCaretForWindowsShell } from './checkUpdate/shellEscape.mjs';
 import { gitUpdateCommand, localRefreshCommand } from './packageManager.mjs';
 import { runRefreshKit } from './refreshKit/runRefreshKit.mjs';
+import { inspectVerificationKit, verificationKitLine } from './checkUpdate/verificationKit.mjs';
 
 const PACKAGE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -208,7 +209,11 @@ export async function runUpdate({
         ? updateLocal({ context, cwd, execCommand })
         : await updateGit({ context, cwd, packageRoot, latest, yes, execGitLsRemoteTags, execCommand, input, output });
 
-    if (resultado.exitCode === 0) resultado.lines.push(runRefreshAfterUpdate({ cwd, packageRoot }));
+    if (resultado.exitCode === 0) {
+        resultado.lines.push(runRefreshAfterUpdate({ cwd, packageRoot }));
+        // Só informa: o kit desligado não muda o código de saída do update.
+        resultado.lines.push(verificationKitLine(inspectVerificationKit({ packageDir: context.packageDir, workspaceRoot: context.lockfile?.dir })));
+    }
     return { output: resultado.lines.join('\n'), exitCode: resultado.exitCode };
 }
 

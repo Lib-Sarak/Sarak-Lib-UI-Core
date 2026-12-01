@@ -717,6 +717,10 @@ Escolha a base pela marca e pelo contexto do produto; depois ajuste os tokens, n
 | `nature-breeze` — Nature Breeze | Brisa de jardim: verde #2e7d32 com amarelo e verde-azulado sobre papel esverdeado, Lora nos títulos, vidro leve de cantos de 32 px e botão em pílula. No escuro, o preto da foto com o verde da marca. |
 | `neo-brutalism-classic` — Neo Brutalism Classic | Brutalismo de origem: vermelho #ff0000 com amarelo e azul puros sobre papel neutro, borda preta de 4 px, sombra dura deslocada, Space Grotesk e cantos retos. No escuro, o preto da foto, sem sombra. |
 | `dot-matrix-elegant` — Dot Matrix Elegant | Matriz de pontos elegante: dourado #d4af37 sobre preto, pontos de fundo, Outfit leve nos títulos, cantos de 4 px e respiro largo. No claro, marfim com dourado-escuro. |
+| `mostarda` — Mostarda | Papel quente e tinta de mostarda, de títulos serifados e leitura calma. |
+| `grafite` — Grafite | Cinza de grafite sobre papel neutro, preciso e sem cor de apoio. |
+| `ardosia` — Ardósia | Ardósia azulada de fundo médio, índigo suave e sem brilho. |
+| `musgo` — Musgo | Verde-musgo fosco e terroso, de contornos suaves. |
 
 <!-- SARAK-KIT:ARQUETIPOS:FIM -->
 
@@ -1075,7 +1079,7 @@ Detalhe e a tabela por bundler: `docs/migracoes.md`, `## 8.0.0`.
 
 ## 3.15 Verificar o uso → o kit de verificação (opcional)
 
-A lib traz, dentro do pacote, regras que dizem por máquina **onde você usa a lib errado ou mantém à mão algo que ela já entrega**. Cada achado traz `arquivo:linha`, o que está errado e o nome público que substitui. **Nenhuma regra nasce ligada**: você liga uma a uma, e desliga com motivo.
+A lib traz, dentro do pacote, regras que dizem por máquina **onde você usa a lib errado ou mantém à mão algo que ela já entrega**. Cada achado traz `arquivo:linha`, o que está errado e o nome público que substitui. **Nenhuma regra nasce ligada** no plugin: você liga o conjunto `sarak/recommended` (o `init` já o liga no starter) e as demais uma a uma, e desliga com motivo.
 
 **Duas portas, o mesmo dado** (as listas vêm de `catalog.json › verification` e do resto do catálogo, nunca de cópia):
 
@@ -1102,7 +1106,15 @@ export default [
 ];
 ```
 
-As regras do plugin: `single-entrypoint`, `no-deep-import`, `known-css-var`, `prefer-sarak-component`, `no-reimplemented-piece`, `no-literal-color-font`, `no-direct-wrapped-lib`, `no-internal-class-selector`, `valid-spacing-value`, `known-icon-name`, `known-theme-id`. O conjunto `sarak/recommended` liga em `error` as cinco que a medição nos importadores reais não acusou em falso e que não pedem opção: `no-deep-import`, `known-css-var`, `no-internal-class-selector`, `valid-spacing-value` e `known-icon-name` (`...sarak.configs.recommended.rules` dentro de `rules`, com `plugins: { sarak }`). As outras ficam de fora por um motivo que você pode ler: `prefer-sarak-component` e `no-literal-color-font` acusam o dublê de teste e o documento impresso (ligue-as com `allow`) — os moldes de `templates/` passam nelas, e um teste da lib trava isso; `no-reimplemented-piece` é heurística de nome; `single-entrypoint` e `known-theme-id` pedem opção.
+As regras do plugin: `single-entrypoint`, `no-deep-import`, `known-css-var`, `prefer-sarak-component`, `no-reimplemented-piece`, `no-literal-color-font`, `no-direct-wrapped-lib`, `no-internal-class-selector`, `valid-spacing-value`, `known-icon-name`, `known-theme-id`. O conjunto `sarak/recommended` liga em `error` as seis que a medição nos importadores reais não acusou em falso e que não pedem opção: `no-deep-import`, `known-css-var`, `no-internal-class-selector`, `valid-spacing-value`, `known-icon-name` e `no-direct-wrapped-lib` (a de reuso: barra o `import` direto de uma biblioteca que a lib já embrulha num componente, como `echarts` ou `react-markdown`). Use-o com `...sarak.configs.recommended.rules` dentro de `rules`, com `plugins: { sarak }`. As outras ficam de fora por um motivo que você pode ler: `prefer-sarak-component` pega a peça sua que usa `<nav>` com link para paginar (a heurística da aba de rota) e `no-literal-color-font` pega o documento impresso — ligue-as com `allow`; `no-reimplemented-piece` é heurística de nome (um `errorHandler` de servidor não é a peça de tela de mesmo nome); `single-entrypoint` e `known-theme-id` pedem opção.
+
+**As regras de reuso não acusam cópia do kit, arquivo de teste nem dublê, sem `allow`.** `prefer-sarak-component`, `no-reimplemented-piece` e `no-direct-wrapped-lib` deixam de fora a pasta `sarak-ui/` (a cópia do kit), os arquivos `*.test.*`, `*.spec.*` e `*.mock.*`, e as pastas `__tests__`, `tests`, `testing` e `mocks`: lá o elemento nativo e o nome da peça são de propósito. A `single-entrypoint` deixa de fora só a cópia do kit — o teste também importa pela porta única. Documento impresso e outros casos de conteúdo continuam pedindo `allow`.
+
+**Peças da sua porta única.** O `no-reimplemented-piece` aceita a opção `pieces`: os nomes que a porta única do projeto exporta (`formatMoney`, `useConfirm`, `DeclaredForm`…). O módulo que **exporta** uma delas, ou o arquivo com o nome dela, é acusado — a mensagem diz que a peça vem da porta única. Quem a **importa** ou reexporta não é acusado. Libere a própria porta única com `allow`:
+
+```js
+'sarak/no-reimplemented-piece': ['error', { pieces: ['formatMoney', 'useConfirm'], allow: ['packages/ui-kit/src/**'] }],
+```
 
 **2. Comando — `.css`, `package.json`, carimbo do kit**
 
@@ -1128,6 +1140,19 @@ A mensagem diz o que está errado e o nome público que entra no lugar. A regra 
 ```ts
 // eslint-disable-next-line sarak/prefer-sarak-component -- HTML de contrato gerado, sem componente equivalente
 ```
+
+**5. Trocar um gate local pelo kit**
+
+Se o projeto já mantém um gate próprio que confere o uso da lib, o kit o substitui regra a regra. O mapa, em termos genéricos:
+
+| O gate local confere | Regra do kit | Como ligar |
+| --- | --- | --- |
+| a lib só se importa na porta única do projeto | `single-entrypoint` | `allow` com o glob da porta única; o `package.json` que declara a lib, no `sarak-verify.json` (`single-entrypoint` com `allow`) |
+| a cópia do kit (`sarak-ui/`) está em dia com o pacote instalado | `kit-in-sync` | `sarak-verify.json` (porta de comando), com `copy` e `installed` se os caminhos não forem os padrão |
+| elemento nativo que tem componente na lib | `prefer-sarak-component` | `files` do ESLint só nas pastas de tela; `allow` para o documento impresso |
+| peça reescrita à mão (a da lib, ou a da porta única) | `no-reimplemented-piece` | opção `pieces` com os nomes da porta única; `allow` para a própria porta única |
+
+Duas coisas que o mapa não cobre. **O escopo por pasta** é do ESLint, não da regra: o gate local costuma valer só em algumas pastas (as telas de um módulo); com o kit, restrinja com `files` no bloco da regra. **O que o kit não vê:** uma peça reescrita com **outro nome** passa (o `no-reimplemented-piece` casa pelo nome exato, sem o prefixo `sarak`, ou por apelido registrado), e as equivalências condicionais (`<section>` só pede `SarakSection` com título dentro) só valem no plugin, onde há árvore. Troque o gate local só depois de rodar o kit sobre o código e conferir que cada regra que o gate tinha tem par — o que sobrar sem par (uma lista de peças que o kit não conhece, um limite de tamanho de tela) continua no gate local.
 
 **O que o kit não vê:** variável CSS montada por concatenação, id ou nome em variável, `React.createElement(tag)` e o comportamento de uma peça reescrita. Quem não instala o `eslint` não vê erro nem aviso novo, e o kit não entra no boot da página.
 
@@ -1588,7 +1613,7 @@ Regiões do cromo que aceitam qualquer `ReactNode` (imagem, vídeo, componente a
 
 **Tokens que saíram** (59) — `catalog.json` → `designTokens.removed`: o id, a versão em que saiu e o destino (o token que ficou no lugar, ou `sem substituto`). Quem valida o tema por lista de chaves deixa de exigir esses ids.
 
-**Temas embutidos** (25): `sarak-sovereign` · `cyberpunk-neon` · `industrial-terminal` · `neo-brutalism` · `nebula-space` · `kinetic-flow` · `cyber-retro-wave` · `minimalist-airy` · `data-terminal` · `neumorphic-mobile` · `golden-hour` · `aurora-veil` · `blueprint-protocol` · `editorial-ink` · `organic-clay` · `high-contrast` · `corporate-ledger` · `playful-pastel` · `sarak-sovereign-classic` · `cyberpunk-neon-classic` · `industrial-terminal-classic` · `cyber-retro-wave-classic` · `nature-breeze` · `neo-brutalism-classic` · `dot-matrix-elegant`
+**Temas embutidos** (29): `sarak-sovereign` · `cyberpunk-neon` · `industrial-terminal` · `neo-brutalism` · `nebula-space` · `kinetic-flow` · `cyber-retro-wave` · `minimalist-airy` · `data-terminal` · `neumorphic-mobile` · `golden-hour` · `aurora-veil` · `blueprint-protocol` · `editorial-ink` · `organic-clay` · `high-contrast` · `corporate-ledger` · `playful-pastel` · `sarak-sovereign-classic` · `cyberpunk-neon-classic` · `industrial-terminal-classic` · `cyber-retro-wave-classic` · `nature-breeze` · `neo-brutalism-classic` · `dot-matrix-elegant` · `mostarda` · `grafite` · `ardosia` · `musgo`
 
 **Par de referência** (parta destes — completos em todos os eixos): `minimalist-airy` · `sarak-sovereign`
 
