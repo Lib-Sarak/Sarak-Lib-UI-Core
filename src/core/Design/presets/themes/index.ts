@@ -47,6 +47,10 @@ export const SARAK_THEME_PRESET_IDS = [
     'nature-breeze',
     'neo-brutalism-classic',
     'dot-matrix-elegant',
+    'mostarda',
+    'grafite',
+    'ardosia',
+    'musgo',
 ] as const;
 
 export type SarakThemePresetId = (typeof SARAK_THEME_PRESET_IDS)[number];

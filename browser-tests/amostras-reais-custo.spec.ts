@@ -29,7 +29,7 @@ const RUNS = Number(process.env.SARAK_CUSTO_RODADAS ?? 3);
 
 /** Os grupos com protótipo, na ordem da tabela: a decisão a que pertencem e o que a amostra de hoje desenha. */
 const GROUPS = [
-    { id: 'themes', decision: 'Tema', label: 'Miniatura de tema (25 temas)', lote: 2 },
+    { id: 'themes', decision: 'Tema', label: 'Miniatura de tema (29 temas)', lote: 2 },
     { id: 'cards', decision: 'Forma', label: 'Cards', lote: 2 },
     { id: 'shadow', decision: 'Forma', label: 'Sombra', lote: 2 },
     { id: 'corners', decision: 'Forma', label: 'Cantos', lote: 2 },
@@ -202,7 +202,7 @@ test.describe('a miniatura de tema: a tela inteira, rodadas alternadas, contra o
             themeReport[mode.name] = { rounds, ratio, ratios, nodes };
             for (const variant of THEME_VARIANTS) {
                 const list = rounds.map((entry) => entry[variant]);
-                rows.push({ group: 'themes', decision: 'Tema', label: 'Miniatura de tema (25 temas)', variant, mode: mode.name, cost: {
+                rows.push({ group: 'themes', decision: 'Tema', label: 'Miniatura de tema (29 temas)', variant, mode: mode.name, cost: {
                     openMs: Math.round(median(list.map((item) => item.openMs))), heapMb: Number(median(list.map((item) => item.heapMb)).toFixed(1)), nodes: median(list.map((item) => item.nodes)),
                     tiles: list[0].tiles, drawn: list[0].drawn, switchRecalcs: median(list.map((item) => item.switchRecalcs)), switchMs: Math.round(median(list.map((item) => item.switchMs))), errors: list[0].errors,
                 } });

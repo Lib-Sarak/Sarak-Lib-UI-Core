@@ -12,7 +12,7 @@ const TONES = ['inverse', 'primary', 'secondary'] as const;
 const TEXT_MIN = 4.5;
 const ICON_MIN = 3;
 const BARS = ['sidebar', 'topbar'] as const;
-/** Os 25 temas embarcados, nas duas barras: o degradê se liga pelo token, e não pelo tema. */
+/** Os 29 temas embarcados, nas duas barras: o degradê se liga pelo token, e não pelo tema. */
 const GRADIENT_THEMES = SARAK_ALL_THEMES.flatMap((theme) => BARS.map((bar) => [theme.id, bar] as const));
 
 let harnessDirectory: string;

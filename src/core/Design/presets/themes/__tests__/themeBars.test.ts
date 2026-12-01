@@ -19,6 +19,7 @@ const CLOSEST_PERSONALITY: Readonly<Record<string, string>> = {
     'aurora-veil': 'glass', 'nebula-space': 'glass', 'data-terminal': 'erp', 'cyberpunk-neon': 'operations', 'cyber-retro-wave': 'operations',
     'sarak-sovereign-classic': 'corporate', 'cyberpunk-neon-classic': 'operations', 'industrial-terminal-classic': 'erp', 'cyber-retro-wave-classic': 'glass',
     'nature-breeze': 'soft', 'neo-brutalism-classic': 'brutalist', 'dot-matrix-elegant': 'executive',
+    mostarda: 'executive', grafite: 'executive', ardosia: 'executive', musgo: 'soft',
 };
 
 /**

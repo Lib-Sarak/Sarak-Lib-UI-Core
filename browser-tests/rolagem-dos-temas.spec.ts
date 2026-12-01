@@ -1,5 +1,5 @@
 /**
- * A rolagem de cada um dos 25 temas, nos dois modos e nos três tamanhos: o polegar tem a cor do tom que o tema declara
+ * A rolagem de cada um dos 29 temas, nos dois modos e nos três tamanhos: o polegar tem a cor do tom que o tema declara
  * (`scrollThumbTone`), área de cor de pelo menos 2 px, contraste de pelo menos 2:1 contra o fundo em repouso e 3:1 com o ponteiro
  * em cima, e a largura de desktop não encolheu em relação à de antes da fase 2.
  *
@@ -31,6 +31,7 @@ const TONE: Record<string, 'neutral' | 'primary' | 'text'> = {
     'high-contrast': 'text', 'corporate-ledger': 'text', 'playful-pastel': 'primary', 'sarak-sovereign-classic': 'primary',
     'cyberpunk-neon-classic': 'primary', 'industrial-terminal-classic': 'primary', 'cyber-retro-wave-classic': 'primary', 'nature-breeze': 'primary',
     'neo-brutalism-classic': 'text', 'dot-matrix-elegant': 'primary',
+    mostarda: 'text', grafite: 'text', ardosia: 'primary', musgo: 'primary',
 };
 /** A largura de desktop de antes da fase 2 era de 6 px ou mais em todos os temas, menos neste (4 px). */
 const NARROW_DESKTOP_BEFORE = 'dot-matrix-elegant';

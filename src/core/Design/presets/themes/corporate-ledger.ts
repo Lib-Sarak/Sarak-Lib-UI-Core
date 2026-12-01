@@ -7,10 +7,11 @@ export const corporateLedgerTheme: SarakThemePreset = {
   "description": "Um caderno de dados preciso, denso e pronto para tabelas e relatórios.",
   "design": {
     "subtitleColor": "#8a6100",
-    "primaryColor": "#8158c9",
     "mode": "light",
     // as cores saem da paleta; abaixo ficam só as sobrescritas justificadas
-    "colorPalette": "ametista-petroleo",
+    "colorPalette": "warm-terra-cotta",
+    // a primária é a que a paleta calcula no claro; no escuro a calculada (#d75527) deixava a engrenagem do topo a 2,7:1 no cromo, e a mais clara dá 6:1 (as duas valem nos dois modos pela contraparte)
+    "primaryColor": "#c44310",
     "bodySize": "14px",
     "identityAlignment": "left",
     "identityPadding": 16,
@@ -400,12 +401,12 @@ export const corporateLedgerTheme: SarakThemePreset = {
     ]
   },
   "contraparte": {
-    "primaryColor": "#9a75de",
+    "primaryColor": "#ee7c52",
     "subtitleColor": "#d0a34c",
     "mode": "dark",
     "sidebarNoiseOpacity": 0,
     "topbarNoiseOpacity": 0,
-    "topbarShadow": "0 2px 18px rgba(166,159,232,0.14)",
+    "topbarShadow": "0 2px 18px rgba(0, 0, 0, 0.4)",
     "sidebarShadow": "0 8px 24px rgba(0, 0, 0, 0.5)",
     "cardSurfaceOpacity": 1,
     "cardBorderOpacity": 1,

@@ -16,7 +16,7 @@
  * 1. Só o cromo de fábrica do harness (busca, seletores de fonte e de navegação, idioma, tema, usuário e notificações
  *    indisponíveis), três itens com rótulos longos e o tema embarcado de cada caso; não mede widgets que o consumidor passa
  *    (`user`, `notifications`, `topbarEnd`) nem `searchPositionTopbar` `center`/`right`.
- * 2. Os primeiros casos medem só 1440, 1280 e 1024 px; os de 820 px (os 25 temas) medem o "Mais", o vão da barra e a busca recolhida em ícone, e a
+ * 2. Os primeiros casos medem só 1440, 1280 e 1024 px; os de 820 px (os 29 temas) medem o "Mais", o vão da barra e a busca recolhida em ícone, e a
  *    troca de tema em tempo de execução a 820 px. Todos no modo nativo do tema. Abaixo de 820 px o gate do celular é outro.
  * 3. A 1024 px pode haver item no "Mais": a medição prova que o item não encolhe, que nada sai da barra e que o que não coube está no
  *    "Mais"; o desenho do botão e o teclado dele são medidos por `topbar-mais.spec.ts`.
@@ -117,7 +117,7 @@ for (const theme of THEMES) {
 /**
  * D14 e N11. A 820 px a barra mostra os itens que cabem antes de mandar o resto ao "Mais": o botão só aparece quando o próximo item
  * não cabe ao lado do que ficou. E a barra não ganha rolagem por causa do botão invisível: `scrollWidth` igual a `clientWidth`,
- * a 1440 e a 820 px. Os 25 temas, no modo nativo de cada um, com os três itens de rótulo longo.
+ * a 1440 e a 820 px. Os 29 temas, no modo nativo de cada um, com os três itens de rótulo longo.
  */
 const ALL_THEME_IDS = SARAK_ALL_THEMES.map((theme) => theme.id);
 

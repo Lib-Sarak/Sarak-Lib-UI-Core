@@ -3,7 +3,7 @@ tipo: "plan"
 titulo: "Lote de quatro temas nas lacunas medidas e paleta própria do corporate-ledger"
 objetivo: "Criar quatro temas onde o catálogo tem lacuna medida (claro amarelo, claro neutro, escuro de fundo médio, escuro contido) e dar ao corporate-ledger uma paleta que não seja a do aurora-veil"
 dominio: "Temas"
-status: "🔵 Aguarda decisão do dono"
+status: "🟢 Aprovado"
 prioridade: "Média"
 tags: ["plan", "temas", "catalogo", "diversidade"]
 relacionados: ["[[09-temas-e-presets]]", "[[06-painel-de-customizacao-e-preview]]", "[[11-testes-e-cobertura]]"]
@@ -611,3 +611,20 @@ Os quatro temas novos e o `ardosiaPrimaria.test.ts` como não rastreados; `corpo
 
 **Pendências de processo**
 - `boot:measure` segue o backlog #5 (472,4 KB, teto de 470,5 KB): decisão do dono antes do `npm version`.
+
+## Veredito — 2026-12-01 — 🟢 Aprovado (prévia final aprovada pelo dono)
+
+**O que foi verificado e como**
+- O dono aprovou a prévia final (`C:\tmp\sarak-previa-196\previa-final.html`) em 2026-12-01:
+  - a barra lateral escura da Ardósia na superfície do tema (`#465170`), que é a versão que está no código;
+  - o `corporate-ledger` em `warm-terra-cotta`.
+- A correção 4 foi conferida no veredito anterior e o código não mudou desde então.
+
+**Desvios aceitos**
+- `corporate-ledger` com `primaryColor` fixa da família terra-cota (`#c44310` claro, `#ee7c52` escuro).
+- Ardósia com Personalidade `executive`.
+- Mostarda e Musgo com `sidebarColor` fixo, como outros 16 temas do catálogo: o tom de barra do painel não muda a cor da barra lateral neles.
+
+**Pendências de processo**
+- Os arquivos gerados que a `plan-197` também regenera (`dist/`, `sarak-ui/`, os dois `buildInfo.ts`) entram no commit da `plan-197`, depois do build final dela.
+- A síntese em `09-temas-e-presets` e a remoção desta plan acontecem depois do commit.

@@ -11,6 +11,7 @@ const THUMB_TONE: Readonly<Record<string, 'neutral' | 'primary' | 'text'>> = {
     'high-contrast': 'text', 'corporate-ledger': 'text', 'playful-pastel': 'primary', 'sarak-sovereign-classic': 'primary',
     'cyberpunk-neon-classic': 'primary', 'industrial-terminal-classic': 'primary', 'cyber-retro-wave-classic': 'primary', 'nature-breeze': 'primary',
     'neo-brutalism-classic': 'text', 'dot-matrix-elegant': 'primary',
+    mostarda: 'text', grafite: 'text', ardosia: 'primary', musgo: 'primary',
 };
 /** O polegar de menos de 2 px de cor some na tela: a rolagem existiria sem que se visse. */
 const MIN_COLOR_AREA = 2;

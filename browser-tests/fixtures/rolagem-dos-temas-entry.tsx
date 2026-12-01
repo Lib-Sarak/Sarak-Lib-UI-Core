@@ -5,7 +5,7 @@ import { composeThemeForMode } from '../../src/core/Design/presets/themes/compos
 import { SARAK_ALL_THEMES } from '../../src/core/Design/presets/themes/all';
 
 /**
- * Os 25 temas embarcados, cada um nos dois modos, com a rolagem que ELE declara (nenhum token de rolagem é sobrescrito aqui):
+ * Os 29 temas embarcados, cada um nos dois modos, com a rolagem que ELE declara (nenhum token de rolagem é sobrescrito aqui):
  * um escopo por tema e modo, com uma lista que rola, para a spec ler o polegar e o trilho computados.
  */
 const ROWS = Array.from({ length: 30 }, (_, index) => `Linha ${index + 1}`);

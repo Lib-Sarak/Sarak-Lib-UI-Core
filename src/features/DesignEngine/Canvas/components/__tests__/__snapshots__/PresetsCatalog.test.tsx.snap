@@ -1187,6 +1187,194 @@ exports[`PresetsCatalog — um grupo por vez, sem cromo próprio > o grupo de te
           type="button"
         />
       </div>
+      <div
+        class="group relative flex flex-col overflow-hidden rounded-[var(--sarak-card-radius,10px)] border border-theme-border bg-[var(--theme-surface)] transition-colors hover:border-theme-primary"
+        data-option-tile=""
+        title="Papel quente e tinta de mostarda, de títulos serifados e leitura calma."
+      >
+        <div
+          aria-hidden="true"
+          class="pointer-events-none"
+          inert=""
+        >
+          <div
+            class="relative w-full overflow-hidden"
+            data-option-sample=""
+            style="aspect-ratio: 1024 / 576;"
+          >
+            <div
+              class="absolute left-0 top-0 flex origin-top-left flex-col [&>*:not([data-testid=bar-sample])]:h-full [&_[data-sx-lazy]]:h-full [&_[data-sx-lazy]>*]:flex [&_[data-sx-lazy]>*]:min-h-full [&_[data-sx-lazy]>*]:flex-col [&_[data-sx-lazy]>*]:justify-center"
+              style="width: 1024px; height: 576px; transform: scale(0.5);"
+            >
+              <div
+                class="h-full"
+                data-sx-lazy="pending"
+              />
+            </div>
+          </div>
+        </div>
+        <div
+          class="flex flex-col gap-1 border-t border-theme-border px-2 py-1.5"
+        >
+          <h3
+            class="break-words text-xs font-semibold leading-tight text-[var(--theme-title)]"
+          >
+            Mostarda
+          </h3>
+          <p
+            class="sr-only"
+          >
+            Papel quente e tinta de mostarda, de títulos serifados e leitura calma.
+          </p>
+        </div>
+        <button
+          aria-label="Mostarda"
+          class="absolute inset-0 p-0 rounded-[var(--sarak-card-radius,10px)] focus-visible:-outline-offset-4 focus-visible:shadow-[inset_0_0_0_2px_var(--bg-body,var(--color-theme-body,Canvas))]"
+          data-theme-id="mostarda"
+          type="button"
+        />
+      </div>
+      <div
+        class="group relative flex flex-col overflow-hidden rounded-[var(--sarak-card-radius,10px)] border border-theme-border bg-[var(--theme-surface)] transition-colors hover:border-theme-primary"
+        data-option-tile=""
+        title="Cinza de grafite sobre papel neutro, preciso e sem cor de apoio."
+      >
+        <div
+          aria-hidden="true"
+          class="pointer-events-none"
+          inert=""
+        >
+          <div
+            class="relative w-full overflow-hidden"
+            data-option-sample=""
+            style="aspect-ratio: 1024 / 576;"
+          >
+            <div
+              class="absolute left-0 top-0 flex origin-top-left flex-col [&>*:not([data-testid=bar-sample])]:h-full [&_[data-sx-lazy]]:h-full [&_[data-sx-lazy]>*]:flex [&_[data-sx-lazy]>*]:min-h-full [&_[data-sx-lazy]>*]:flex-col [&_[data-sx-lazy]>*]:justify-center"
+              style="width: 1024px; height: 576px; transform: scale(0.5);"
+            >
+              <div
+                class="h-full"
+                data-sx-lazy="pending"
+              />
+            </div>
+          </div>
+        </div>
+        <div
+          class="flex flex-col gap-1 border-t border-theme-border px-2 py-1.5"
+        >
+          <h3
+            class="break-words text-xs font-semibold leading-tight text-[var(--theme-title)]"
+          >
+            Grafite
+          </h3>
+          <p
+            class="sr-only"
+          >
+            Cinza de grafite sobre papel neutro, preciso e sem cor de apoio.
+          </p>
+        </div>
+        <button
+          aria-label="Grafite"
+          class="absolute inset-0 p-0 rounded-[var(--sarak-card-radius,10px)] focus-visible:-outline-offset-4 focus-visible:shadow-[inset_0_0_0_2px_var(--bg-body,var(--color-theme-body,Canvas))]"
+          data-theme-id="grafite"
+          type="button"
+        />
+      </div>
+      <div
+        class="group relative flex flex-col overflow-hidden rounded-[var(--sarak-card-radius,10px)] border border-theme-border bg-[var(--theme-surface)] transition-colors hover:border-theme-primary"
+        data-option-tile=""
+        title="Ardósia azulada de fundo médio, índigo suave e sem brilho."
+      >
+        <div
+          aria-hidden="true"
+          class="pointer-events-none"
+          inert=""
+        >
+          <div
+            class="relative w-full overflow-hidden"
+            data-option-sample=""
+            style="aspect-ratio: 1024 / 576;"
+          >
+            <div
+              class="absolute left-0 top-0 flex origin-top-left flex-col [&>*:not([data-testid=bar-sample])]:h-full [&_[data-sx-lazy]]:h-full [&_[data-sx-lazy]>*]:flex [&_[data-sx-lazy]>*]:min-h-full [&_[data-sx-lazy]>*]:flex-col [&_[data-sx-lazy]>*]:justify-center"
+              style="width: 1024px; height: 576px; transform: scale(0.5);"
+            >
+              <div
+                class="h-full"
+                data-sx-lazy="pending"
+              />
+            </div>
+          </div>
+        </div>
+        <div
+          class="flex flex-col gap-1 border-t border-theme-border px-2 py-1.5"
+        >
+          <h3
+            class="break-words text-xs font-semibold leading-tight text-[var(--theme-title)]"
+          >
+            Ardósia
+          </h3>
+          <p
+            class="sr-only"
+          >
+            Ardósia azulada de fundo médio, índigo suave e sem brilho.
+          </p>
+        </div>
+        <button
+          aria-label="Ardósia"
+          class="absolute inset-0 p-0 rounded-[var(--sarak-card-radius,10px)] focus-visible:-outline-offset-4 focus-visible:shadow-[inset_0_0_0_2px_var(--bg-body,var(--color-theme-body,Canvas))]"
+          data-theme-id="ardosia"
+          type="button"
+        />
+      </div>
+      <div
+        class="group relative flex flex-col overflow-hidden rounded-[var(--sarak-card-radius,10px)] border border-theme-border bg-[var(--theme-surface)] transition-colors hover:border-theme-primary"
+        data-option-tile=""
+        title="Verde-musgo fosco e terroso, de contornos suaves."
+      >
+        <div
+          aria-hidden="true"
+          class="pointer-events-none"
+          inert=""
+        >
+          <div
+            class="relative w-full overflow-hidden"
+            data-option-sample=""
+            style="aspect-ratio: 1024 / 576;"
+          >
+            <div
+              class="absolute left-0 top-0 flex origin-top-left flex-col [&>*:not([data-testid=bar-sample])]:h-full [&_[data-sx-lazy]]:h-full [&_[data-sx-lazy]>*]:flex [&_[data-sx-lazy]>*]:min-h-full [&_[data-sx-lazy]>*]:flex-col [&_[data-sx-lazy]>*]:justify-center"
+              style="width: 1024px; height: 576px; transform: scale(0.5);"
+            >
+              <div
+                class="h-full"
+                data-sx-lazy="pending"
+              />
+            </div>
+          </div>
+        </div>
+        <div
+          class="flex flex-col gap-1 border-t border-theme-border px-2 py-1.5"
+        >
+          <h3
+            class="break-words text-xs font-semibold leading-tight text-[var(--theme-title)]"
+          >
+            Musgo
+          </h3>
+          <p
+            class="sr-only"
+          >
+            Verde-musgo fosco e terroso, de contornos suaves.
+          </p>
+        </div>
+        <button
+          aria-label="Musgo"
+          class="absolute inset-0 p-0 rounded-[var(--sarak-card-radius,10px)] focus-visible:-outline-offset-4 focus-visible:shadow-[inset_0_0_0_2px_var(--bg-body,var(--color-theme-body,Canvas))]"
+          data-theme-id="musgo"
+          type="button"
+        />
+      </div>
     </div>
   </div>
 </div>

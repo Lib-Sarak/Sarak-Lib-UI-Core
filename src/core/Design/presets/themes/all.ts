@@ -2,7 +2,7 @@
  * O catálogo INTEIRO, estático — só para FERRAMENTA (gates, geradores, testes).
  *
  * Fica fora do barril de propósito: importar este módulo de código de produto
- * traz os 14 temas para o boot (a trava `themeBootClosure.test.ts` falha). O
+ * traz os temas embarcados para o boot (a trava `themeBootClosure.test.ts` falha). O
  * produto lista pelo catálogo leve (`catalog.generated.ts`) e carrega sob
  * demanda (`registry.ts`).
  */
@@ -32,6 +32,10 @@ import { cyberRetroWave2077ClassicTheme } from './cyber-retro-wave-classic';
 import { natureBreezeTheme } from './nature-breeze';
 import { neoBrutalismClassicTheme } from './neo-brutalism-classic';
 import { dotMatrixElegantTheme } from './dot-matrix-elegant';
+import { mostardaTheme } from './mostarda';
+import { grafiteTheme } from './grafite';
+import { ardosiaTheme } from './ardosia';
+import { musgoTheme } from './musgo';
 
 export const SARAK_ALL_THEMES: SarakThemePreset[] = [
     sarakSovereignTheme,
@@ -59,4 +63,8 @@ export const SARAK_ALL_THEMES: SarakThemePreset[] = [
     natureBreezeTheme,
     neoBrutalismClassicTheme,
     dotMatrixElegantTheme,
+    mostardaTheme,
+    grafiteTheme,
+    ardosiaTheme,
+    musgoTheme,
 ];

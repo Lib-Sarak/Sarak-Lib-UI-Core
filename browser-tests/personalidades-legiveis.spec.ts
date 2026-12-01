@@ -126,7 +126,7 @@ test('Personalidades e temas: o cromo fica legível nos dois modos', async ({ pa
     expect(KNOWN_BELOW_LIMIT.size, 'O conjunto de exceções de contraste deve permanecer vazio.').toBe(0);
     const scenes = await readScenes(page);
     expect(scenes.personalities).toHaveLength(10);
-    expect(scenes.themes).toHaveLength(25);
+    expect(scenes.themes).toHaveLength(29);
 
     for (const id of scenes.personalities) {
         for (const palette of PALETTES) {

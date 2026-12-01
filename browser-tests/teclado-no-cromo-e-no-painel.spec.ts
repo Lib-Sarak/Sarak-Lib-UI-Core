@@ -15,7 +15,7 @@
  * 3. O nome é o da árvore de acessibilidade do Chromium (CDP), não o de um leitor de tela real.
  * 4. O painel é percorrido a 1440×900 com o tema padrão do harness; o cromo, a 1440 e a 390 px.
  * 5. O contraste dos rótulos é o do `color` computado do rótulo contra o primeiro fundo não transparente acima dele; fundo em
- *    degradê ou imagem tem a cor-base lida. Os 25 temas entram sempre; `SARAK_TECLADO_TEMAS=<id>,<id>…` restringe, para depurar.
+ *    degradê ou imagem tem a cor-base lida. Os 29 temas entram sempre; `SARAK_TECLADO_TEMAS=<id>,<id>…` restringe, para depurar.
  * -------------------------------------------------------------------------
  */
 import fs from 'node:fs';
@@ -333,7 +333,7 @@ for (const mode of ['escuro', 'claro']) {
     });
 }
 
-test('o texto de ajuda da prévia tem ao menos 160 px de largura, nos 25 temas', async ({ page }) => {
+test('o texto de ajuda da prévia tem ao menos 160 px de largura, nos 29 temas', async ({ page }) => {
     const narrow: string[] = [];
     for (const theme of THEMES_UNDER_TEST) {
         await open(page, { so: 'painel', tema: theme }, { width: 1440, height: 900 });

@@ -17,7 +17,7 @@ const roleKeys = Object.keys(PALETTE_ROLE_MAP);
  * `rosa-synthwave` é a paleta do tema que saiu do catálogo; ela segue na galeria até a decisão sobre as paletas.
  */
 const CATALOG_ORIGIN = ['oceano', 'ciano-violeta', 'ciano-azul', 'verde-neon', 'cobalto-vivo', 'azul-projeto', 'amarelo-contraste', 'grafite-rosa', 'terra-argila', 'oliva-viva', 'oliva-dourada', 'ambar-industrial', 'tinta-vinho', 'tinta-azul', 'rosa-synthwave', 'coral-cinetico', 'verde-tecnico', 'ametista-petroleo', 'rosa-pastel'];
-const GALLERY_ONLY_PRESETS = ['ciano-azul', 'oliva-dourada', 'oliva-viva', 'rosa-synthwave', 'tinta-azul'];
+const GALLERY_ONLY_PRESETS = ['ciano-azul', 'rosa-synthwave'];
 
 describe('os temas embarcados tiram a cor de uma paleta', () => {
     it.each(SARAK_ALL_THEMES.map((theme) => [theme.id, theme] as const))('%s declara um preset que existe, ou uma paleta `custom:` válida', (_id, theme) => {

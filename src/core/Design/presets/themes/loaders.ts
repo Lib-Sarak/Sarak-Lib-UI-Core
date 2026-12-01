@@ -34,4 +34,8 @@ export const SARAK_THEME_LOADERS: Record<LazyThemeId, () => Promise<SarakThemePr
     'nature-breeze': () => import('./nature-breeze').then((m) => m.natureBreezeTheme),
     'neo-brutalism-classic': () => import('./neo-brutalism-classic').then((m) => m.neoBrutalismClassicTheme),
     'dot-matrix-elegant': () => import('./dot-matrix-elegant').then((m) => m.dotMatrixElegantTheme),
+    'mostarda': () => import('./mostarda').then((m) => m.mostardaTheme),
+    'grafite': () => import('./grafite').then((m) => m.grafiteTheme),
+    'ardosia': () => import('./ardosia').then((m) => m.ardosiaTheme),
+    'musgo': () => import('./musgo').then((m) => m.musgoTheme),
 };

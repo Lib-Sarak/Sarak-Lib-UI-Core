@@ -159,7 +159,7 @@ test('cromo no tom padrão: texto a 4,5:1 e ícone a 3:1 em todo tema embarcado,
     const failedScenes = new Set(below.map((row) => `${row.theme}/${row.mode}/${row.bar}`));
     console.log(`CHROME_DEFAULT_TONE_MEASUREMENTS ${JSON.stringify({ themes: themes.length, scenarios: results.length, failedScenes: failedScenes.size, failedPairs: new Set(below.map((row) => `${row.theme}/${row.mode}`)).size, below })}`);
     expect(results).toHaveLength(themes.length * MODES.length * BARS.length);
-    expect(themes).toHaveLength(25);
+    expect(themes).toHaveLength(29);
     expect(results.every((row) => ['brand', 'idle', 'active', 'name', 'language', 'logout'].every((piece) => Number.isFinite(row.ratios[piece as Piece])))).toBe(true);
     expect(below, 'No tom padrão, cada peça do cromo precisa de 4,5:1 (texto) ou 3:1 (ícone), com a opacidade aplicada.').toEqual([]);
 });
@@ -192,7 +192,7 @@ function measureTitleInBrowser(): { ratio: number; backgroundImage: string } {
     return { ratio: (high + 0.05) / (low + 0.05), backgroundImage: image };
 }
 
-test('título do SarakTitleCard: 4,5:1 em repouso e sob o ponteiro, nos 25 temas, no modo escuro', async ({ page }) => {
+test('título do SarakTitleCard: 4,5:1 em repouso e sob o ponteiro, nos 29 temas, no modo escuro', async ({ page }) => {
     test.setTimeout(900_000);
     await open(page, { theme: 'sarak-sovereign', bar: 'sidebar', mode: 'dark' });
     const themes = await page.evaluate(() => (window as unknown as { __scenes: { themes: string[] } }).__scenes.themes);
@@ -209,6 +209,6 @@ test('título do SarakTitleCard: 4,5:1 em repouso e sob o ponteiro, nos 25 temas
         rows.push({ theme, rest: Number(rest.ratio.toFixed(2)), hover: Number(hover.ratio.toFixed(2)), backgroundImage: rest.backgroundImage || hover.backgroundImage });
     }
     console.log(`TITLE_CARD_MEASUREMENTS ${JSON.stringify({ rows })}`);
-    expect(rows).toHaveLength(25);
+    expect(rows).toHaveLength(29);
     expect(rows.filter((row) => row.rest < TEXT_MIN || row.hover < TEXT_MIN), 'O título do cartão precisa de 4,5:1 em repouso e sob o ponteiro.').toEqual([]);
 });
