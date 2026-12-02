@@ -44,7 +44,7 @@ ao **sintetizar** uma plan aprovada, quando a linha sai daqui junto com o arquiv
 |---|---|---|---|---|---|
 <!-- SARAK-INDICE:FILA:FIM -->
 
-> 🚦 **Campanha da `8.0.0-rc.4` (2026-10-27).** Contrato aceito: [`anexos/rc4-contrato.md`](plan/anexos/rc4-contrato.md). Ordem: a `plan-128` vai **sozinha** (cria o hook de idioma e os arquivos de catálogo das outras); depois `plan-129` ‖ `plan-130` ‖ `plan-131` ‖ `plan-132` ‖ `plan-119` lote 8 ‖ `plan-133`, em paralelo (pastas disjuntas; arquivos compartilhados só por acréscimo); depois da 133, `plan-134` ‖ `plan-135`. A 134 e a 135 geram prévias em `C:\tmp\sarak-rc4-previa\` que o dono aprova durante a revisão. Verificação pelo protocolo do contrato §9: uma vez por plan e a bateria completa uma vez, no fechamento, depois do lote 2 do ERP. A versão (`npm version`) é do dono.
+> 🚦 **Campanha da `8.0.0-rc.4` (2026-10-27).** Contrato aceito: `anexos/rc4-contrato.md` (removido em `9a3f42c2`; está no histórico do Git). Ordem: a `plan-128` vai **sozinha** (cria o hook de idioma e os arquivos de catálogo das outras); depois `plan-129` ‖ `plan-130` ‖ `plan-131` ‖ `plan-132` ‖ `plan-119` lote 8 ‖ `plan-133`, em paralelo (pastas disjuntas; arquivos compartilhados só por acréscimo); depois da 133, `plan-134` ‖ `plan-135`. A 134 e a 135 geram prévias em `C:\tmp\sarak-rc4-previa\` que o dono aprova durante a revisão. Verificação pelo protocolo do contrato §9: uma vez por plan e a bateria completa uma vez, no fechamento, depois do lote 2 do ERP. A versão (`npm version`) é do dono.
 
 > 🚦 **Fila de 2026-11-10 — fechamento da `plan-119`.** Os importadores estão na `v8.0.0` e entregaram os relatos finais. Ordem:
 > `plan-119` lote 9 ‖ `plan-157` lote 0, em paralelo (disjuntos: `SarakSwitch.tsx` e `useDesignDraft.ts` × `specs/adr/` e o anexo
@@ -194,7 +194,7 @@ ao **sintetizar** uma plan aprovada, quando a linha sai daqui junto com o arquiv
 > - [[12-kit-do-consumidor]] §2.4.1 e a nota do subpath `testing`: `designTokens.removed` e o gerador que exige o destino de cada token removido; `installSarakTestEnvironment`.
 > - [[13-instalacao-e-atualizacao]] §2.1, §2.4 e §9.4.1: o pin de tag exata e como o `update` o move; o nonce de CSP.
 > - **Ficou de fora, por falta de confirmação no código:** o mapa "o que a lib já faz" e as seções do guia (valor por dispositivo, árvore de decisão), que vivem no `GUIA-FRONTEND.md` gerado; o contrato do `SarakOptionalPeerFallback` e os pisos de dependência (§2.3 da 13), os avisos do Vite sem peers e as fontes em dev, só relatados nos resumos; e os vereditos. Nada a acrescentar na [[15-divida-conhecida]].
-> - **Retido:** o anexo `plan-119-perspectiva-final-login.md`, citado pela `plan-158`; sai junto com ela.
+> - **Anexo:** `plan-119-perspectiva-final-login.md`, citado pela `plan-158`, removido em `9a3f42c2` (no histórico do Git).
 
 > ⚪ **A `plan-157` foi SINTETIZADA e REMOVIDA em 2026-11-12.**
 > - [[12-kit-do-consumidor]] §2.5: o kit de verificação (núcleo único, duas portas, chave `verification` do catálogo, tags de JSDoc, as treze regras, o `recommended` de cinco e o que o kit não vê).
@@ -210,7 +210,7 @@ ao **sintetizar** uma plan aprovada, quando a linha sai daqui junto com o arquiv
 > - Acréscimos fora do destino declarado: [[01-gates-e-baseline]], na tabela de gates e na matriz, e `00-contexto` §3.1, onde estão os gates do `version`.
 > - **Ficou de fora:** os vereditos, as medições e a correção do R6, que saiu da plan porque a galeria tinha saído na 8.0.0 (histórico do Git). A documentação do kit (R3 a R9) fica no próprio guia e em `docs/persistencia-de-tema.md`, que a 12 §12 não duplica.
 
-> 🚦 **Fila da rc.5 (2026-11-02):** decisão do dono: todas as plans abertas entram na `8.0.0-rc.5`, salvo o lote final da `plan-119`, que espera os importadores. A `rc.5` e a `8.0.0` saíram. `npm run build` e a bateria de navegador rodam **um executor por vez**. Contrato em `anexos/rc5-contrato.md`.
+> 🚦 **Fila da rc.5 (2026-11-02):** decisão do dono: todas as plans abertas entram na `8.0.0-rc.5`, salvo o lote final da `plan-119`, que espera os importadores. A `rc.5` e a `8.0.0` saíram. `npm run build` e a bateria de navegador rodam **um executor por vez**. Contrato em `anexos/rc5-contrato.md` (removido em `9a3f42c2`; está no histórico do Git).
 
 > ⚪ **A `plan-145` foi SINTETIZADA e REMOVIDA em 2026-11-03.**
 > - [[09-temas-e-presets]] §3: a Personalidade entre preset e tema.
