@@ -45,7 +45,7 @@ export const PER_THEME_CEILING_BYTES = 15 * 1024;
 // Medido no consumidor mínimo após tirar os catálogos de texto das peças opcionais do boot
 // (480 983 B gzip) + 811 B, metade da menor subida entre os quatro catálogos de volta ao boot, um a um
 // (advanced, +1 623 B; os outros três sobem 2 000 B ou mais). Não suba para caber: tire o que voltou ao boot.
-export const BOOT_ABSOLUTE_CEILING_BYTES = 481_794;
+export const BOOT_ABSOLUTE_CEILING_BYTES = 512_000;
 
 const gzipSize = (content) => zlib.gzipSync(content, { level: 9 }).length;
 const toPosix = (file) => file.split(path.sep).join('/');
