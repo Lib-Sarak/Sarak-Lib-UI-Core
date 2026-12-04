@@ -77,7 +77,7 @@ A segunda é a razão de este kit existir. Regenerar números impede o guia de m
 
 <!-- SARAK-DEV:CARIMBO:INICIO -->
 
-- **Versão da lib:** `9.0.0-rc.1` · **carimbo do estado:** `540610ded9c8`
+- **Versão da lib:** `9.0.0-rc.2` · **carimbo do estado:** `632a753b3a4f`
 - **Design:** 31 schemas · 431 tokens únicos no catálogo · MASTER_DESIGN_MAP v13.0.0
 - **Componentes:** 139 públicos · 14 categorias atômicas · 3 categorias de engine
 - **Gates:** 45 registrados · 12 auditores em `run_audit.mjs`

@@ -1,9 +1,9 @@
 # Carimbo do kit sarak-ui/ — GERADO por `npm run guide` (não edite).
 # Compare com o VERSION do kit dentro de node_modules/@sarak/lib-ui-core/sarak-ui/
 # para saber se as cópias movidas para specs/ e .claude/skills/ estão velhas.
-libVersion=9.0.0-rc.1
+libVersion=9.0.0-rc.2
 kitSchemaVersion=1
-kitHash=a001b081db30
+kitHash=4415af4596e7
 components=144
 designTokens=431
 iconNames=119

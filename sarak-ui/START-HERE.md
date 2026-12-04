@@ -100,8 +100,8 @@ qualquer quebra de tipo — mudanças de contrato público ficam registradas lá
 
 <!-- SARAK-KIT:CARIMBO:INICIO -->
 
-- **Versão da lib:** `9.0.0-rc.1`
-- **Carimbo do kit (`kitHash`):** `a001b081db30` — igual ao do arquivo `VERSION`.
+- **Versão da lib:** `9.0.0-rc.2`
+- **Carimbo do kit (`kitHash`):** `4415af4596e7` — igual ao do arquivo `VERSION`.
 - **Superfície desta versão:** 144 componentes públicos · 431 tokens de tema · 757 nomes de CSS Variables emitíveis · 119 ícones · 29 temas embutidos.
 - **Guias completos que viajam no pacote:** `docs/component-catalog.md` · `docs/extensibilidade-de-layout.md` · `docs/identidade-do-host.md` · `docs/migracoes.md` · `docs/persistencia-de-tema.md` · `docs/roteiro-de-validacao-dos-temas.md` · `docs/temas-cromo-e-multidispositivo.md`.
 

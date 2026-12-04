@@ -1041,9 +1041,9 @@ declare const SARAK_SCOPE_CLASS = "sarak-scope";
 declare const SARAK_MODE_ATTRIBUTE = "data-sarak-ui-mode";
 
 declare const SARAK_BUILD_INFO: {
-    readonly libVersion: "9.0.0-rc.1";
-    readonly baseCommitShort: "322e1b8";
-    readonly builtAt: "2026-12-01T20:16:41.789Z";
+    readonly libVersion: "9.0.0-rc.2";
+    readonly baseCommitShort: "1bd475a";
+    readonly builtAt: "2026-12-04T04:55:46.978Z";
 };
 
 interface SarakDesignScopeProps {

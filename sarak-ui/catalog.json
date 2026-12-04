@@ -3,7 +3,7 @@
   "schemaVersion": 1,
   "lib": {
     "name": "@sarak/lib-ui-core",
-    "version": "9.0.0-rc.1",
+    "version": "9.0.0-rc.2",
     "entry": "@sarak/lib-ui-core",
     "css": {
       "app": "injetado automaticamente pelo import do pacote (Modo App)",
@@ -14364,8 +14364,8 @@
     }
   ],
   "kitStamp": {
-    "libVersion": "9.0.0-rc.1",
+    "libVersion": "9.0.0-rc.2",
     "kitSchemaVersion": 1,
-    "kitHash": "a001b081db30"
+    "kitHash": "4415af4596e7"
   }
 }
