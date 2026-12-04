@@ -5,6 +5,17 @@ com o "antes" e o "depois" lado a lado. Uma entrada por mudança, mais recente p
 
 ---
 
+## 9.0.0 — `scrollThumbTone`: o tom do polegar da barra de rolagem vem do tema (aditivo)
+
+**Classificação: MINOR (aditivo).** Nenhum símbolo do barril muda e nenhum token sai.
+
+- **Token novo `scrollThumbTone`** (select: `'neutral'` | `'primary'` | `'text'`, padrão `'neutral'`). Escolhe o tom do polegar da barra de rolagem: a cor neutra da paleta, a cor primária do tema ou a cor do texto do tema. O CSS lê o atributo `[data-sx-scroll-thumb-tone]`, também no `:hover`. No painel, fica em Barras, no grupo "Cor da rolagem" (Neutra, Da marca, Discreta).
+- **Cada tema embarcado declara o próprio tom e a própria forma da rolagem** (`scrollWidth`, `scrollRadius`, `scrollPadding` e as opacidades), com piso de contraste do polegar sobre o fundo nos dois modos (plan-195).
+
+**O que muda para o importador:** nada no código. Design gravado sem a chave lê o padrão `'neutral'`. Quem usa um tema embarcado pode ver o polegar mudar de tom ou de largura; para manter o anterior, declara `scrollThumbTone` e a forma no próprio design. **Servidor que valida a lista de chaves do design precisa aceitar a chave `scrollThumbTone` uma vez.**
+
+---
+
 ## 9.0.0 — kit de verificação: o recommended pega reuso e o kit substitui o gate local
 
 **Classificação: MINOR (aditivo na superfície; o lint de quem liga o `recommended` pode ganhar achado).** Nenhum símbolo do barril muda.
