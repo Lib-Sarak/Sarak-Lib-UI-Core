@@ -1,7 +1,7 @@
 import type { SarakDesignToken } from '../../../core/Design/types';
 import { correctTerms } from './token-typo';
 import { buildTokenVocabulary, indexOf, normalizeText, tokenizeText, wordVariants, wordsMatch, type CatalogSearchEntry, type SearchableToken, type TokenIndex } from './token-index';
-import { compareRanked, type Ranked } from './token-search-ranking';
+import { compareRanked, leadWithGeneral, type Ranked } from './token-search-ranking';
 
 export { normalizeText, tokenizeText, type CatalogSearchEntry, type SearchableToken };
 import ConceptGroups from '../config/token-search-concepts.json';
@@ -19,6 +19,7 @@ const SCORE_OTHER = 1;
 const SCORE_PREFIX_TITLE = 0.5;
 const SCORE_PREFIX_OTHER = 0.25;
 const STRONG_CONCEPT_HITS = 3;
+const MIN_PHRASE_TERMS = 2;
 const DENSITY_BONUS = 0.1;
 const MAX_DENSITY_HITS = 9;
 const MIN_PREFIX_LENGTH = 2;
@@ -37,6 +38,9 @@ export const buildCatalogMap = (entries: readonly (CatalogSearchEntry & { tokenI
 };
 
 const hasAny = (words: Set<string>, candidates: Set<string>): boolean => [...candidates].some((word) => words.has(word));
+
+const synonymsOf = (term: string): Set<string> =>
+    new Set([...wordVariants(term)].flatMap((variant) => [...(synonymsByTerm.get(variant) ?? new Set([variant]))]));
 
 const countConceptHits = (index: TokenIndex, synonyms: Set<string>): number => {
     const concepts: string[] = [];
@@ -74,7 +78,7 @@ interface TermHit {
 }
 
 const scoreTerm = (term: string, isLast: boolean, index: TokenIndex, byCategory = false): TermHit | null => {
-    const synonyms = new Set([...wordVariants(term)].flatMap((variant) => [...(synonymsByTerm.get(variant) ?? new Set([variant]))]));
+    const synonyms = synonymsOf(term);
     const base = baseScore(term, isLast, index, synonyms, byCategory);
     if (base === null) return null;
     const hits = countConceptHits(index, synonyms);
@@ -85,7 +89,7 @@ const scoreTerm = (term: string, isLast: boolean, index: TokenIndex, byCategory 
 const hasActionMatch = (verb: string, index: TokenIndex): boolean => {
     const hit = scoreTerm(verb, false, index);
     if ((hit?.tier ?? 0) >= SCORE_TITLE_CONCEPT) return true;
-    const synonyms = new Set([...wordVariants(verb)].flatMap((variant) => [...(synonymsByTerm.get(variant) ?? new Set([variant]))]));
+    const synonyms = synonymsOf(verb);
     return hasAny(index.options, synonyms) || hasAny(index.identifier, synonyms);
 };
 
@@ -98,6 +102,9 @@ interface QueryTerms {
 
 /** Palavras de ligação não restringem o alvo; escopo segue no sistema todo quando há outro termo. */
 const NON_FILTER_WORDS = new Set(['pagina', 'paginas', 'site', 'sites', 'da', 'das', 'de', 'do', 'dos']);
+
+/** Verdadeiro se o texto tem ao menos um termo que restringe o alvo, e não só ligação ou escopo. */
+export const narrowsTarget = (text: string): boolean => tokenizeText(text).some((term) => !NON_FILTER_WORDS.has(term));
 
 /** Com algum termo que não é verbo, os verbos viram desempate; só verbos, e eles buscam como qualquer palavra. */
 const splitTerms = (terms: string[]): QueryTerms => {
@@ -152,15 +159,18 @@ const rankTokens = <T extends SearchableToken>(
     partial = false,
     preferHighImpactGeneral = false,
     preferGeneral = false,
+    phraseLeadsWithGeneral = true,
 ): Ranked<T>[] => {
     const query = splitTerms(terms);
     const ranked: Ranked<T>[] = [];
     tokens.forEach((token, order) => {
         const entry = catalogMap.get(token.id);
-        const score = scoreTokenIndex(query, indexOf(token, entry), partial);
+        const index = indexOf(token, entry);
+        const score = scoreTokenIndex(query, index, partial);
         if (score === null) return;
         ranked.push({
             token, order, ...score,
+            namesComponent: query.hard.some((term) => hasAny(index.component, synonymsOf(term))),
             hasImpact: Boolean(entry?.visualImpact),
             general: token.general === true,
             generalPriority: preferGeneral && token.general === true,
@@ -169,12 +179,15 @@ const rankTokens = <T extends SearchableToken>(
             idWords: token.id.split(/(?=[A-Z0-9])/).length,
         });
     });
-    return ranked.sort(compareRanked);
+    ranked.sort(compareRanked);
+    const isPhrase = phraseLeadsWithGeneral && !partial && terms.length >= MIN_PHRASE_TERMS;
+    return isPhrase ? leadWithGeneral(ranked, SCORE_OTHER) : ranked;
 };
 
 /**
  * Devolve os tokens que casam com TODOS os termos da consulta (verbos de ação só desempatam). A ordem respeita
- * o nível de casamento antes de importância, efeito visual, ajuste geral e especificidade do componente.
+ * o nível de casamento antes de importância, efeito visual, ajuste geral e especificidade do componente; numa
+ * consulta de duas palavras ou mais que não nomeia o componente do primeiro, um ajuste geral abre a lista (`leadWithGeneral`).
  * Sem nenhum resultado, tenta de novo com cada palavra trocada pela mais próxima do vocabulário (um erro de digitação)
  * e, ainda sem nenhum, cai para o melhor casamento parcial: a frase longa nunca zera por uma palavra sem par.
  */
@@ -182,16 +195,18 @@ export const searchTokens = <T extends SearchableToken>(
     query: string,
     tokens: readonly T[],
     catalogMap: ReadonlyMap<string, CatalogSearchEntry>,
-    options: { preferHighImpactGeneral?: boolean; preferGeneral?: boolean; allowFallback?: boolean } = {},
+    options: { preferHighImpactGeneral?: boolean; preferGeneral?: boolean; allowFallback?: boolean; phraseLeadsWithGeneral?: boolean } = {},
 ): T[] => {
     const terms = tokenizeText(query);
     if (terms.length === 0) return [];
-    const found = rankTokens(terms, tokens, catalogMap, false, options.preferHighImpactGeneral, options.preferGeneral);
+    const rank = (words: string[], partial = false) => rankTokens(words, tokens, catalogMap, partial,
+        options.preferHighImpactGeneral, options.preferGeneral, options.phraseLeadsWithGeneral);
+    const found = rank(terms);
     if (found.length > 0 || options.allowFallback === false) return found.map((item) => item.token);
     const corrected = correctTerms(terms, buildTokenVocabulary(tokens, catalogMap, conceptVocabulary()), 1);
-    const retry = corrected ? rankTokens(corrected, tokens, catalogMap, false, options.preferHighImpactGeneral, options.preferGeneral) : [];
+    const retry = corrected ? rank(corrected) : [];
     if (retry.length > 0) return retry.map((item) => item.token);
-    return rankTokens(corrected ?? terms, tokens, catalogMap, true, options.preferHighImpactGeneral, options.preferGeneral).map((item) => item.token);
+    return rank(corrected ?? terms, true).map((item) => item.token);
 };
 
 /** A consulta com as palavras desconhecidas trocadas pelas mais próximas do catálogo (até dois erros); `null` se nada se aproxima. */
@@ -207,7 +222,7 @@ export const matchesText = (query: string, text: string): boolean => {
     const terms = tokenizeText(query);
     if (terms.length === 0) return false;
     const words = new Set(tokenizeText(text).flatMap((word) => [...wordVariants(word)]));
-    return scoreTokenIndex(splitTerms(terms), { title: words, names: [words], category: new Set(), options: new Set(), identifier: new Set(), other: new Set() }) !== null;
+    return scoreTokenIndex(splitTerms(terms), { title: words, names: [words], category: new Set(), options: new Set(), identifier: new Set(), component: new Set(), other: new Set() }) !== null;
 };
 
 /** `Pilar › Seção` onde o token mora no modo Completo; `null` se nenhum grupo o contém. */

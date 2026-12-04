@@ -1,6 +1,6 @@
 import type { SarakLibraryLanguage } from '../../../core/i18n/catalog';
 import SearchSubjectConfig from '../config/search-subjects.json';
-import { searchTokens, tokenizeText } from './token-search';
+import { narrowsTarget, searchTokens, tokenizeText } from './token-search';
 import { wordVariants, wordsMatch, type CatalogSearchEntry, type SearchableToken } from './token-index';
 
 interface SubjectRule {
@@ -114,8 +114,8 @@ const searchWithPanelRanking = (
     query: string,
     tokens: readonly SearchableToken[],
     catalogMap: ReadonlyMap<string, CatalogSearchEntry>,
-    preferGeneral = false,
-): SearchableToken[] => searchTokens(query, tokens, catalogMap, { preferHighImpactGeneral: true, preferGeneral });
+    options: { preferGeneral?: boolean; phraseLeadsWithGeneral?: boolean } = {},
+): SearchableToken[] => searchTokens(query, tokens, catalogMap, { preferHighImpactGeneral: true, ...options });
 
 const hasSingleGeneralMatch = (tokens: readonly SearchableToken[]): boolean =>
     tokens.filter((token) => token.general === true).length === 1;
@@ -132,13 +132,15 @@ const shouldPrioritizeGeneral = (
     return generalMatches > 0 && generalMatches <= MAX_GENERAL_MATCHES_FOR_PRIORITY;
 };
 
+/** Consulta que só nomeia o assunto lista os membros; com um resto que restringe o alvo, é frase e o geral abre. */
 const rankSubjectMembers = (
-    query: string,
+    match: SearchSubjectMatch,
     members: readonly SearchableToken[],
     catalogMap: ReadonlyMap<string, CatalogSearchEntry>,
-    preferGeneral = hasSingleGeneralMatch(searchTokens(query, members, catalogMap)),
+    preferGeneral = hasSingleGeneralMatch(searchTokens(match.query, members, catalogMap)),
 ): SearchableToken[] => {
-    const ranked = searchWithPanelRanking(query, members, catalogMap, preferGeneral);
+    const ranked = searchWithPanelRanking(match.query, members, catalogMap,
+        { preferGeneral, phraseLeadsWithGeneral: narrowsTarget(match.remainingQuery) });
     const rankedIds = new Set(ranked.map((token) => token.id));
     return [...ranked, ...members.filter((token) => !rankedIds.has(token.id))];
 };
@@ -185,11 +187,11 @@ export const searchSubjectTokens = (
     if (match.remainingQuery) {
         const refined = searchTokens(match.remainingQuery, members, catalogMap, { allowFallback: false });
         if (refined.length === 0) {
-            return rankSubjectMembers(match.query, members, catalogMap, shouldPrioritizeGeneral(match.query, members, catalogMap));
+            return rankSubjectMembers(match, members, catalogMap, shouldPrioritizeGeneral(match.query, members, catalogMap));
         }
-        return rankSubjectMembers(match.query, refined, catalogMap, hasSingleGeneralMatch(refined));
+        return rankSubjectMembers(match, refined, catalogMap, hasSingleGeneralMatch(refined));
     }
-    return rankSubjectMembers(match.query, members, catalogMap);
+    return rankSubjectMembers(match, members, catalogMap);
 };
 
 export const searchPanelTokens = (

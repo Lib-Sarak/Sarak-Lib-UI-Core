@@ -34,6 +34,8 @@ export interface TokenIndex {
     options: Set<string>;
     /** Token identifiers, kept separate so action words in IDs rank predictably. */
     identifier: Set<string>;
+    /** As palavras que nomeiam o componente (ou a área) do token: o rótulo do schema de origem e o prefixo do id. */
+    component: Set<string>;
     other: Set<string>;
 }
 
@@ -103,6 +105,7 @@ const buildIndex = (token: SearchableToken, entry: CatalogSearchEntry | undefine
         category: new Set((entry?.categories ?? []).flatMap(indexedWords)),
         options: new Set([...optionLabels, ...(token.localizedOptions ?? [])].flatMap(indexedWords)),
         identifier: new Set(indexedWords(idWords)),
+        component: new Set(indexedWords(`${token.componentLabel ?? ''} ${idWords.split(' ')[0]}`)),
         other: new Set([normalizeText(token.id), ...otherTexts.flatMap(indexedWords)])
     };
 };
