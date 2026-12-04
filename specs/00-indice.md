@@ -5,7 +5,7 @@ dominio: "Governança de Specs (SDD)"
 status: "🟢 Vigente"
 tags: ["processo", "indice", "sdd"]
 relacionados: ["[[00-contexto]]", "[[00-backlog]]", "[[00-prompt-revisor]]", "[[00-prompt-executor]]"]
-proximo_numero_plan: "199"
+proximo_numero_plan: "200"
 ---
 
 # 0. O que é este arquivo
@@ -42,6 +42,7 @@ ao **sintetizar** uma plan aprovada, quando a linha sai daqui junto com o arquiv
 <!-- SARAK-INDICE:FILA:INICIO -->
 | # | Plan | Objetivo | Depende de | Status | Destino |
 |---|---|---|---|---|---|
+| 1 | [plan-199-frase-vaga-volta-a-abrir-o-token-geral](plan/plan-199-frase-vaga-volta-a-abrir-o-token-geral.md) | Corrigir a regressão da busca por assunto: as frases vagas de `token-search.geral.test.ts` voltam a abrir o ajuste geral do grupo (borderWidth, motionDurationNormal, borderRadius, mode), sem perder o que a busca por assunto entrega | — | 🔴 Pendente | 06-painel-de-customizacao-e-preview |
 <!-- SARAK-INDICE:FILA:FIM -->
 
 > 🚦 **Campanha da `8.0.0-rc.4` (2026-10-27).** Contrato aceito: `anexos/rc4-contrato.md` (removido em `9a3f42c2`; está no histórico do Git). Ordem: a `plan-128` vai **sozinha** (cria o hook de idioma e os arquivos de catálogo das outras); depois `plan-129` ‖ `plan-130` ‖ `plan-131` ‖ `plan-132` ‖ `plan-119` lote 8 ‖ `plan-133`, em paralelo (pastas disjuntas; arquivos compartilhados só por acréscimo); depois da 133, `plan-134` ‖ `plan-135`. A 134 e a 135 geram prévias em `C:\tmp\sarak-rc4-previa\` que o dono aprova durante a revisão. Verificação pelo protocolo do contrato §9: uma vez por plan e a bateria completa uma vez, no fechamento, depois do lote 2 do ERP. A versão (`npm version`) é do dono.
